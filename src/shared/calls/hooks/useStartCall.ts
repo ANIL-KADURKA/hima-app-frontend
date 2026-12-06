@@ -1,0 +1,77 @@
+import { useRef } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Alert } from 'react-native';
+import { useRouter } from 'expo-router';
+
+import type { AuthSession } from '@/auth/types/session';
+import { AUTH_QUERY_KEYS } from '@/auth/constants/query';
+import { useAuthSession } from '@/auth/hooks/useAuthSession';
+import { APP_ROUTES } from '@/routes';
+import { createCall, endCall, joinCall } from '@/shared/calls/api/callSessionApi';
+import { setActiveCallCredentials } from '@/shared/calls/callSessionStore';
+import type { AuthSessionUpdateHandler } from '@/shared/api/apiClient';
+
+export function useStartCall() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const { data: session } = useAuthSession();
+  const isStartingRef = useRef(false);
+  const startCallMutation = useMutation({
+    mutationFn: async ({
+      receiverId,
+      callType,
+      name,
+    }: {
+      receiverId: string;
+      callType: 'audio' | 'video';
+      name: string;
+    }) => {
+      if (!session) throw new Error('An authenticated session is required.');
+      let activeSession = session;
+      const onSessionUpdate: AuthSessionUpdateHandler = (nextSession: AuthSession | null) => {
+        if (nextSession) activeSession = nextSession;
+        queryClient.setQueryData(AUTH_QUERY_KEYS.session, nextSession);
+      };
+      const created = await createCall(activeSession, receiverId, callType, onSessionUpdate);
+      try {
+        return {
+          credentials: await joinCall(activeSession, created.call.id, onSessionUpdate),
+          name,
+        };
+      } catch (error) {
+        try {
+          await endCall(activeSession, created.call.id, onSessionUpdate);
+        } catch (cleanupError) {
+          throw new Error(
+            `Call setup failed (${String(error)}) and cleanup failed (${String(cleanupError)}).`,
+          );
+        }
+        throw error;
+      }
+    },
+    onSuccess: ({ credentials, name }) => {
+      setActiveCallCredentials(credentials);
+      void queryClient.invalidateQueries({ queryKey: ['communications', 'calls'] });
+      router.push(APP_ROUTES.call(credentials.call.id, name));
+    },
+    onError: () => Alert.alert('Call unavailable', 'Could not start this call. Please try again.'),
+  });
+
+  const startCall = (receiverId: string, callType: 'audio' | 'video', name = '') => {
+    if (isStartingRef.current) return;
+    isStartingRef.current = true;
+    startCallMutation.mutate(
+      { receiverId, callType, name },
+      {
+        onSettled: () => {
+          isStartingRef.current = false;
+        },
+      },
+    );
+  };
+
+  return {
+    startCall,
+    isStarting: startCallMutation.isPending,
+  };
+}
