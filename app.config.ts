@@ -15,10 +15,19 @@ const config: ExpoConfig = {
     supportsTablet: true,
     bundleIdentifier: APP_IDENTITY.nativeApplicationId,
     googleServicesFile: './GoogleService-Info.plist',
+    infoPlist: {
+      NSCameraUsageDescription: 'Camera access is used for video calls.',
+      NSMicrophoneUsageDescription: 'Microphone access is used for audio and video calls.',
+    },
   },
   android: {
     package: APP_IDENTITY.nativeApplicationId,
     googleServicesFile: './google-services.json',
+    permissions: [
+      'android.permission.CAMERA',
+      'android.permission.RECORD_AUDIO',
+      'android.permission.MODIFY_AUDIO_SETTINGS',
+    ],
     adaptiveIcon: {
       backgroundColor: '#F00087',
       foregroundImage: './assets/android-icon-foreground.png',
@@ -30,11 +39,13 @@ const config: ExpoConfig = {
     favicon: './assets/favicon.png',
   },
   plugins: [
+    './plugins/withAndroidUniquePackageNames',
     [
       'expo-build-properties',
       {
         android: {
           kotlinVersion: '2.4.0',
+          extraMavenRepos: ['https://download.agora.io/maven/'],
         },
       },
     ],
