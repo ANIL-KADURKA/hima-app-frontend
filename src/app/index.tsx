@@ -1,13 +1,30 @@
 import { Redirect } from 'expo-router';
 
+import { AuthenticatedUserBoundary } from '@/auth/components/AuthenticatedUserBoundary';
 import { APP_ROUTES } from '@/routes';
-import { useAuthSession } from '@/auth/hooks/useAuthSession';
-import { LoadingIndicator } from '@/shared/components/LoadingIndicator';
+import { getAccountDestination } from '@/auth/utils/accountDestination';
+import { AccountAccessError } from '@/shared/components/AccountAccessError';
+import { i18n } from '@/shared/i18n';
 
 export default function Index() {
-  const { data: session, isPending } = useAuthSession();
+  return (
+    <AuthenticatedUserBoundary>
+      {({ currentUser, refetchCurrentUser }) => {
+        if (!currentUser.onboardingComplete) {
+          return <Redirect href={APP_ROUTES.gender} />;
+        }
 
-  if (isPending) return <LoadingIndicator />;
-  const destination = session ? APP_ROUTES.client : APP_ROUTES.register;
-  return <Redirect href={destination} />;
+        const destination = getAccountDestination(currentUser.roleCodes);
+        if (!destination) {
+          return (
+            <AccountAccessError
+              message={i18n.t('account.roleUnavailable')}
+              onRetry={refetchCurrentUser}
+            />
+          );
+        }
+        return <Redirect href={destination} />;
+      }}
+    </AuthenticatedUserBoundary>
+  );
 }
