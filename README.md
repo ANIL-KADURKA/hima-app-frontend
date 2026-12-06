@@ -60,6 +60,31 @@ Google Sign-In also requires a native development build. Rebuild after changing 
 configuration. The app obtains a Google ID token and exchanges it with
 `POST /api/v1/auth/google/`; the resulting HIMA session is stored in SecureStore.
 
+## Agora chat and calling
+
+The app uses the backend conversation/message APIs for durable chat history and Agora RTM for live
+message updates. Audio and video calls use Agora RTC. Configure the backend with
+`AGORA_APP_CERTIFICATE` and an Agora App ID through
+`PUT /api/v1/communications/admin/providers/agora/config/`. Keep the Agora chat, audio, and video
+provider routes enabled for the deployment environment. The App ID and short-lived provider tokens
+are fetched from the authenticated backend; do not put the certificate in the app or an
+`EXPO_PUBLIC_` variable.
+
+Agora RTC and RTM are native modules and require a native development build (not Expo Go). The
+Expo config requests microphone permission for audio calls and camera permission for video calls,
+configures Agora's Maven repository for the Android RTM SDK, and allows the duplicate namespace in
+the current Agora RTC/RTM Android artifacts. After installing or upgrading the Agora packages,
+regenerate/rebuild the native app with the Expo config applied:
+
+```sh
+pnpm exec expo prebuild
+pnpm android
+```
+
+On macOS, use `pnpm ios` to build and run the iOS app. Incoming call invitations are polled while
+the app is active; background/terminated-app call notifications require a separate push-notification
+integration.
+
 Start the Expo development server:
 
 ```sh
