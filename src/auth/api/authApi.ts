@@ -5,30 +5,13 @@ import { Platform } from 'react-native';
 
 import { AUTH_STORAGE_KEYS } from '@/auth/constants/storage';
 import { AUTH_API_PATHS } from '@/auth/constants/auth';
+import type { ApiErrorCode, ProviderSignInRequest, RefreshRequest } from '@/auth/types/api';
 import type { AuthSession, AuthenticatedUser, TokenResponse } from '@/auth/types/session';
 import { isJsonObject, parseJson, type JsonValue } from '@/shared/utils/json';
+import { getApiBaseUrl as getConfiguredApiBaseUrl } from '@/shared/api/config';
 import { i18n } from '@/shared/i18n';
 import type { TranslationKey } from '@/shared/i18n';
 import { logAuthDebug, logAuthWarning } from '@/auth/utils/authDebug';
-
-type ProviderSignInRequest = {
-  id_token: string;
-  device_id: string;
-  device_name: string;
-  platform: string;
-  app_version?: string;
-};
-
-type RefreshRequest = {
-  refresh_token: string;
-};
-
-type ApiErrorCode =
-  | 'configuration_missing'
-  | 'invalid_response'
-  | 'invalid_session'
-  | 'request_failed'
-  | 'secure_storage_failed';
 
 const API_ERROR_MESSAGES: Readonly<Record<ApiErrorCode, TranslationKey>> = {
   configuration_missing: 'auth.api.configurationMissing',
@@ -49,7 +32,7 @@ export class AuthApiError extends Error {
 }
 
 function getApiBaseUrl(): string {
-  const baseUrl = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, '');
+  const baseUrl = getConfiguredApiBaseUrl();
   if (!baseUrl) throw new AuthApiError(0, 'configuration_missing');
   return baseUrl;
 }
@@ -158,13 +141,17 @@ async function getDeviceId(): Promise<string> {
   return deviceId;
 }
 
-export async function signInWithFirebaseToken(idToken: string): Promise<AuthSession> {
+export async function signInWithFirebaseToken(
+  idToken: string,
+  referralCode?: string,
+): Promise<AuthSession> {
   const request: ProviderSignInRequest = {
     id_token: idToken,
     device_id: await getDeviceId(),
     device_name: i18n.t('auth.deviceName', { platform: Platform.OS }),
     platform: Platform.OS,
     ...(Constants.expoConfig?.version ? { app_version: Constants.expoConfig.version } : {}),
+    ...(referralCode ? { referral_code: referralCode } : {}),
   };
   const response = await postJson(AUTH_API_PATHS.firebaseSignIn, request, readTokenResponse);
   return toSession(response);

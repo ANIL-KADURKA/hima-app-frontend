@@ -33,7 +33,7 @@ export function RegistrationScreen() {
   const canContinue = isRegistrationValid(registrationFields, values);
 
   if (isSessionPending) return <LoadingIndicator />;
-  if (session) return <Redirect href={APP_ROUTES.client} />;
+  if (session) return <Redirect href={APP_ROUTES.home} />;
 
   function sendPhoneCode(e164PhoneNumber: string, otpPhone: string, isE164: boolean) {
     Keyboard.dismiss();

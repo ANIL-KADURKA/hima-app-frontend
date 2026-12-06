@@ -26,8 +26,13 @@ export function OtpScreen() {
   const clearPhoneVerification = useAuthStore((state) => state.clearVerification);
   const requestPhoneCode = useRequestPhoneCode();
   const verifyPhoneCode = useVerifyPhoneCode();
-  const params = useLocalSearchParams<{ phone?: string | string[]; e164?: string | string[] }>();
+  const params = useLocalSearchParams<{
+    phone?: string | string[];
+    e164?: string | string[];
+    referralCode?: string | string[];
+  }>();
   const phone = typeof params.phone === 'string' ? params.phone : '';
+  const referralCode = typeof params.referralCode === 'string' ? params.referralCode : undefined;
   const isE164Phone = params.e164 === 'true';
   const e164PhoneNumber = isE164Phone ? `+${phone}` : `${phoneCountry.dialCode}${phone}`;
   const isPhoneValid = isE164Phone
@@ -39,7 +44,7 @@ export function OtpScreen() {
   const { secondsRemaining, restart } = useResendCountdown();
 
   if (isSessionPending) return <LoadingIndicator />;
-  if (session) return <Redirect href={APP_ROUTES.client} />;
+  if (session) return <Redirect href={APP_ROUTES.home} />;
   if (!isPhoneValid || !verificationReady) {
     return <Redirect href={APP_ROUTES.register} />;
   }
@@ -56,10 +61,15 @@ export function OtpScreen() {
     logAuthDebug('otp.resend_pressed', {
       secondsRemaining,
       requestPending: requestPhoneCode.isPending,
+      verifyPending: verifyPhoneCode.isPending,
     });
-    if (secondsRemaining > 0 || requestPhoneCode.isPending) {
+    if (secondsRemaining > 0 || requestPhoneCode.isPending || verifyPhoneCode.isPending) {
       logAuthDebug('otp.resend_blocked', {
-        reason: requestPhoneCode.isPending ? 'request_pending' : 'countdown_active',
+        reason: requestPhoneCode.isPending
+          ? 'request_pending'
+          : verifyPhoneCode.isPending
+            ? 'verification_pending'
+            : 'countdown_active',
       });
       return;
     }
@@ -79,16 +89,18 @@ export function OtpScreen() {
       verifyPending: verifyPhoneCode.isPending,
     });
     Keyboard.dismiss();
-    if (verifyPhoneCode.isPending) {
-      logAuthDebug('otp.verify_blocked', { reason: 'verification_pending' });
+    if (verifyPhoneCode.isPending || requestPhoneCode.isPending) {
+      logAuthDebug('otp.verify_blocked', {
+        reason: verifyPhoneCode.isPending ? 'verification_pending' : 'request_pending',
+      });
       return;
     }
     verifyPhoneCode.mutate(
-      { code },
+      { code, ...(referralCode ? { referralCode } : {}) },
       {
         onSuccess: () => {
           logAuthDebug('otp.verify_flow_succeeded');
-          router.replace(APP_ROUTES.client);
+          router.replace(APP_ROUTES.home);
         },
         onError: (error) => logAuthWarning('otp.verify_flow_failed', error),
       },
@@ -99,6 +111,7 @@ export function OtpScreen() {
   const message = error ? getAuthErrorMessage(error) : '';
   const isSendingCode = requestPhoneCode.isPending;
   const isVerifying = verifyPhoneCode.isPending;
+  const isActionPending = isSendingCode || isVerifying;
 
   return (
     <Screen
@@ -131,8 +144,10 @@ export function OtpScreen() {
               expectedLength: OTP_LENGTH,
             });
             setCode(value);
-            verifyPhoneCode.reset();
-            requestPhoneCode.reset();
+            if (!isActionPending) {
+              verifyPhoneCode.reset();
+              requestPhoneCode.reset();
+            }
           }}
         />
         <Text style={styles.helper}>{content.helper}</Text>
@@ -146,8 +161,10 @@ export function OtpScreen() {
                 ? content.resendCountdownLabel(secondsRemaining)
                 : content.resendLabel
             }
-            accessibilityState={{ disabled: secondsRemaining > 0 || isSendingCode }}
-            disabled={secondsRemaining > 0 || isSendingCode}
+            accessibilityState={{
+              disabled: secondsRemaining > 0 || isActionPending,
+            }}
+            disabled={secondsRemaining > 0 || isActionPending}
             onPress={resendCode}
             style={styles.textButton}
           >
@@ -167,7 +184,7 @@ export function OtpScreen() {
         )}
         <Button
           label={isVerifying ? content.verifying : content.submit}
-          disabled={code.length !== OTP_LENGTH || isVerifying}
+          disabled={code.length !== OTP_LENGTH || isActionPending}
           onPress={verifyCode}
         />
         <Text style={styles.footer}>{content.footer}</Text>

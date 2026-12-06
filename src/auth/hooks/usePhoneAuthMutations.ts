@@ -9,7 +9,7 @@ import { useAuthStore } from '@/auth/store/authStore';
 import type { ConfirmationResult } from '@react-native-firebase/auth';
 import { logAuthDebug, logAuthWarning } from '@/auth/utils/authDebug';
 
-type VerifyPhoneCodeVariables = { code: string };
+type VerifyPhoneCodeVariables = { code: string; referralCode?: string };
 
 export function useRequestPhoneCode() {
   const setConfirmation = useAuthStore((state) => state.setConfirmation);
@@ -35,7 +35,7 @@ export function useRequestPhoneCode() {
 export function useVerifyPhoneCode() {
   const queryClient = useQueryClient();
   const mutation = useMutation<AuthSession, Error, VerifyPhoneCodeVariables>({
-    mutationFn: async ({ code }) => {
+    mutationFn: async ({ code, referralCode }) => {
       const { confirmation, pendingIdToken, setPendingIdToken } = useAuthStore.getState();
       if (pendingIdToken === null && confirmation === null) {
         logAuthDebug('firebase.verify_blocked', { reason: 'verification_unavailable' });
@@ -63,7 +63,7 @@ export function useVerifyPhoneCode() {
       logAuthDebug('backend.sign_in_started');
       let session: AuthSession;
       try {
-        session = await signInWithFirebaseToken(idToken);
+        session = await signInWithFirebaseToken(idToken, referralCode);
       } catch (error) {
         logAuthWarning('backend.sign_in_failed', error);
         throw error;
