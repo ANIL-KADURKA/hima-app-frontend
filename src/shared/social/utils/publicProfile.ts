@@ -1,0 +1,22 @@
+import type { DirectoryUser } from '@/shared/social/api/socialApi';
+
+type DisplayableUser = Pick<DirectoryUser, 'fullName' | 'username'> & {
+  displayName?: string | null;
+};
+
+export function getUserDisplayName(user: DisplayableUser | null | undefined): string {
+  return user?.displayName || user?.fullName || user?.username || 'Hima member';
+}
+
+export function getUserInitials(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toLocaleUpperCase() ?? '')
+    .join('');
+}
+
+export function getPrivateNoteKey(viewerId: string, targetUserId: string): string {
+  return `hima.profile.note.${viewerId}.${targetUserId}`;
+}
