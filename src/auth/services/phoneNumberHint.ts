@@ -16,7 +16,7 @@ export function requestPhoneNumberHint(): Promise<string | null> {
     return Promise.reject(new Error('Android Phone Number Hint module is not installed.'));
   }
 
-  return phoneNumberHintModule.requestPhoneNumberHint().then((hint) => {
+  return phoneNumberHintModule.requestPhoneNumberHint().then((hint: unknown) => {
     if (hint === null) return null;
     if (typeof hint !== 'string') {
       throw new TypeError('Android Phone Number Hint returned an invalid value.');
