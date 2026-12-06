@@ -2,52 +2,116 @@ import { useState } from 'react';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Keyboard, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
+import { APP_ROUTES } from '@/routes';
 import { OtpInput } from '@/auth/components/OtpInput';
 import { RegistrationHero } from '@/auth/components/RegistrationHero';
-import { DEMO_OTP, OTP_LENGTH } from '@/auth/constants/auth';
+import { E164_PHONE_NUMBER_PATTERN, OTP_LENGTH, PHONE_NUMBER_PATTERN } from '@/auth/constants/auth';
 import { otpContent as content } from '@/auth/content/otp';
 import { useResendCountdown } from '@/auth/hooks/useResendCountdown';
+import { useAuthSession } from '@/auth/hooks/useAuthSession';
+import { useRequestPhoneCode, useVerifyPhoneCode } from '@/auth/hooks/usePhoneAuthMutations';
+import { useAuthStore } from '@/auth/store/authStore';
 import { Screen } from '@/shared/components/Screen';
 import { Button } from '@/shared/components/Button';
+import { LoadingIndicator } from '@/shared/components/LoadingIndicator';
+import { phoneCountry } from '@/shared/content/common';
 import { colors, spacing, typography } from '@/shared/theme';
+import { getAuthErrorMessage } from '@/auth/utils/authErrorMessage';
+import { logAuthDebug, logAuthWarning } from '@/auth/utils/authDebug';
 
 export function OtpScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ phone?: string | string[] }>();
+  const { data: session, isPending: isSessionPending, error: sessionError } = useAuthSession();
+  const verificationReady = useAuthStore((state) => state.verificationReady);
+  const clearPhoneVerification = useAuthStore((state) => state.clearVerification);
+  const requestPhoneCode = useRequestPhoneCode();
+  const verifyPhoneCode = useVerifyPhoneCode();
+  const params = useLocalSearchParams<{
+    phone?: string | string[];
+    e164?: string | string[];
+    referralCode?: string | string[];
+  }>();
   const phone = typeof params.phone === 'string' ? params.phone : '';
+  const referralCode = typeof params.referralCode === 'string' ? params.referralCode : undefined;
+  const isE164Phone = params.e164 === 'true';
+  const e164PhoneNumber = isE164Phone ? `+${phone}` : `${phoneCountry.dialCode}${phone}`;
+  const isPhoneValid = isE164Phone
+    ? E164_PHONE_NUMBER_PATTERN.test(e164PhoneNumber)
+    : PHONE_NUMBER_PATTERN.test(phone);
   const { width } = useWindowDimensions();
   const contentWidth = Math.min(width, 480);
   const [code, setCode] = useState('');
-  const [message, setMessage] = useState('');
   const { secondsRemaining, restart } = useResendCountdown();
 
-  if (!/^\d{10}$/.test(phone)) {
-    return <Redirect href="/register" />;
+  if (isSessionPending) return <LoadingIndicator />;
+  if (session) return <Redirect href={APP_ROUTES.home} />;
+  if (!isPhoneValid || !verificationReady) {
+    return <Redirect href={APP_ROUTES.register} />;
   }
 
   function changeNumber() {
+    logAuthDebug('otp.change_number_pressed');
     Keyboard.dismiss();
+    clearPhoneVerification();
     if (router.canGoBack()) router.back();
-    else router.replace('/register');
+    else router.replace(APP_ROUTES.register);
   }
 
   function resendCode() {
-    if (secondsRemaining > 0) return;
+    logAuthDebug('otp.resend_pressed', {
+      secondsRemaining,
+      requestPending: requestPhoneCode.isPending,
+      verifyPending: verifyPhoneCode.isPending,
+    });
+    if (secondsRemaining > 0 || requestPhoneCode.isPending || verifyPhoneCode.isPending) {
+      logAuthDebug('otp.resend_blocked', {
+        reason: requestPhoneCode.isPending
+          ? 'request_pending'
+          : verifyPhoneCode.isPending
+            ? 'verification_pending'
+            : 'countdown_active',
+      });
+      return;
+    }
     setCode('');
-    restart();
-    // Replace with the OTP request service when authentication is connected.
-    setMessage(content.deliveryUnavailable);
+    requestPhoneCode.reset();
+    verifyPhoneCode.reset();
+    requestPhoneCode.mutate(e164PhoneNumber, {
+      onSuccess: restart,
+      onError: (error) => logAuthWarning('otp.resend_failed', error),
+    });
   }
 
   function verifyCode() {
+    logAuthDebug('otp.verify_pressed', {
+      codeLength: code.length,
+      expectedLength: OTP_LENGTH,
+      verifyPending: verifyPhoneCode.isPending,
+    });
     Keyboard.dismiss();
-    // Temporary demo code, not server-verified authentication.
-    if (code === DEMO_OTP) {
-      router.replace('/client');
+    if (verifyPhoneCode.isPending || requestPhoneCode.isPending) {
+      logAuthDebug('otp.verify_blocked', {
+        reason: verifyPhoneCode.isPending ? 'verification_pending' : 'request_pending',
+      });
       return;
     }
-    setMessage(content.incorrectCode);
+    verifyPhoneCode.mutate(
+      { code, ...(referralCode ? { referralCode } : {}) },
+      {
+        onSuccess: () => {
+          logAuthDebug('otp.verify_flow_succeeded');
+          router.replace(APP_ROUTES.home);
+        },
+        onError: (error) => logAuthWarning('otp.verify_flow_failed', error),
+      },
+    );
   }
+
+  const error = verifyPhoneCode.error ?? requestPhoneCode.error ?? sessionError;
+  const message = error ? getAuthErrorMessage(error) : '';
+  const isSendingCode = requestPhoneCode.isPending;
+  const isVerifying = verifyPhoneCode.isPending;
+  const isActionPending = isSendingCode || isVerifying;
 
   return (
     <Screen
@@ -63,7 +127,9 @@ export function OtpScreen() {
         </Text>
         <Text style={styles.subtitle}>{content.subtitle(OTP_LENGTH)}</Text>
         <View style={styles.numberRow}>
-          <Text style={styles.phone}>{content.formatPhone(phone)}</Text>
+          <Text style={styles.phone}>
+            {isE164Phone ? e164PhoneNumber : content.formatPhone(phone)}
+          </Text>
           <Pressable accessibilityRole="button" onPress={changeNumber} style={styles.textButton}>
             <Text style={styles.link}>{content.changeNumber}</Text>
           </Pressable>
@@ -73,8 +139,15 @@ export function OtpScreen() {
         <OtpInput
           value={code}
           onChange={(value) => {
+            logAuthDebug('otp.digits_changed', {
+              codeLength: value.length,
+              expectedLength: OTP_LENGTH,
+            });
             setCode(value);
-            setMessage('');
+            if (!isActionPending) {
+              verifyPhoneCode.reset();
+              requestPhoneCode.reset();
+            }
           }}
         />
         <Text style={styles.helper}>{content.helper}</Text>
@@ -88,13 +161,19 @@ export function OtpScreen() {
                 ? content.resendCountdownLabel(secondsRemaining)
                 : content.resendLabel
             }
-            accessibilityState={{ disabled: secondsRemaining > 0 }}
-            disabled={secondsRemaining > 0}
+            accessibilityState={{
+              disabled: secondsRemaining > 0 || isActionPending,
+            }}
+            disabled={secondsRemaining > 0 || isActionPending}
             onPress={resendCode}
             style={styles.textButton}
           >
             <Text style={[styles.link, secondsRemaining > 0 && styles.muted]}>
-              {secondsRemaining > 0 ? content.resendCountdown(secondsRemaining) : content.resend}
+              {isSendingCode
+                ? content.sendingCode
+                : secondsRemaining > 0
+                  ? content.resendCountdown(secondsRemaining)
+                  : content.resend}
             </Text>
           </Pressable>
         </View>
@@ -103,7 +182,11 @@ export function OtpScreen() {
             {message}
           </Text>
         )}
-        <Button label={content.submit} disabled={code.length !== OTP_LENGTH} onPress={verifyCode} />
+        <Button
+          label={isVerifying ? content.verifying : content.submit}
+          disabled={code.length !== OTP_LENGTH || isActionPending}
+          onPress={verifyCode}
+        />
         <Text style={styles.footer}>{content.footer}</Text>
       </View>
     </Screen>

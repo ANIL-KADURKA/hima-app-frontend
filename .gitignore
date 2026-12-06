@@ -33,6 +33,10 @@ pnpm-debug.log*
 .env.*
 !.env.example
 
+# Firebase app configuration
+/google-services.json
+/GoogleService-Info.plist
+
 # typescript
 *.tsbuildinfo
 
@@ -42,3 +46,6 @@ coverage/
 # generated native folders
 /ios
 /android
+
+# Local Expo module build output
+/modules/*/android/build/
