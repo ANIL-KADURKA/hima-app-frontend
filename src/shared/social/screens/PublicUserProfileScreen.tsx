@@ -1,0 +1,151 @@
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { APP_ROUTES } from '@/routes';
+import { Button } from '@/shared/components/Button';
+import { publicProfileContent as content } from '@/shared/social/content/publicProfile';
+import { PublicProfileConnectionActions } from '@/shared/social/components/PublicProfileConnectionActions';
+import { PublicProfileDetails } from '@/shared/social/components/PublicProfileDetails';
+import { PublicProfileHeader } from '@/shared/social/components/PublicProfileHeader';
+import { PublicProfilePrivateNote } from '@/shared/social/components/PublicProfilePrivateNote';
+import { PublicProfileSettings } from '@/shared/social/components/PublicProfileSettings';
+import { usePublicUserProfile } from '@/shared/social/hooks/usePublicUserProfile';
+import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
+import { colors, spacing, typography } from '@/shared/theme';
+
+type AppRole = 'client' | 'creator';
+
+type PublicUserProfileScreenProps = {
+  userId: string;
+  appRole: AppRole;
+};
+
+export function PublicUserProfileScreen({ userId, appRole }: PublicUserProfileScreenProps) {
+  const router = useRouter();
+  const profileState = usePublicUserProfile(userId);
+  const {
+    profileQuery,
+    followingQuery,
+    noteQuery,
+    noteMutation,
+    requestMutation,
+    followMutation,
+    isFriend,
+    isFollowing,
+    outgoingRequest,
+    incomingRequest,
+    statusQueryFailed,
+    statusQueryPending,
+    retryStatusQueries,
+  } = profileState;
+  const profile = profileQuery.data;
+
+  if (!userId) return <ErrorState message={content.loadFailed} />;
+
+  if (profileQuery.isPending) {
+    return (
+      <SafeAreaView style={styles.loadingScreen}>
+        <ActivityIndicator color={colors.primary} />
+      </SafeAreaView>
+    );
+  }
+
+  if (profileQuery.isError || !profile) {
+    return <ErrorState message={content.loadFailed} onRetry={() => void profileQuery.refetch()} />;
+  }
+
+  const name = getUserDisplayName(profile);
+
+  function startChat() {
+    router.push(APP_ROUTES.chat(appRole, userId));
+  }
+
+  return (
+    <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={styles.safeArea}>
+      <PublicProfileHeader
+        name={name}
+        isFollowing={isFollowing}
+        followDisabled={
+          followingQuery.isPending || followingQuery.isError || followMutation.isPending
+        }
+        onBack={() => router.back()}
+        onToggleFollow={() => followMutation.mutate(isFollowing)}
+      />
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <PublicProfileDetails profile={profile} name={name} />
+        <View style={styles.profileInteractions}>
+          <PublicProfilePrivateNote
+            note={noteQuery.data}
+            isLoading={noteQuery.isPending}
+            hasLoadError={noteQuery.isError}
+            isSaving={noteMutation.isPending}
+            hasSaveError={noteMutation.isError}
+            onSave={(note, onSuccess) => noteMutation.mutate(note, { onSuccess })}
+          />
+          <PublicProfileConnectionActions
+            isFriend={isFriend}
+            incomingRequest={incomingRequest}
+            outgoingRequest={outgoingRequest}
+            isLoading={statusQueryPending}
+            hasLoadError={statusQueryFailed}
+            isRequestPending={requestMutation.isPending}
+            hasRequestError={requestMutation.isError}
+            hasFollowError={followMutation.isError}
+            onRetry={retryStatusQueries}
+            onStartChat={startChat}
+            onSendRequest={() => requestMutation.mutate({ action: 'send' })}
+            onAcceptRequest={(requestId) => requestMutation.mutate({ action: 'accept', requestId })}
+            onCancelRequest={(requestId) => requestMutation.mutate({ action: 'cancel', requestId })}
+          />
+          <PublicProfileSettings />
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  return (
+    <SafeAreaView style={styles.errorScreen}>
+      <Text accessibilityRole="alert" style={styles.errorText}>
+        {message}
+      </Text>
+      {onRetry ? <Button label={content.retry} onPress={onRetry} /> : null}
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  loadingScreen: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.background,
+  },
+  errorScreen: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.lg,
+    padding: spacing['2xl'],
+    backgroundColor: colors.background,
+  },
+  errorText: {
+    ...typography.body,
+    color: colors.error,
+    textAlign: 'center',
+  },
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  scrollContent: {
+    paddingBottom: spacing['2xl'],
+  },
+  profileInteractions: {
+    gap: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
+  },
+});
