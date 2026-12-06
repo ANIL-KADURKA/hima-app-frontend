@@ -1,0 +1,35 @@
+import { i18n } from '@/shared/i18n';
+
+export const clientProfileContent = {
+  tabs: {
+    home: i18n.t('client.tabs.home'),
+    recent: i18n.t('client.tabs.recent'),
+    friends: i18n.t('client.tabs.friends'),
+    profile: i18n.t('client.tabs.profile'),
+    comingSoon: i18n.t('client.tabs.comingSoon'),
+  },
+  profile: {
+    title: i18n.t('client.profile.title'),
+    edit: i18n.t('client.profile.edit'),
+    username: i18n.t('client.profile.username'),
+    gender: i18n.t('client.profile.gender'),
+    preferredLanguage: i18n.t('client.profile.preferredLanguage'),
+    age: i18n.t('client.profile.age'),
+    notProvided: i18n.t('client.profile.notProvided'),
+    editTitle: i18n.t('client.profile.editTitle'),
+    avatarTitle: i18n.t('client.profile.avatarTitle'),
+    avatarHint: i18n.t('client.profile.avatarHint'),
+    usernameHelper: i18n.t('client.profile.usernameHelper'),
+    usernameInvalid: i18n.t('client.profile.usernameInvalid'),
+    usernamePlaceholder: i18n.t('client.profile.usernamePlaceholder'),
+    update: i18n.t('client.profile.update'),
+    updating: i18n.t('client.profile.updating'),
+    loadFailed: i18n.t('client.profile.loadFailed'),
+    saveFailed: i18n.t('client.profile.saveFailed'),
+    back: i18n.t('client.profile.back'),
+    retry: i18n.t('client.profile.retry'),
+    previousAvatar: i18n.t('client.profile.previousAvatar'),
+    nextAvatar: i18n.t('client.profile.nextAvatar'),
+    chooseAvatar: (number: number) => i18n.t('client.profile.chooseAvatar', { number }),
+  },
+} as const;
