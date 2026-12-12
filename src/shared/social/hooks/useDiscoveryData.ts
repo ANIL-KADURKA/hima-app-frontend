@@ -5,7 +5,6 @@ import { AUTH_QUERY_KEYS } from '@/auth/constants/query';
 import { useAuthSession } from '@/auth/hooks/useAuthSession';
 import type { AuthSession } from '@/auth/types/session';
 import {
-  getChatContacts,
   getDirectoryUsers,
   getFriendRequests,
   getFriends,
@@ -53,13 +52,9 @@ export function useDiscoveryData(role: DirectoryRole, activeFilter: DiscoveryFil
   });
   const filterKey = getDiscoveryFilterKey(activeFilter);
   const directoryQuery = useQuery({
-    queryKey:
-      activeFilter === 'chats'
-        ? SOCIAL_QUERY_KEYS.chatContacts(userId)
-        : SOCIAL_QUERY_KEYS.directory(userId, role, filterKey),
+    queryKey: SOCIAL_QUERY_KEYS.directory(userId, role, filterKey),
     queryFn: () => {
       const activeSession = requireSession();
-      if (activeFilter === 'chats') return getChatContacts(activeSession, updateSession);
       if (typeof activeFilter !== 'string') {
         return getDirectoryUsers(activeSession, role, updateSession, {
           category: activeFilter.category.code,
@@ -69,7 +64,7 @@ export function useDiscoveryData(role: DirectoryRole, activeFilter: DiscoveryFil
         sortNew: activeFilter === 'new',
       });
     },
-    enabled: Boolean(session),
+    enabled: Boolean(session) && activeFilter !== 'chats',
     staleTime: 30_000,
   });
 

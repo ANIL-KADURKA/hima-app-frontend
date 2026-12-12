@@ -6,7 +6,6 @@ import { CallGlyph } from '@/shared/calls/components/CallGlyph';
 import { i18n } from '@/shared/i18n';
 import type { DirectoryRole, DirectoryUser } from '@/shared/social/api/socialApi';
 import { DirectoryPortrait } from '@/shared/social/components/DirectoryPortrait';
-import { PersonCard, socialPersonActionStyles } from '@/shared/social/components/PersonCard';
 import { discoveryContent as content } from '@/shared/social/content/discovery';
 import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
 import { colors, radius, spacing, typography } from '@/shared/theme';
@@ -14,7 +13,6 @@ import { colors, radius, spacing, typography } from '@/shared/theme';
 type DiscoveryPersonCardProps = {
   user: DirectoryUser;
   role: DirectoryRole;
-  chatMode: boolean;
   isFriend: boolean;
   requestSent: boolean;
   requestDisabled: boolean;
@@ -24,7 +22,6 @@ type DiscoveryPersonCardProps = {
 export function DiscoveryPersonCard({
   user,
   role,
-  chatMode,
   isFriend,
   requestSent,
   requestDisabled,
@@ -35,27 +32,6 @@ export function DiscoveryPersonCard({
   const name = getUserDisplayName(user);
   const openChat = () => router.push(APP_ROUTES.chat(routeRole, user.id));
   const openProfile = () => router.push(APP_ROUTES.publicProfile(routeRole, user.id));
-
-  if (chatMode) {
-    return (
-      <PersonCard
-        user={user}
-        avatar={<DirectoryPortrait user={user} compact />}
-        onPress={openChat}
-        accessibilityLabel={i18n.t('chat.openConversation')}
-        actions={
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${i18n.t('chat.openConversation')}, ${name}`}
-            onPress={openChat}
-            style={socialPersonActionStyles.iconButton}
-          >
-            <CallGlyph name="chat" />
-          </Pressable>
-        }
-      />
-    );
-  }
 
   const actionLabel = isFriend
     ? content.chat

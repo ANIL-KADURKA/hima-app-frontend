@@ -13,6 +13,7 @@ export default function ConversationRoute() {
 
   return (
     <ConversationScreen
+      key={first(params.conversationId)}
       conversationId={first(params.conversationId)}
       participantId={first(params.participantId)}
       name={first(params.name)}

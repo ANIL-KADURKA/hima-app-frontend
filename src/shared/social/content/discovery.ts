@@ -6,7 +6,6 @@ export const discoveryContent = {
   calls: i18n.t('social.home.calls'),
   chatsSubtitle: i18n.t('social.home.chatsSubtitle'),
   searchChats: i18n.t('social.home.searchChats'),
-  emptyChats: i18n.t('social.home.emptyChats'),
   subtitle: i18n.t('social.home.subtitle'),
   chats: i18n.t('social.home.chats'),
   chat: i18n.t('calls.chat'),
