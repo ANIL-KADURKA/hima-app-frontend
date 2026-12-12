@@ -3,7 +3,23 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { colors } from '@/shared/theme';
 
 export type CallGlyphName =
-  'clock' | 'people' | 'phone' | 'chat' | 'search' | 'filter' | 'sparkles';
+  | 'clock'
+  | 'people'
+  | 'phone'
+  | 'chat'
+  | 'search'
+  | 'filter'
+  | 'sparkles'
+  | 'video'
+  | 'back'
+  | 'send'
+  | 'mic'
+  | 'micOff'
+  | 'videoOff'
+  | 'speaker'
+  | 'speakerOff'
+  | 'rotate'
+  | 'hangup';
 
 export function CallGlyph({
   name,
@@ -26,6 +42,38 @@ export function CallGlyph({
       strokeLinejoin="round"
       accessible={false}
     >
+      {name === 'back' && <Path d="m15 18-6-6 6-6" />}
+      {name === 'send' && <Path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13" />}
+      {(name === 'mic' || name === 'micOff') && (
+        <>
+          <Rect x={9} y={3} width={6} height={12} rx={3} />
+          <Path d="M5 11v1a7 7 0 0 0 14 0v-1m-7 8v3" />
+          {name === 'micOff' && <Path d="m3 3 18 18" />}
+        </>
+      )}
+      {(name === 'video' || name === 'videoOff') && (
+        <>
+          <Rect x={3} y={6} width={12} height={12} rx={3} />
+          <Path d="m15 10 6-3v10l-6-3" />
+          {name === 'videoOff' && <Path d="m3 3 18 18" />}
+        </>
+      )}
+      {(name === 'speaker' || name === 'speakerOff') && (
+        <>
+          <Path d="M3 9h4l5-4v14l-5-4H3z" />
+          {name === 'speaker' ? (
+            <Path d="M16 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12" />
+          ) : (
+            <Path d="m16 10 5 5m0-5-5 5" />
+          )}
+        </>
+      )}
+      {name === 'rotate' && (
+        <Path d="M20 10a8 8 0 0 0-14-4L3 9m0-5v5h5m-4 5a8 8 0 0 0 14 4l3-3m0 5v-5h-5" />
+      )}
+      {name === 'hangup' && (
+        <Path d="M3 14v-2a2 2 0 0 1 1-1.7 16 16 0 0 1 16 0 2 2 0 0 1 1 1.7v2a1 1 0 0 1-1 1h-3a1 1 0 0 1-1-1v-1a11 11 0 0 0-8 0v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z" />
+      )}
       {name === 'clock' && (
         <>
           <Circle cx={12} cy={12} r={9} />

@@ -21,8 +21,10 @@ export type AgoraCallHandle = {
 export async function connectAgoraRtc(
   credentials: CallCredentials,
   events: AgoraCallEvents,
+  signal?: AbortSignal,
 ): Promise<AgoraCallHandle> {
   void credentials;
   void events;
+  void signal;
   throw new Error('Agora RTC calls require the native application.');
 }
