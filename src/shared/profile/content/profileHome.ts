@@ -85,4 +85,5 @@ export const profileHomeContent = {
   unavailableTitle: i18n.t('profile.unavailableTitle'),
   unavailable: i18n.t('profile.unavailable'),
   manageProfile: i18n.t('profile.manageProfile'),
+  editProfile: i18n.t('client.profile.edit'),
 } as const;
