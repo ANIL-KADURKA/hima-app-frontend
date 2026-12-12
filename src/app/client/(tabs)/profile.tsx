@@ -1,1 +1,5 @@
-export { ClientProfileScreen as default } from '@/client/profile/screens/ClientProfileScreen';
+import { AccountProfileScreen } from '@/shared/profile/screens/AccountProfileScreen';
+
+export default function ProfileScreen() {
+  return <AccountProfileScreen role="client" />;
+}

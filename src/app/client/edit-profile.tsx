@@ -1,1 +1,1 @@
-export { EditClientProfileScreen as default } from '@/client/profile/screens/EditClientProfileScreen';
+export { EditProfilePortraitScreen as default } from '@/shared/profile/screens/EditProfilePortraitScreen';
