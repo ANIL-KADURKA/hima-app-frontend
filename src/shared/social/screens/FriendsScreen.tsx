@@ -12,6 +12,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { APP_ROUTES } from '@/routes';
+import { CallGlyph } from '@/shared/calls/components/CallGlyph';
 import { Button } from '@/shared/components/Button';
 import { i18n } from '@/shared/i18n';
 import type { DirectoryUser, FriendRequest } from '@/shared/social/api/socialApi';
@@ -157,6 +158,15 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
             {content.unfollow}
           </Text>
         </Pressable>
+      ) : activeTab === 'friends' ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={i18n.t('chat.openConversation')}
+          onPress={() => router.push(APP_ROUTES.chat(appRole, item.user.id))}
+          style={styles.chatAction}
+        >
+          <CallGlyph name="chat" />
+        </Pressable>
       ) : null;
 
     return (
@@ -247,6 +257,14 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
 }
 
 const styles = StyleSheet.create({
+  chatAction: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.full,
+    backgroundColor: colors.primaryLight,
+  },
   safeArea: {
     flex: 1,
     backgroundColor: colors.surface,

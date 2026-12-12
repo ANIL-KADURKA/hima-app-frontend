@@ -5,15 +5,12 @@ import { AUTH_QUERY_KEYS } from '@/auth/constants/query';
 import { useAuthSession } from '@/auth/hooks/useAuthSession';
 import type { AuthSession } from '@/auth/types/session';
 import {
-  followUser,
   getChatContacts,
   getDirectoryUsers,
   getFriendRequests,
   getFriends,
-  getFollowing,
   getInterestCategories,
   sendFriendRequest,
-  unfollowUser,
   type DirectoryRole,
   type FriendRequest,
 } from '@/shared/social/api/socialApi';
@@ -41,12 +38,6 @@ export function useDiscoveryData(role: DirectoryRole, activeFilter: DiscoveryFil
     queryFn: () => getInterestCategories(requireSession(), updateSession),
     enabled: Boolean(session),
     staleTime: 300_000,
-  });
-  const followingQuery = useQuery({
-    queryKey: SOCIAL_QUERY_KEYS.following(userId),
-    queryFn: () => getFollowing(requireSession(), updateSession),
-    enabled: Boolean(session),
-    staleTime: 30_000,
   });
   const friendsQuery = useQuery({
     queryKey: SOCIAL_QUERY_KEYS.friends(userId),
@@ -82,16 +73,6 @@ export function useDiscoveryData(role: DirectoryRole, activeFilter: DiscoveryFil
     staleTime: 30_000,
   });
 
-  const followMutation = useMutation({
-    mutationFn: ({ userId: targetId, isFollowing }: { userId: string; isFollowing: boolean }) => {
-      const activeSession = requireSession();
-      return isFollowing
-        ? unfollowUser(activeSession, targetId, updateSession)
-        : followUser(activeSession, targetId, updateSession);
-    },
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: SOCIAL_QUERY_KEYS.following(userId) }),
-  });
   const requestMutation = useMutation({
     mutationFn: (targetUserId: string) =>
       sendFriendRequest(requireSession(), targetUserId, updateSession),
@@ -109,11 +90,9 @@ export function useDiscoveryData(role: DirectoryRole, activeFilter: DiscoveryFil
   return {
     session,
     categoriesQuery,
-    followingQuery,
     friendsQuery,
     outgoingRequestsQuery,
     directoryQuery,
-    followMutation,
     requestMutation,
   };
 }

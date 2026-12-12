@@ -2,6 +2,8 @@ import { PermissionsAndroid, Platform } from 'react-native';
 import {
   ChannelProfileType,
   ClientRoleType,
+  ConnectionChangedReasonType,
+  ConnectionStateType,
   type IRtcEngineEventHandler,
   RtcEngineContext,
   RtcSurfaceView,
@@ -30,38 +32,63 @@ function assertAgoraSuccess(code: number, action: string) {
 export async function connectAgoraRtc(
   credentials: CallCredentials,
   events: AgoraCallEvents,
+  signal?: AbortSignal,
 ): Promise<AgoraCallHandle> {
   const hasPermission = await requestMediaPermissions(credentials.call.callType);
+  if (signal?.aborted) throw new Error('Call setup cancelled.');
   if (!hasPermission) throw new Error('Microphone or camera access was denied.');
 
   const engine = createAgoraRtcEngine();
   const context = new RtcEngineContext();
   context.appId = credentials.appId;
   context.channelProfile = ChannelProfileType.ChannelProfileCommunication;
-  let eventHandlerRegistered = false;
   let joined = false;
-  let videoEnabled = false;
-  const eventHandler: IRtcEngineEventHandler = {
+  let previewStarted = false;
+  const eventHandler = {
     onJoinChannelSuccess: () => events.onJoined(),
     onUserJoined: (connection, uid) => {
       void connection;
       events.onRemoteJoined(uid);
     },
     onUserOffline: () => events.onRemoteLeft(),
-    onError: (code: number, message: string) => events.onError(`${message} (${code})`),
-  };
+    onError: (code: number, message: string) => {
+      if (__DEV__) console.info('[calls] rtc_error', { code });
+      events.onError(`${message || 'Agora error'} (${code})`);
+    },
+    onConnectionStateChanged: (connection, state, reason) => {
+      void connection;
+      if (__DEV__) console.info('[calls] rtc_connection', { state, reason });
+      if (state === ConnectionStateType.ConnectionStateFailed) {
+        const credentialRejected =
+          reason === ConnectionChangedReasonType.ConnectionChangedInvalidAppId ||
+          reason === ConnectionChangedReasonType.ConnectionChangedInvalidToken;
+        events.onError(
+          credentialRejected
+            ? `Agora rejected the call credentials (reason ${reason}).`
+            : `Agora connection failed (reason ${reason}).`,
+        );
+      }
+    },
+  } satisfies IRtcEngineEventHandler;
 
   try {
     assertAgoraSuccess(engine.initialize(context), 'Agora initialization');
+    engine.addListener('onJoinChannelSuccess', eventHandler.onJoinChannelSuccess);
+    engine.addListener('onUserJoined', eventHandler.onUserJoined);
+    engine.addListener('onUserOffline', eventHandler.onUserOffline);
+    engine.addListener('onError', eventHandler.onError);
+    engine.addListener('onConnectionStateChanged', eventHandler.onConnectionStateChanged);
     assertAgoraSuccess(engine.enableAudio(), 'Agora audio initialization');
-    assertAgoraSuccess(engine.setEnableSpeakerphone(true), 'Speakerphone setup');
+    const routeCode = engine.setDefaultAudioRouteToSpeakerphone(true);
+    if (__DEV__ && routeCode < 0)
+      console.info('[calls] rtc_default_audio_route_failed', { code: routeCode });
     if (credentials.call.callType === 'video') {
-      assertAgoraSuccess(engine.startPreview(), 'Camera preview');
       assertAgoraSuccess(engine.enableVideo(), 'Agora video initialization');
-      videoEnabled = true;
+      const previewCode = engine.startPreview();
+      previewStarted = previewCode >= 0;
+      if (__DEV__ && !previewStarted)
+        console.info('[calls] rtc_preview_failed', { code: previewCode });
     }
-    eventHandlerRegistered = engine.registerEventHandler(eventHandler);
-    if (!eventHandlerRegistered) throw new Error('Could not register Agora call events.');
     const joinCode = engine.joinChannelWithUserAccount(
       credentials.token,
       credentials.channel,
@@ -78,9 +105,8 @@ export async function connectAgoraRtc(
     assertAgoraSuccess(joinCode, 'Agora channel join');
     joined = true;
   } catch (error) {
-    if (eventHandlerRegistered) engine.unregisterEventHandler(eventHandler);
     if (joined) engine.leaveChannel();
-    if (videoEnabled) engine.stopPreview();
+    if (previewStarted) engine.stopPreview();
     engine.release();
     throw error;
   }
@@ -95,9 +121,8 @@ export async function connectAgoraRtc(
     leave: () => {
       if (released) return;
       released = true;
-      if (eventHandlerRegistered) engine.unregisterEventHandler(eventHandler);
       if (joined) engine.leaveChannel();
-      if (videoEnabled) engine.stopPreview();
+      if (previewStarted) engine.stopPreview();
       engine.release();
     },
   };

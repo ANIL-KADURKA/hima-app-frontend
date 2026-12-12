@@ -6,6 +6,7 @@ export const APP_ROUTES = {
   client: '/client',
   creator: '/creator',
   recent: '/client/recent',
+  creatorRecent: '/creator/recent',
   friends: '/client/friends',
   profile: '/client/profile',
   editProfile: '/client/edit-profile',

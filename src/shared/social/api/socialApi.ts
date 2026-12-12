@@ -12,6 +12,7 @@ export type DirectoryUser = {
   id: string;
   fullName: string | null;
   username: string | null;
+  photoUrl?: string | null;
 };
 
 export type PublicUserProfile = DirectoryUser & {
@@ -57,6 +58,7 @@ function readDirectoryUser(value: JsonValue): DirectoryUser | null {
     id: value.id,
     fullName: value.full_name,
     username: value.user_name,
+    photoUrl: typeof value.profile_photo_url === 'string' ? value.profile_photo_url : null,
   };
 }
 

@@ -169,35 +169,94 @@ export async function signInWithGoogleToken(idToken: string): Promise<AuthSessio
   return toSession(response);
 }
 
-export async function refreshAuthSession(refreshToken: string): Promise<AuthSession> {
+async function requestSessionRefresh(refreshToken: string): Promise<AuthSession> {
   const request: RefreshRequest = { refresh_token: refreshToken };
   const response = await postJson(AUTH_API_PATHS.refresh, request, readTokenResponse);
   return toSession(response);
 }
 
-export async function restoreAuthSession(): Promise<AuthSession | null> {
-  const storedSession = await runSecureStoreOperation(() =>
+const refreshBySessionId = new Map<string, Promise<AuthSession | null>>();
+let sessionWriteQueue: Promise<unknown> = Promise.resolve();
+
+function writeSession<T>(operation: () => Promise<T>): Promise<T> {
+  const result = sessionWriteQueue.then(operation);
+  sessionWriteQueue = result.catch(() => undefined);
+  return result;
+}
+
+async function readStoredSession(): Promise<AuthSession | null> {
+  const stored = await runSecureStoreOperation(() =>
     SecureStore.getItemAsync(AUTH_STORAGE_KEYS.session),
   );
-  if (storedSession === null) return null;
+  if (stored === null) return null;
 
   try {
-    const parsed = parseJson(storedSession);
-    const session = readAuthSession(parsed);
-    if (session === null) {
-      await runSecureStoreOperation(() => SecureStore.deleteItemAsync(AUTH_STORAGE_KEYS.session));
-      throw new AuthApiError(0, 'invalid_session');
-    }
-
-    if (session.expires_at > Date.now()) return session;
-
-    const refreshedSession = await refreshAuthSession(session.refresh_token);
-    await saveAuthSession(refreshedSession);
-    return refreshedSession;
-  } catch (error) {
-    if (error instanceof AuthApiError) throw error;
-    throw new AuthApiError(0, 'invalid_response');
+    const session = readAuthSession(parseJson(stored));
+    if (session) return session;
+  } catch {
+    // Invalid JSON is handled the same way as an invalid stored session.
   }
+  throw new AuthApiError(0, 'invalid_session');
+}
+
+async function readActiveSession(sessionId: string): Promise<AuthSession> {
+  const active = await readStoredSession();
+  if (!active || active.session_id !== sessionId) {
+    throw new AuthApiError(401, 'invalid_session');
+  }
+  return active;
+}
+
+async function rotateSession(session: AuthSession): Promise<AuthSession | null> {
+  const active = await readActiveSession(session.session_id);
+  // A later response can request a refresh after another request has already rotated the token.
+  if (active.refresh_token !== session.refresh_token && active.expires_at > Date.now()) {
+    return active;
+  }
+
+  let refreshed: AuthSession | null;
+  try {
+    refreshed = await requestSessionRefresh(active.refresh_token);
+  } catch (error) {
+    if (!(error instanceof AuthApiError) || (error.status !== 401 && error.status !== 403)) {
+      throw error;
+    }
+    refreshed = null;
+  }
+
+  return writeSession(async () => {
+    // A sign-out or a new sign-in may have changed storage while the request was in flight.
+    const current = await readActiveSession(active.session_id);
+    if (current.refresh_token !== active.refresh_token) return current;
+    await persistSession(refreshed);
+    return refreshed;
+  });
+}
+
+export function refreshAuthSession(session: AuthSession): Promise<AuthSession | null> {
+  const pending = refreshBySessionId.get(session.session_id);
+  if (pending) return pending;
+
+  const refresh = rotateSession(session).finally(() =>
+    refreshBySessionId.delete(session.session_id),
+  );
+  refreshBySessionId.set(session.session_id, refresh);
+  return refresh;
+}
+
+export async function restoreAuthSession(): Promise<AuthSession | null> {
+  const session = await writeSession(async () => {
+    try {
+      return await readStoredSession();
+    } catch (error) {
+      if (!(error instanceof AuthApiError) || error.code !== 'invalid_session') throw error;
+      await persistSession(null);
+      return null;
+    }
+  });
+
+  if (!session || session.expires_at > Date.now()) return session;
+  return refreshAuthSession(session);
 }
 
 function readAuthSession(value: JsonValue): AuthSession | null {
@@ -212,14 +271,20 @@ function readAuthSession(value: JsonValue): AuthSession | null {
   return { ...tokenResponse, expires_at };
 }
 
-export async function saveAuthSession(session: AuthSession): Promise<void> {
-  await runSecureStoreOperation(() =>
-    SecureStore.setItemAsync(AUTH_STORAGE_KEYS.session, JSON.stringify(session)),
+function persistSession(session: AuthSession | null): Promise<void> {
+  return runSecureStoreOperation(() =>
+    session
+      ? SecureStore.setItemAsync(AUTH_STORAGE_KEYS.session, JSON.stringify(session))
+      : SecureStore.deleteItemAsync(AUTH_STORAGE_KEYS.session),
   );
 }
 
-export async function clearAuthSession(): Promise<void> {
-  await runSecureStoreOperation(() => SecureStore.deleteItemAsync(AUTH_STORAGE_KEYS.session));
+export function saveAuthSession(session: AuthSession): Promise<void> {
+  return writeSession(() => persistSession(session));
+}
+
+export function clearAuthSession(): Promise<void> {
+  return writeSession(() => persistSession(null));
 }
 
 export async function logoutAuthSession(session: AuthSession): Promise<void> {

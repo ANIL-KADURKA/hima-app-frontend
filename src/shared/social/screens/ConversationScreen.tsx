@@ -5,13 +5,15 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  SafeAreaView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { CallGlyph } from '@/shared/calls/components/CallGlyph';
 
 import { Button } from '@/shared/components/Button';
 import type { ChatMessage } from '@/shared/social/api/chatApi';
@@ -20,10 +22,12 @@ import { i18n } from '@/shared/i18n';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
 function messageTime(sentAt: string) {
+  const date = new Date(sentAt);
+  if (Number.isNaN(date.getTime())) return '';
   return new Intl.DateTimeFormat('en', {
     hour: 'numeric',
     minute: '2-digit',
-  }).format(new Date(sentAt));
+  }).format(date);
 }
 
 export function ConversationScreen({
@@ -37,8 +41,21 @@ export function ConversationScreen({
 }) {
   const router = useRouter();
   const listRef = useRef<FlatList<ChatMessage>>(null);
+  const followLatest = useRef(true);
   const { session, messagesQuery, rtmError, draft, setDraft, sendMutation, isStarting, startCall } =
     useConversationData(conversationId, participantId);
+
+  const messages = messagesQuery.data;
+  const title = name.trim() || i18n.t('calls.unknownCaller');
+  const canSend = Boolean(
+    session && conversationId && messages && draft.trim() && !sendMutation.isPending,
+  );
+
+  function sendMessage() {
+    if (!canSend) return;
+    followLatest.current = true;
+    sendMutation.mutate(draft.trim());
+  }
 
   const renderMessage = ({ item }: { item: ChatMessage }) => {
     const isOwnMessage = item.senderId === session?.user.id;
@@ -71,28 +88,31 @@ export function ConversationScreen({
             onPress={() => router.back()}
             style={styles.backButton}
           >
-            <Text style={styles.backText}>‹</Text>
+            <CallGlyph name="back" size={24} />
           </Pressable>
+          <View style={styles.avatar} accessible={false}>
+            <Text style={styles.avatarInitial}>{Array.from(title)[0]?.toUpperCase()}</Text>
+          </View>
           <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>
-            {name}
+            {title}
           </Text>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={i18n.t('calls.audio')}
             disabled={isStarting || !participantId}
-            onPress={() => startCall(participantId, 'audio')}
-            style={styles.headerAction}
+            onPress={() => startCall(participantId, 'audio', title)}
+            style={[styles.headerAction, (isStarting || !participantId) && styles.disabled]}
           >
-            <Text style={styles.actionIcon}>☎</Text>
+            <CallGlyph name="phone" />
           </Pressable>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={i18n.t('calls.video')}
             disabled={isStarting || !participantId}
-            onPress={() => startCall(participantId, 'video')}
-            style={styles.headerAction}
+            onPress={() => startCall(participantId, 'video', title)}
+            style={[styles.headerAction, (isStarting || !participantId) && styles.disabled]}
           >
-            <Text style={styles.actionIcon}>▣</Text>
+            <CallGlyph name="video" />
           </Pressable>
         </View>
 
@@ -101,7 +121,7 @@ export function ConversationScreen({
             {i18n.t('chat.liveError')}
           </Text>
         ) : null}
-        {messagesQuery.isError ? (
+        {messagesQuery.isError && !messages ? (
           <View style={styles.errorState}>
             <Text accessibilityRole="alert" style={styles.errorText}>
               {i18n.t('chat.threadFailed')}
@@ -114,9 +134,26 @@ export function ConversationScreen({
           <FlatList
             ref={listRef}
             contentContainerStyle={styles.messageList}
-            data={messagesQuery.data ?? []}
+            data={messages ?? []}
+            keyboardShouldPersistTaps="handled"
             keyExtractor={(item) => item.id}
-            onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
+            ListEmptyComponent={
+              <View style={styles.emptyState}>
+                <View style={styles.emptyIcon}>
+                  <CallGlyph name="chat" size={28} />
+                </View>
+                <Text style={styles.emptyTitle}>{i18n.t('chat.noMessages')}</Text>
+                <Text style={styles.emptyText}>{i18n.t('chat.startConversation')}</Text>
+              </View>
+            }
+            onContentSizeChange={() => {
+              if (followLatest.current) listRef.current?.scrollToEnd({ animated: false });
+            }}
+            onScroll={({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }) => {
+              followLatest.current =
+                contentSize.height - layoutMeasurement.height - contentOffset.y < 96;
+            }}
+            scrollEventThrottle={32}
             renderItem={renderMessage}
             showsVerticalScrollIndicator={false}
           />
@@ -125,13 +162,9 @@ export function ConversationScreen({
         <View style={styles.composer}>
           <TextInput
             accessibilityLabel={i18n.t('chat.typeMessage')}
-            editable={!sendMutation.isPending}
+            editable={Boolean(session && messages && !sendMutation.isPending)}
             multiline
             onChangeText={setDraft}
-            onSubmitEditing={() => {
-              const message = draft.trim();
-              if (message) sendMutation.mutate(message);
-            }}
             placeholder={i18n.t('chat.typeMessage')}
             placeholderTextColor={colors.textSecondary}
             style={styles.input}
@@ -140,14 +173,15 @@ export function ConversationScreen({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={i18n.t('chat.send')}
-            disabled={!draft.trim() || sendMutation.isPending}
-            onPress={() => sendMutation.mutate(draft.trim())}
-            style={[
-              styles.sendButton,
-              (!draft.trim() || sendMutation.isPending) && styles.disabled,
-            ]}
+            disabled={!canSend}
+            onPress={sendMessage}
+            style={[styles.sendButton, !canSend && styles.disabled]}
           >
-            <Text style={styles.sendLabel}>{i18n.t('chat.send')}</Text>
+            {sendMutation.isPending ? (
+              <ActivityIndicator color={colors.surface} />
+            ) : (
+              <CallGlyph name="send" color={colors.surface} />
+            )}
           </Pressable>
         </View>
         {sendMutation.isError ? (
@@ -169,7 +203,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    minHeight: 58,
+    minHeight: 64,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
@@ -178,13 +212,22 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   backButton: {
-    width: 30,
+    width: 44,
+    height: 44,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  backText: {
-    color: colors.primary,
-    fontSize: 32,
-    lineHeight: 36,
+  avatar: {
+    width: 42,
+    height: 42,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.full,
+    backgroundColor: colors.secondaryLight,
+  },
+  avatarInitial: {
+    ...typography.label,
+    color: colors.secondary,
   },
   title: {
     ...typography.label,
@@ -193,16 +236,12 @@ const styles = StyleSheet.create({
     fontSize: 17,
   },
   headerAction: {
-    width: 38,
-    height: 38,
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.full,
     backgroundColor: colors.background,
-  },
-  actionIcon: {
-    color: colors.primary,
-    fontSize: 20,
   },
   liveError: {
     ...typography.caption,
@@ -213,9 +252,31 @@ const styles = StyleSheet.create({
   messageList: {
     flexGrow: 1,
     justifyContent: 'flex-end',
+    backgroundColor: colors.surfaceSecondary,
     gap: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
+  },
+  emptyState: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    padding: spacing.xl,
+  },
+  emptyIcon: {
+    padding: spacing.md,
+    borderRadius: radius.full,
+    backgroundColor: colors.primaryLight,
+  },
+  emptyTitle: {
+    ...typography.label,
+    color: colors.text,
+  },
+  emptyText: {
+    ...typography.body,
+    color: colors.text,
+    textAlign: 'center',
   },
   messageRow: {
     flexDirection: 'row',
@@ -232,11 +293,13 @@ const styles = StyleSheet.create({
   },
   ownMessage: {
     borderBottomRightRadius: radius.sm,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.secondary,
   },
   otherMessage: {
     borderBottomLeftRadius: radius.sm,
-    backgroundColor: colors.background,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   messageText: {
     ...typography.body,
@@ -277,7 +340,8 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   sendButton: {
-    minHeight: 44,
+    width: 48,
+    height: 48,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
@@ -286,10 +350,6 @@ const styles = StyleSheet.create({
   },
   disabled: {
     opacity: 0.45,
-  },
-  sendLabel: {
-    ...typography.label,
-    color: colors.surface,
   },
   sendError: {
     ...typography.caption,

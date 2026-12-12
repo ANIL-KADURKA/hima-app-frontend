@@ -9,7 +9,8 @@ import { useAuthSession } from '@/auth/hooks/useAuthSession';
 import { APP_ROUTES } from '@/routes';
 import { createCall, endCall, joinCall } from '@/shared/calls/api/callSessionApi';
 import { setActiveCallCredentials } from '@/shared/calls/callSessionStore';
-import type { AuthSessionUpdateHandler } from '@/shared/api/apiClient';
+import { ApiRequestError, type AuthSessionUpdateHandler } from '@/shared/api/apiClient';
+import { logAuthWarning } from '@/auth/utils/authDebug';
 
 export function useStartCall() {
   const queryClient = useQueryClient();
@@ -54,7 +55,14 @@ export function useStartCall() {
       void queryClient.invalidateQueries({ queryKey: ['communications', 'calls'] });
       router.push(APP_ROUTES.call(credentials.call.id, name));
     },
-    onError: () => Alert.alert('Call unavailable', 'Could not start this call. Please try again.'),
+    onError: (error) => {
+      logAuthWarning('calls.start_failed', error);
+      const message =
+        error instanceof ApiRequestError && error.status === 503
+          ? 'The calling service is unavailable. Please try again later.'
+          : 'Could not start this call. Please try again.';
+      Alert.alert('Call unavailable', message);
+    },
   });
 
   const startCall = (receiverId: string, callType: 'audio' | 'video', name = '') => {
