@@ -5,6 +5,8 @@
   "packageManager": "pnpm@12.18.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@dicebear/core": "11.2.0",
+    "@dicebear/styles": "11.2.0",
     "@react-native-firebase/app": "^27.1.1",
     "@react-native-firebase/auth": "^27.1.1",
     "@react-native-google-signin/google-signin": "^17.0.0",
@@ -15,6 +17,9 @@
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
     "expo-dev-client": "~58.0.23",
+    "expo-file-system": "~58.0.18",
+    "expo-image-manipulator": "~58.0.16",
+    "expo-image-picker": "~58.0.10",
     "expo-linking": "~58.0.17",
     "expo-router": "~58.1.0",
     "expo-secure-store": "~58.0.4",

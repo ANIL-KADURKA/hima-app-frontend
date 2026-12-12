@@ -1,6 +1,9 @@
-import { useState } from 'react';
-import { Image, StyleSheet } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Image, StyleSheet, View } from 'react-native';
 
+import { SvgXml } from 'react-native-svg';
+
+import { renderAvatar } from '@/shared/profile/avatar';
 import type { DirectoryUser } from '@/shared/social/api/socialApi';
 import { colors, radius } from '@/shared/theme';
 
@@ -19,33 +22,61 @@ function getPortraitIndex(userId: string) {
   return hash % portraits.length;
 }
 
-export function DirectoryPortrait({ user, compact }: { user: DirectoryUser; compact?: boolean }) {
+export function DirectoryPortrait({
+  user,
+  compact,
+  fullAvatar,
+  size,
+}: {
+  user: DirectoryUser;
+  compact?: boolean;
+  fullAvatar?: boolean;
+  size?: number;
+}) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const photoUrl = user.photoUrl?.trim();
   const usePhoto = Boolean(photoUrl && /^https?:\/\//i.test(photoUrl) && photoUrl !== failedUrl);
+
+  const xml = useMemo(
+    () => (user.avatar ? renderAvatar(user.avatar, fullAvatar ? 'full' : 'portrait') : null),
+    [user.avatar, fullAvatar],
+  );
+  const dimensions = size === undefined ? (compact ? 48 : 46) : size;
+  const style = [
+    styles.portrait,
+    {
+      width: dimensions,
+      height: dimensions,
+      borderRadius: fullAvatar
+        ? radius.lg
+        : compact || size !== undefined
+          ? radius.full
+          : radius.lg,
+    },
+  ];
+
+  if (!usePhoto && xml) {
+    return (
+      <View style={style} accessible={false}>
+        <SvgXml xml={xml} width={dimensions} height={dimensions} />
+      </View>
+    );
+  }
 
   return (
     <Image
       accessible={false}
       onError={usePhoto ? () => setFailedUrl(photoUrl ?? null) : undefined}
-      resizeMode={compact ? 'cover' : 'contain'}
+      resizeMode={size || compact ? 'cover' : 'contain'}
       source={usePhoto ? { uri: photoUrl } : portraits[getPortraitIndex(user.id)]}
-      style={compact ? styles.compact : styles.portrait}
+      style={style}
     />
   );
 }
 
 const styles = StyleSheet.create({
   portrait: {
-    width: 46,
-    height: 46,
-    borderRadius: radius.lg,
-    backgroundColor: colors.primaryLight,
-  },
-  compact: {
-    width: 48,
-    height: 48,
-    borderRadius: radius.full,
+    overflow: 'hidden',
     backgroundColor: colors.primaryLight,
   },
 });
