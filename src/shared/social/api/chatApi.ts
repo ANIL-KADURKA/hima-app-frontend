@@ -6,6 +6,8 @@ import {
   requestAuthenticatedJson,
   type AuthSessionUpdateHandler,
 } from '@/shared/api/apiClient';
+import { i18n } from '@/shared/i18n';
+import { readDirectoryUser, type DirectoryUser } from '@/shared/social/api/socialApi';
 import type { JsonValue } from '@/shared/utils/json';
 
 export type Conversation = {
@@ -16,6 +18,7 @@ export type Conversation = {
 export type ChatMessage = {
   id: string;
   senderId: string;
+  senderName: string | null;
   messageText: string;
   sentAt: string;
 };
@@ -42,7 +45,7 @@ function readMessage(value: JsonValue): ChatMessage | null {
     !isJsonRecord(value) ||
     typeof value.id !== 'string' ||
     typeof value.sender_id !== 'string' ||
-    typeof value.message_text !== 'string' ||
+    (typeof value.message_text !== 'string' && value.message_text !== null) ||
     typeof value.sent_at !== 'string' ||
     Number.isNaN(Date.parse(value.sent_at))
   ) {
@@ -51,7 +54,8 @@ function readMessage(value: JsonValue): ChatMessage | null {
   return {
     id: value.id,
     senderId: value.sender_id,
-    messageText: value.message_text,
+    senderName: typeof value.sender_name === 'string' ? value.sender_name : null,
+    messageText: value.message_text ?? i18n.t('chat.inbox.media'),
     sentAt: value.sent_at,
   };
 }
@@ -63,6 +67,81 @@ function readMessages(value: JsonValue): ChatMessage[] {
     throw new ApiRequestError(200, 'invalid_response');
   }
   return messages.filter((message): message is ChatMessage => message !== null).reverse();
+}
+
+export type InboxConversation = Conversation & {
+  title: string | null;
+  photoUrl: string | null;
+  participants: DirectoryUser[];
+  latestMessage: { text: string | null; type: string; senderId: string } | null;
+  activityAt: string;
+  unreadCount: number;
+};
+
+function readInboxConversation(value: JsonValue): InboxConversation {
+  const conversation = readConversation(value);
+  if (
+    !conversation ||
+    !isJsonRecord(value) ||
+    !Array.isArray(value.participants) ||
+    typeof value.created_at !== 'string' ||
+    typeof value.unread_count !== 'number' ||
+    !Number.isSafeInteger(value.unread_count) ||
+    value.unread_count < 0
+  ) {
+    throw new ApiRequestError(200, 'invalid_response');
+  }
+  const participants = value.participants.map((entry) =>
+    isJsonRecord(entry) ? readDirectoryUser(entry.user) : null,
+  );
+  const latest = value.last_message;
+  const latestMessage =
+    isJsonRecord(latest) &&
+    typeof latest.message_type === 'string' &&
+    typeof latest.sender_id === 'string'
+      ? {
+          text: typeof latest.message_text === 'string' ? latest.message_text : null,
+          type: latest.message_type,
+          senderId: latest.sender_id,
+        }
+      : null;
+  return {
+    ...conversation,
+    title: typeof value.title === 'string' ? value.title : null,
+    photoUrl: typeof value.photo_url === 'string' ? value.photo_url : null,
+    participants: participants.filter((person): person is DirectoryUser => person !== null),
+    latestMessage,
+    activityAt:
+      typeof value.last_message_at === 'string' ? value.last_message_at : value.created_at,
+    unreadCount: value.unread_count,
+  };
+}
+
+export async function getConversationInbox(
+  session: AuthSession,
+  onSessionUpdate: AuthSessionUpdateHandler,
+): Promise<InboxConversation[]> {
+  const response = await getAuthenticatedJson(
+    session,
+    '/communications/conversations/',
+    onSessionUpdate,
+  );
+  if (!Array.isArray(response)) throw new ApiRequestError(200, 'invalid_response');
+  return response.map(readInboxConversation);
+}
+
+export async function markConversationRead(
+  session: AuthSession,
+  conversationId: string,
+  messageId: string,
+  onSessionUpdate: AuthSessionUpdateHandler,
+): Promise<void> {
+  await requestAuthenticatedJson(
+    session,
+    `/communications/conversations/${encodeURIComponent(conversationId)}/read/`,
+    onSessionUpdate,
+    { method: 'POST', body: { message_id: messageId } },
+  );
 }
 
 export async function getOrCreateConversation(

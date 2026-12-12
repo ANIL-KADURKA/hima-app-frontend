@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
@@ -42,8 +42,9 @@ export function ConversationScreen({
   const router = useRouter();
   const listRef = useRef<FlatList<ChatMessage>>(null);
   const followLatest = useRef(true);
+  const [atLatest, setAtLatest] = useState(true);
   const { session, messagesQuery, rtmError, draft, setDraft, sendMutation, isStarting, startCall } =
-    useConversationData(conversationId, participantId);
+    useConversationData(conversationId, participantId, atLatest);
 
   const messages = messagesQuery.data;
   const title = name.trim() || i18n.t('calls.unknownCaller');
@@ -54,6 +55,7 @@ export function ConversationScreen({
   function sendMessage() {
     if (!canSend) return;
     followLatest.current = true;
+    setAtLatest(true);
     sendMutation.mutate(draft.trim());
   }
 
@@ -64,6 +66,9 @@ export function ConversationScreen({
         <View
           style={[styles.messageBubble, isOwnMessage ? styles.ownMessage : styles.otherMessage]}
         >
+          {!participantId && !isOwnMessage && item.senderName ? (
+            <Text style={styles.senderName}>{item.senderName}</Text>
+          ) : null}
           <Text style={[styles.messageText, isOwnMessage && styles.ownMessageText]}>
             {item.messageText}
           </Text>
@@ -152,6 +157,7 @@ export function ConversationScreen({
             onScroll={({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }) => {
               followLatest.current =
                 contentSize.height - layoutMeasurement.height - contentOffset.y < 96;
+              setAtLatest(followLatest.current);
             }}
             scrollEventThrottle={32}
             renderItem={renderMessage}
@@ -301,6 +307,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
+  senderName: { ...typography.caption, color: colors.secondary, fontWeight: '700' },
   messageText: {
     ...typography.body,
     color: colors.text,
