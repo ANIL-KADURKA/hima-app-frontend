@@ -1,9 +1,15 @@
 import { i18n } from '@/shared/i18n';
 
 export const discoveryContent = {
+  home: i18n.t('social.home.home'),
   title: i18n.t('social.home.title'),
+  calls: i18n.t('social.home.calls'),
+  chatsSubtitle: i18n.t('social.home.chatsSubtitle'),
+  searchChats: i18n.t('social.home.searchChats'),
+  emptyChats: i18n.t('social.home.emptyChats'),
   subtitle: i18n.t('social.home.subtitle'),
   chats: i18n.t('social.home.chats'),
+  chat: i18n.t('calls.chat'),
   all: i18n.t('social.home.all'),
   new: i18n.t('social.home.new'),
   search: i18n.t('social.home.search'),

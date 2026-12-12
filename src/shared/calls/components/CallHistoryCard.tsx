@@ -10,13 +10,18 @@ export function CallHistoryCard({
   entry,
   onCall,
   onChat,
+  isStarting,
 }: {
   entry: CallHistoryEntry;
   onCall: () => void;
   onChat: () => void;
+  isStarting: boolean;
 }) {
+  const canContact = Boolean(entry.counterparty?.id);
   const name = getCounterpartyName(entry);
   const callTypeLabel = entry.callType === 'video' ? content.video : content.audio;
+  const missed = entry.callStatus === 'missed';
+  const direction = content.direction[entry.direction];
 
   return (
     <View style={styles.callCard}>
@@ -32,11 +37,11 @@ export function CallHistoryCard({
           </Text>
           <Text style={styles.dateLabel}>{formatCallDate(entry.createdAt)}</Text>
           <View style={styles.durationRow}>
-            <CallGlyph name="clock" size={13} />
-            <Text style={styles.durationLabel}>
-              {entry.callStatus === 'missed'
-                ? content.missed
-                : content.durationSeconds(entry.durationSeconds)}
+            <Text style={[styles.durationLabel, missed && styles.missedLabel]}>
+              {missed ? content.missed : direction}
+              {entry.durationSeconds > 0
+                ? ` · ${content.durationSeconds(entry.durationSeconds)}`
+                : ''}
             </Text>
           </View>
         </View>
@@ -47,20 +52,21 @@ export function CallHistoryCard({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${callTypeLabel} ${name}`}
+            disabled={!canContact || isStarting}
             onPress={onCall}
-            style={styles.actionButton}
+            style={[styles.actionButton, (!canContact || isStarting) && styles.disabled]}
           >
-            <CallGlyph name="phone" size={19} />
+            <CallGlyph name={entry.callType === 'video' ? 'video' : 'phone'} size={19} />
           </Pressable>
           <Text style={styles.actionLabel}>{callTypeLabel}</Text>
         </View>
-        <View style={styles.actionDivider} />
         <View style={styles.actionColumn}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${content.chat} ${name}`}
+            disabled={!canContact}
             onPress={onChat}
-            style={styles.actionButton}
+            style={[styles.actionButton, !canContact && styles.disabled]}
           >
             <CallGlyph name="chat" size={19} />
           </Pressable>
@@ -73,7 +79,7 @@ export function CallHistoryCard({
 
 const styles = StyleSheet.create({
   callCard: {
-    minHeight: 118,
+    minHeight: 88,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -84,11 +90,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.xl,
     backgroundColor: colors.surface,
-    shadowColor: '#29252D',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
-    shadowRadius: 3,
-    elevation: 2,
   },
   personDetails: {
     flex: 1,
@@ -101,9 +102,9 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: radius.full,
-    borderWidth: 3,
-    borderColor: '#F56DB7',
-    padding: 3,
+    borderWidth: 1,
+    borderColor: colors.secondaryLight,
+    padding: 2,
   },
   avatar: {
     flex: 1,
@@ -131,12 +132,7 @@ const styles = StyleSheet.create({
   dateLabel: {
     ...typography.caption,
     alignSelf: 'flex-start',
-    overflow: 'hidden',
-    paddingHorizontal: spacing.sm,
-    borderRadius: radius.sm,
-    backgroundColor: colors.background,
     color: colors.textSecondary,
-    fontSize: 10,
   },
   durationRow: {
     flexDirection: 'row',
@@ -145,39 +141,32 @@ const styles = StyleSheet.create({
   },
   durationLabel: {
     ...typography.caption,
-    color: colors.primary,
-    fontWeight: '600',
+    color: colors.secondary,
+  },
+  missedLabel: {
+    color: colors.error,
   },
   actions: {
-    width: 104,
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    position: 'relative',
-    paddingBottom: 21,
+    alignItems: 'center',
+    gap: spacing.sm,
   },
   actionColumn: {
     alignItems: 'center',
     gap: spacing.xs,
   },
   actionButton: {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    borderColor: colors.border,
-    borderWidth: 1,
     borderRadius: radius.full,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.primaryLight,
   },
+  disabled: { opacity: 0.45 },
   actionLabel: {
     ...typography.caption,
     fontSize: 10,
     color: colors.textSecondary,
-  },
-  actionDivider: {
-    width: 1,
-    height: 39,
-    backgroundColor: colors.border,
   },
 });

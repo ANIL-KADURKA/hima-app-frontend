@@ -27,7 +27,7 @@ import { colors, radius, spacing, typography } from '@/shared/theme';
 
 export function RecentCallsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
   const router = useRouter();
-  const { startCall } = useStartCall();
+  const { startCall, isStarting } = useStartCall();
   const [activeFilter, setActiveFilter] = useState<CallFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [talkTimeRange, setTalkTimeRange] = useState<TalkTimeRange>(7);
@@ -68,13 +68,11 @@ export function RecentCallsScreen({ appRole }: { appRole: 'client' | 'creator' }
           </Text>
           <Text style={styles.subtitle}>{content.subtitle}</Text>
         </View>
-        <View style={styles.headerDecoration}>
-          <CallGlyph name="sparkles" size={42} />
-        </View>
       </View>
 
       <ScrollView
         horizontal
+        style={styles.filterRow}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.filters}
       >
@@ -91,14 +89,10 @@ export function RecentCallsScreen({ appRole }: { appRole: 'client' | 'creator' }
           onPress={() => setActiveFilter('missed')}
         />
         <CallHistoryFilterChip
-          label={content.talkTime}
+          label={activeFilter === 'talkTime' ? content.lastDays(talkTimeRange) : content.talkTime}
           icon="filter"
           selected={activeFilter === 'talkTime'}
-          onPress={() => {
-            setRangeReferenceTime(Date.now());
-            setActiveFilter('talkTime');
-            setRangePickerVisible(true);
-          }}
+          onPress={() => setRangePickerVisible(true)}
         />
       </ScrollView>
 
@@ -119,10 +113,14 @@ export function RecentCallsScreen({ appRole }: { appRole: 'client' | 'creator' }
       <FlatList
         contentContainerStyle={styles.callList}
         data={visibleCalls}
+        keyboardShouldPersistTaps="handled"
+        onRefresh={() => void callsQuery.refetch()}
+        refreshing={callsQuery.isRefetching}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <CallHistoryCard
             entry={item}
+            isStarting={isStarting}
             onCall={() => {
               const counterpartyId = item.counterparty?.id;
               if (counterpartyId) {
@@ -150,7 +148,12 @@ export function RecentCallsScreen({ appRole }: { appRole: 'client' | 'creator' }
               <Button label={content.retry} onPress={() => void callsQuery.refetch()} />
             </View>
           ) : (
-            <Text style={styles.emptyMessage}>{emptyMessage}</Text>
+            <View style={styles.emptyState}>
+              <View style={styles.emptyIcon}>
+                <CallGlyph name={searchQuery.trim() ? 'search' : 'clock'} size={26} />
+              </View>
+              <Text style={styles.emptyMessage}>{emptyMessage}</Text>
+            </View>
           )
         }
         showsVerticalScrollIndicator={false}
@@ -184,7 +187,7 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: radius.md,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.secondary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -204,12 +207,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.textSecondary,
   },
-  headerDecoration: {
-    width: 52,
-    alignItems: 'center',
-    justifyContent: 'center',
-    opacity: 0.55,
-  },
+  filterRow: { flexGrow: 0 },
   filters: {
     alignItems: 'center',
     gap: spacing.sm,
@@ -224,9 +222,10 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.lg,
     marginBottom: spacing.md,
     paddingHorizontal: spacing.md,
-    borderColor: colors.primary,
-    borderWidth: 1.5,
-    borderRadius: radius.md,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surfaceSecondary,
   },
   searchInput: {
     ...typography.body,
@@ -245,7 +244,7 @@ const styles = StyleSheet.create({
   callList: {
     flexGrow: 1,
     gap: spacing.sm,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
     paddingBottom: spacing.lg,
   },
@@ -256,10 +255,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
   },
+  emptyState: {
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingTop: spacing['3xl'],
+  },
+  emptyIcon: {
+    borderRadius: radius.full,
+    padding: spacing.md,
+    backgroundColor: colors.primaryLight,
+  },
   emptyMessage: {
     ...typography.body,
     paddingHorizontal: spacing['2xl'],
-    paddingTop: spacing['3xl'],
     color: colors.textSecondary,
     textAlign: 'center',
   },
