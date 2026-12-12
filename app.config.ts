@@ -16,7 +16,7 @@ const config: ExpoConfig = {
     bundleIdentifier: APP_IDENTITY.nativeApplicationId,
     googleServicesFile: './GoogleService-Info.plist',
     infoPlist: {
-      NSCameraUsageDescription: 'Camera access is used for video calls.',
+      NSCameraUsageDescription: 'Camera access is used for video calls and profile photos.',
       NSMicrophoneUsageDescription: 'Microphone access is used for audio and video calls.',
     },
   },
@@ -62,6 +62,14 @@ const config: ExpoConfig = {
           backgroundColor: '#F00087',
           image: './assets/hima-splash-logo.png',
         },
+      },
+    ],
+    [
+      'expo-image-picker',
+      {
+        photosPermission: 'Allow HIMA to choose a photo for your profile.',
+        cameraPermission: 'Allow HIMA to use your camera for video calls and profile photos.',
+        microphonePermission: 'Allow HIMA to use your microphone for audio and video calls.',
       },
     ],
     'expo-secure-store',

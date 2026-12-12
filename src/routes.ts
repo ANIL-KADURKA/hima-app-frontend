@@ -10,6 +10,7 @@ export const APP_ROUTES = {
   friends: '/client/friends',
   profile: '/client/profile',
   editProfile: '/client/edit-profile',
+  creatorEditProfile: '/creator/edit-profile',
   publicProfile: (role: 'client' | 'creator', userId: string) =>
     role === 'client'
       ? ({ pathname: '/client/user/[userId]', params: { userId } } as const)

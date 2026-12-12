@@ -1,3 +1,5 @@
+import { fetch as expoFetch } from 'expo/fetch';
+
 import { AuthApiError, refreshAuthSession } from '@/auth/api/authApi';
 import type { AuthSession } from '@/auth/types/session';
 import { getApiBaseUrl } from '@/shared/api/config';
@@ -10,6 +12,7 @@ export class ApiRequestError extends Error {
   constructor(
     readonly status: number,
     readonly code: ApiRequestErrorCode,
+    readonly details?: JsonValue,
   ) {
     super(code);
     this.name = 'ApiRequestError';
@@ -36,23 +39,23 @@ async function refreshSession(
 
 type AuthenticatedJsonRequest = {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
-  body?: JsonValue;
-};
+} & ({ body?: JsonValue; form?: never } | { form: FormData; body?: never });
 
 async function sendRequest(
   url: string,
   accessToken: string,
   request: AuthenticatedJsonRequest,
-): Promise<Response> {
+): Promise<Pick<Response, 'ok' | 'status' | 'json' | 'text'>> {
   try {
-    return await fetch(url, {
+    const send = request.form ? expoFetch : fetch;
+    return await send(url, {
       method: request.method ?? 'GET',
       headers: {
         Accept: 'application/json',
         Authorization: `Bearer ${accessToken}`,
         ...(request.body !== undefined ? { 'Content-Type': 'application/json' } : {}),
       },
-      ...(request.body !== undefined ? { body: JSON.stringify(request.body) } : {}),
+      body: request.form ?? (request.body !== undefined ? JSON.stringify(request.body) : undefined),
     });
   } catch {
     throw new ApiRequestError(0, 'network_error');
@@ -78,7 +81,12 @@ export async function requestAuthenticatedJson(
     response = await sendRequest(url, activeSession.access_token, request);
   }
 
-  if (!response.ok) throw new ApiRequestError(response.status, 'request_failed');
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null);
+    const error = isJsonObject(payload) ? payload.error : null;
+    const details = error !== undefined && isJsonObject(error) ? error.details : undefined;
+    throw new ApiRequestError(response.status, 'request_failed', details);
+  }
   if (response.status === 204) return null;
 
   try {

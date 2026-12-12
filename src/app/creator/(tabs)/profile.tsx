@@ -1,5 +1,5 @@
-import { ProfileHomeScreen } from '@/shared/profile/screens/ProfileHomeScreen';
+import { AccountProfileScreen } from '@/shared/profile/screens/AccountProfileScreen';
 
-export default function CreatorProfileScreen() {
-  return <ProfileHomeScreen />;
+export default function ProfileScreen() {
+  return <AccountProfileScreen role="creator" />;
 }
