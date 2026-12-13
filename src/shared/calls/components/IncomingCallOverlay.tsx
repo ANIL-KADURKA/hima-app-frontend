@@ -8,6 +8,8 @@ import { useAuthSession } from '@/auth/hooks/useAuthSession';
 import { APP_ROUTES } from '@/routes';
 import { joinCall, rejectCall } from '@/shared/calls/api/callSessionApi';
 import { getCallHistory, type CallHistoryEntry } from '@/shared/calls/api/callsApi';
+import { CallGlyph } from '@/shared/calls/components/CallGlyph';
+import { getInitials } from '@/shared/calls/utils/callHistory';
 import { setActiveCallCredentials } from '@/shared/calls/callSessionStore';
 import { i18n } from '@/shared/i18n';
 import { colors, radius, spacing, typography } from '@/shared/theme';
@@ -106,7 +108,12 @@ export function IncomingCallOverlay() {
           <Text accessibilityRole="header" style={styles.title}>
             {text.incoming}
           </Text>
-          <Text style={styles.caller}>{callerName}</Text>
+          <View style={styles.avatar} accessible={false}>
+            <Text style={styles.initials}>{getInitials(callerName)}</Text>
+          </View>
+          <Text numberOfLines={2} style={styles.caller}>
+            {callerName}
+          </Text>
           <Text style={styles.callType}>
             {call?.callType === 'video' ? i18n.t('calls.video') : i18n.t('calls.audio')}
           </Text>
@@ -125,6 +132,7 @@ export function IncomingCallOverlay() {
                 }}
                 style={[styles.action, styles.reject]}
               >
+                <CallGlyph name="hangup" color={colors.error} />
                 <Text style={styles.actionLabel}>{text.reject}</Text>
               </Pressable>
               <Pressable
@@ -138,6 +146,10 @@ export function IncomingCallOverlay() {
                 }}
                 style={[styles.action, styles.accept]}
               >
+                <CallGlyph
+                  name={call?.callType === 'video' ? 'video' : 'phone'}
+                  color={colors.surface}
+                />
                 <Text style={[styles.actionLabel, styles.acceptLabel]}>{text.accept}</Text>
               </Pressable>
             </View>
@@ -178,10 +190,24 @@ const styles = StyleSheet.create({
     ...typography.heading,
     color: colors.text,
   },
+  avatar: {
+    width: 76,
+    height: 76,
+    marginTop: spacing.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.full,
+    backgroundColor: colors.secondaryLight,
+  },
+  initials: {
+    ...typography.heading,
+    color: colors.secondary,
+  },
   caller: {
     ...typography.heading,
-    marginTop: spacing.lg,
-    color: colors.primary,
+    marginTop: spacing.sm,
+    color: colors.text,
+    textAlign: 'center',
   },
   callType: {
     ...typography.body,
@@ -196,7 +222,9 @@ const styles = StyleSheet.create({
   },
   action: {
     flex: 1,
-    minHeight: 48,
+    minHeight: 52,
+    flexDirection: 'row',
+    gap: spacing.xs,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.md,

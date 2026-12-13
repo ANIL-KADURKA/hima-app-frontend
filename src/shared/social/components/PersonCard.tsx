@@ -10,23 +10,33 @@ export function PersonCard({
   actions,
   status,
   onPress,
+  accessibilityLabel,
+  avatar,
 }: {
   user: DirectoryUser;
   actions?: ReactNode;
   status?: string;
   onPress?: () => void;
+  accessibilityLabel?: string;
+  avatar?: ReactNode;
 }) {
   const displayName = getUserDisplayName(user);
 
   return (
     <View style={styles.card}>
-      <View style={styles.avatar}>
-        <Text style={styles.initials}>{getUserInitials(displayName)}</Text>
-      </View>
+      {avatar ?? (
+        <View style={styles.avatar}>
+          <Text style={styles.initials}>{getUserInitials(displayName)}</Text>
+        </View>
+      )}
       {onPress ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`View profile of ${displayName}`}
+          accessibilityLabel={
+            accessibilityLabel
+              ? `${accessibilityLabel}, ${displayName}`
+              : `View profile of ${displayName}`
+          }
           onPress={onPress}
           style={styles.details}
         >
@@ -65,6 +75,14 @@ export const socialPersonActionStyles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.sm,
     borderRadius: radius.md,
+    backgroundColor: colors.primaryLight,
+  },
+  iconButton: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.full,
     backgroundColor: colors.primaryLight,
   },
   buttonLabel: {

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLogoutMutation } from '@/auth/hooks/useLogoutMutation';
 import { getAuthErrorMessage } from '@/auth/utils/authErrorMessage';
 import { APP_ROUTES } from '@/routes';
+import { CallGlyph } from '@/shared/calls/components/CallGlyph';
 import { Button } from '@/shared/components/Button';
 import { discoveryContent as content } from '@/shared/social/content/discovery';
 import { DiscoveryFilterChip } from '@/shared/social/components/DiscoveryFilterChip';
@@ -21,7 +23,7 @@ import { DiscoveryPersonCard } from '@/shared/social/components/DiscoveryPersonC
 import { useDiscoveryData } from '@/shared/social/hooks/useDiscoveryData';
 import type { DirectoryRole } from '@/shared/social/api/socialApi';
 import { getDirectorySearchText, type DiscoveryFilter } from '@/shared/social/utils/discovery';
-import { colors, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography } from '@/shared/theme';
 
 export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
   const router = useRouter();
@@ -31,13 +33,19 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
   const {
     session,
     categoriesQuery,
-    followingQuery,
     friendsQuery,
     outgoingRequestsQuery,
     directoryQuery,
-    followMutation,
     requestMutation,
   } = useDiscoveryData(role, activeFilter);
+
+  const isChatMode = activeFilter === 'chats';
+  const recentCallsRoute = role === 'creators' ? APP_ROUTES.recent : APP_ROUTES.creatorRecent;
+
+  function selectFilter(filter: DiscoveryFilter) {
+    setSearchText('');
+    setActiveFilter(filter);
+  }
 
   const visibleUsers = useMemo(() => {
     const query = searchText.trim().toLocaleLowerCase();
@@ -45,10 +53,6 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
       (user) => !query || getDirectorySearchText(user.fullName, user.username).includes(query),
     );
   }, [directoryQuery.data, searchText]);
-  const followingIds = useMemo(
-    () => new Set((followingQuery.data ?? []).map((user) => user.id)),
-    [followingQuery.data],
-  );
   const friendIds = useMemo(
     () => new Set((friendsQuery.data ?? []).map((user) => user.id)),
     [friendsQuery.data],
@@ -58,11 +62,9 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
     [outgoingRequestsQuery.data],
   );
 
-  const statusLoadFailed =
-    followingQuery.isError || friendsQuery.isError || outgoingRequestsQuery.isError;
-  const statusLoadPending =
-    followingQuery.isPending || friendsQuery.isPending || outgoingRequestsQuery.isPending;
-  const actionFailed = followMutation.isError || requestMutation.isError;
+  const statusLoadFailed = friendsQuery.isError || outgoingRequestsQuery.isError;
+  const statusLoadPending = friendsQuery.isPending || outgoingRequestsQuery.isPending;
+  const actionFailed = requestMutation.isError;
   const showEmpty = directoryQuery.isPending || directoryQuery.isError || visibleUsers.length === 0;
 
   return (
@@ -70,9 +72,8 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
       <View style={styles.header}>
         <View style={styles.headerCopy}>
           <Text accessibilityRole="header" style={styles.title}>
-            {content.title}
+            {content.home}
           </Text>
-          <Text style={styles.subtitle}>{content.subtitle}</Text>
         </View>
         {session ? (
           <Button
@@ -94,37 +95,82 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
         </Text>
       ) : null}
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.filters}
-      >
-        <DiscoveryFilterChip
-          label={content.chats}
-          selected={activeFilter === 'chats'}
-          onPress={() => setActiveFilter('chats')}
-        />
-        <DiscoveryFilterChip
-          label={content.all}
-          selected={activeFilter === 'all'}
-          onPress={() => setActiveFilter('all')}
-        />
-        <DiscoveryFilterChip
-          label={content.new}
-          selected={activeFilter === 'new'}
-          onPress={() => setActiveFilter('new')}
-        />
-        {categoriesQuery.data?.map((category) => (
-          <DiscoveryFilterChip
-            key={category.id}
-            label={category.name}
-            selected={typeof activeFilter !== 'string' && activeFilter.category.id === category.id}
-            onPress={() => setActiveFilter({ category })}
+      <View style={styles.shortcuts}>
+        <Pressable
+          accessibilityRole="tab"
+          accessibilityState={{ selected: isChatMode }}
+          onPress={() => selectFilter('chats')}
+          style={[styles.shortcut, isChatMode && styles.selectedShortcut]}
+        >
+          <CallGlyph name="chat" size={22} color={isChatMode ? colors.surface : colors.secondary} />
+          <Text style={[styles.shortcutLabel, isChatMode && styles.selectedShortcutLabel]}>
+            {content.chats}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.navigate(recentCallsRoute)}
+          style={styles.shortcut}
+        >
+          <CallGlyph name="phone" size={22} color={colors.secondary} />
+          <Text style={styles.shortcutLabel}>{content.calls}</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="tab"
+          accessibilityState={{ selected: !isChatMode }}
+          onPress={() => selectFilter('all')}
+          style={[styles.shortcut, !isChatMode && styles.selectedShortcut]}
+        >
+          <CallGlyph
+            name="people"
+            size={22}
+            color={isChatMode ? colors.secondary : colors.surface}
           />
-        ))}
-      </ScrollView>
+          <Text style={[styles.shortcutLabel, !isChatMode && styles.selectedShortcutLabel]}>
+            {content.title}
+          </Text>
+        </Pressable>
+      </View>
 
-      {categoriesQuery.isError ? (
+      <View style={styles.sectionHeading}>
+        <Text accessibilityRole="header" style={styles.sectionTitle}>
+          {isChatMode ? content.chats : content.title}
+        </Text>
+        <Text style={styles.subtitle}>{isChatMode ? content.chatsSubtitle : content.subtitle}</Text>
+      </View>
+
+      {!isChatMode && (
+        <ScrollView
+          horizontal
+          keyboardShouldPersistTaps="handled"
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filters}
+          style={styles.filterRow}
+        >
+          <DiscoveryFilterChip
+            label={content.all}
+            selected={activeFilter === 'all'}
+            onPress={() => setActiveFilter('all')}
+          />
+          <DiscoveryFilterChip
+            label={content.new}
+            selected={activeFilter === 'new'}
+            onPress={() => setActiveFilter('new')}
+          />
+          {categoriesQuery.data?.map((category) => (
+            <DiscoveryFilterChip
+              key={category.id}
+              label={category.name}
+              selected={
+                typeof activeFilter !== 'string' && activeFilter.category.id === category.id
+              }
+              onPress={() => setActiveFilter({ category })}
+            />
+          ))}
+        </ScrollView>
+      )}
+
+      {!isChatMode && categoriesQuery.isError ? (
         <View style={styles.statusError}>
           <Text accessibilityRole="alert" style={styles.categoryError}>
             {content.categoriesFailed}
@@ -136,7 +182,7 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
           />
         </View>
       ) : null}
-      {statusLoadFailed ? (
+      {!isChatMode && statusLoadFailed ? (
         <View style={styles.statusError}>
           <Text accessibilityRole="alert" style={styles.categoryError}>
             {content.statusLoadFailed}
@@ -144,7 +190,6 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
           <Button
             label={content.retry}
             onPress={() => {
-              void followingQuery.refetch();
               void friendsQuery.refetch();
               void outgoingRequestsQuery.refetch();
             }}
@@ -154,11 +199,12 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
       ) : null}
 
       <View style={styles.searchContainer}>
+        <CallGlyph name="search" size={19} color={colors.secondary} />
         <TextInput
-          accessibilityLabel={content.search}
+          accessibilityLabel={isChatMode ? content.searchChats : content.search}
           autoCapitalize="none"
           onChangeText={setSearchText}
-          placeholder={content.search}
+          placeholder={isChatMode ? content.searchChats : content.search}
           placeholderTextColor={colors.textSecondary}
           returnKeyType="search"
           style={styles.searchInput}
@@ -172,24 +218,25 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
         </Text>
       ) : null}
       <FlatList
+        key={isChatMode ? 'chats' : 'discover'}
+        numColumns={isChatMode ? 1 : 2}
+        columnWrapperStyle={isChatMode ? undefined : styles.gridRow}
         contentContainerStyle={[styles.listContent, showEmpty && styles.emptyList]}
         data={visibleUsers}
+        keyboardShouldPersistTaps="handled"
+        onRefresh={() => void directoryQuery.refetch()}
+        refreshing={directoryQuery.isRefetching}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => {
-          const isFollowing = followingIds.has(item.id);
           const isFriend = friendIds.has(item.id);
           const requestSent = requestSentIds.has(item.id);
           return (
             <DiscoveryPersonCard
               user={item}
               role={role}
-              activeFilter={activeFilter}
-              isFollowing={isFollowing}
+              chatMode={isChatMode}
               isFriend={isFriend}
               requestSent={requestSent}
-              followDisabled={
-                followMutation.isPending || followingQuery.isError || followingQuery.isPending
-              }
               requestDisabled={
                 requestMutation.isPending ||
                 statusLoadFailed ||
@@ -197,7 +244,6 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
                 isFriend ||
                 requestSent
               }
-              onToggleFollow={() => followMutation.mutate({ userId: item.id, isFollowing })}
               onAddFriend={() => requestMutation.mutate(item.id)}
             />
           );
@@ -215,7 +261,11 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
             </View>
           ) : (
             <Text style={styles.emptyText}>
-              {searchText.trim() ? content.noResults : content.empty}
+              {searchText.trim()
+                ? content.noResults
+                : isChatMode
+                  ? content.emptyChats
+                  : content.empty}
             </Text>
           )
         }
@@ -232,7 +282,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   header: {
-    minHeight: 76,
+    minHeight: 68,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
@@ -246,6 +296,44 @@ const styles = StyleSheet.create({
     ...typography.heading,
     color: colors.text,
   },
+  shortcuts: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+  },
+  shortcut: {
+    flex: 1,
+    minHeight: 70,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    padding: spacing.sm,
+    borderRadius: radius.xl,
+    backgroundColor: colors.secondaryLight,
+  },
+  selectedShortcut: {
+    backgroundColor: colors.secondary,
+  },
+  shortcutLabel: {
+    ...typography.label,
+    color: colors.secondary,
+    textAlign: 'center',
+  },
+  selectedShortcutLabel: {
+    color: colors.surface,
+  },
+  sectionHeading: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.sm,
+    gap: spacing.xs,
+  },
+  sectionTitle: {
+    ...typography.label,
+    fontSize: 20,
+    color: colors.text,
+  },
   subtitle: {
     ...typography.caption,
     color: colors.textSecondary,
@@ -255,6 +343,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
   },
+  filterRow: { flexGrow: 0 },
   filters: {
     alignItems: 'center',
     gap: spacing.sm,
@@ -272,17 +361,22 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   searchContainer: {
-    minHeight: 44,
+    minHeight: 46,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
     marginHorizontal: spacing.lg,
     marginBottom: spacing.md,
     paddingHorizontal: spacing.md,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 12,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surfaceSecondary,
   },
   searchInput: {
     ...typography.body,
-    height: 42,
+    flex: 1,
+    minHeight: 44,
     padding: 0,
     color: colors.text,
     fontSize: 14,
@@ -294,7 +388,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   listContent: {
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
     paddingBottom: spacing.lg,
   },
@@ -302,6 +396,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
   },
+  gridRow: { gap: spacing.md },
   separator: {
     height: spacing.sm,
   },

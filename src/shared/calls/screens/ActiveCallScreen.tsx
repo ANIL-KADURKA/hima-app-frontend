@@ -1,7 +1,12 @@
 import { useEffect } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CallGlyph, type CallGlyphName } from '@/shared/calls/components/CallGlyph';
+
+import { APP_ROUTES } from '@/routes';
 import { Button } from '@/shared/components/Button';
 import { useActiveCallSession } from '@/shared/calls/hooks/useActiveCallSession';
 import { i18n } from '@/shared/i18n';
@@ -9,11 +14,13 @@ import { colors, radius, spacing, typography } from '@/shared/theme';
 
 function ActionButton({
   label,
+  icon,
   selected,
   disabled,
   onPress,
 }: {
   label: string;
+  icon: CallGlyphName;
   selected?: boolean;
   disabled?: boolean;
   onPress: () => void;
@@ -22,10 +29,12 @@ function ActionButton({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ selected, disabled }}
       disabled={disabled}
       onPress={onPress}
       style={[styles.control, selected && styles.controlSelected, disabled && styles.disabled]}
     >
+      <CallGlyph name={icon} color={selected ? colors.text : colors.surface} />
       <Text style={[styles.controlLabel, selected && styles.controlLabelSelected]}>{label}</Text>
     </Pressable>
   );
@@ -33,6 +42,7 @@ function ActionButton({
 
 export function ActiveCallScreen({ callId, name }: { callId: string; name: string }) {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const {
     call,
     callQuery,
@@ -54,7 +64,10 @@ export function ActiveCallScreen({ callId, name }: { callId: string; name: strin
 
   useEffect(() => {
     if (!callFinished) return undefined;
-    const timeout = setTimeout(() => router.back(), 1200);
+    const timeout = setTimeout(() => {
+      if (router.canGoBack()) router.back();
+      else router.replace(APP_ROUTES.home);
+    }, 1200);
     return () => clearTimeout(timeout);
   }, [callFinished, router]);
 
@@ -68,42 +81,50 @@ export function ActiveCallScreen({ callId, name }: { callId: string; name: strin
         : call?.callStatus === 'ringing'
           ? i18n.t('calls.calling')
           : i18n.t('calls.waiting');
+  const peerName = name.trim() || i18n.t('calls.unknownCaller');
   const controlsDisabled = isJoining || callError !== null || callFinished;
 
   return (
     <View style={styles.screen}>
-      {isVideoCall && RtcSurfaceView && remoteUid !== null ? (
+      <StatusBar style="light" />
+      {isVideoCall && RtcSurfaceView && remoteUid !== null && !callFinished ? (
         <RtcSurfaceView canvas={{ uid: remoteUid }} style={StyleSheet.absoluteFill} />
       ) : (
         <View style={styles.remotePlaceholder}>
           <View style={styles.avatar}>
-            <Text style={styles.avatarLetter}>{isVideoCall ? 'VC' : 'AC'}</Text>
+            <Text style={styles.avatarLetter}>{Array.from(peerName)[0]?.toUpperCase()}</Text>
           </View>
-          <Text style={styles.status}>{callLabel}</Text>
         </View>
       )}
-      {isVideoCall && RtcSurfaceView && cameraEnabled ? (
-        <RtcSurfaceView canvas={{ uid: 0 }} style={styles.localVideo} />
+      {isVideoCall && RtcSurfaceView && cameraEnabled && !callFinished ? (
+        <RtcSurfaceView
+          canvas={{ uid: 0 }}
+          zOrderMediaOverlay
+          style={[styles.localVideo, { top: insets.top + 110 }]}
+        />
       ) : null}
       {isJoining && !callError && !callFinished ? (
         <ActivityIndicator color={colors.surface} style={styles.joining} />
       ) : null}
-      <View style={styles.topBar}>
-        <Text style={styles.peerName}>{name || i18n.t('calls.unknownCaller')}</Text>
-        <Text style={styles.callType}>
-          {isVideoCall ? i18n.t('calls.video') : i18n.t('calls.audio')}
+      <View style={[styles.topBar, { top: insets.top + spacing.sm }]}>
+        <View style={styles.callType}>
+          <CallGlyph name={isVideoCall ? 'video' : 'phone'} size={16} color={colors.surface} />
+          <Text style={styles.status}>{callLabel}</Text>
+        </View>
+        <Text accessibilityRole="header" numberOfLines={1} style={styles.peerName}>
+          {peerName}
         </Text>
-        <Text style={styles.status}>{callLabel}</Text>
       </View>
       {callError ? (
-        <View style={styles.errorBanner}>
+        <View style={[styles.errorBanner, { top: insets.top + 100 }]}>
           <Text accessibilityRole="alert" style={styles.errorText}>
             {callError}
           </Text>
         </View>
       ) : null}
-      <View style={styles.controls}>
+      <View style={[styles.controls, { bottom: insets.bottom + spacing.md }]}>
         <ActionButton
+          icon={muted ? 'micOff' : 'mic'}
           label={muted ? i18n.t('calls.unmute') : i18n.t('calls.mute')}
           selected={muted}
           disabled={controlsDisabled}
@@ -112,19 +133,22 @@ export function ActiveCallScreen({ callId, name }: { callId: string; name: strin
         {isVideoCall ? (
           <>
             <ActionButton
+              icon={cameraEnabled ? 'video' : 'videoOff'}
               label={cameraEnabled ? i18n.t('calls.cameraOff') : i18n.t('calls.cameraOn')}
               selected={!cameraEnabled}
               disabled={controlsDisabled}
               onPress={toggleCamera}
             />
             <ActionButton
+              icon="rotate"
               label={i18n.t('calls.switchCamera')}
-              disabled={controlsDisabled}
+              disabled={controlsDisabled || !cameraEnabled}
               onPress={switchCamera}
             />
           </>
         ) : null}
         <ActionButton
+          icon={speakerEnabled ? 'speaker' : 'speakerOff'}
           label={speakerEnabled ? i18n.t('calls.speakerOn') : i18n.t('calls.speakerOff')}
           selected={!speakerEnabled}
           disabled={controlsDisabled}
@@ -133,10 +157,15 @@ export function ActiveCallScreen({ callId, name }: { callId: string; name: strin
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={i18n.t('calls.hangup')}
-          disabled={isEnding}
+          disabled={isEnding || callFinished}
           onPress={() => void finishCall()}
-          style={[styles.hangup, isEnding && styles.disabled]}
+          style={[styles.hangup, (isEnding || callFinished) && styles.disabled]}
         >
+          {isEnding ? (
+            <ActivityIndicator color={colors.surface} />
+          ) : (
+            <CallGlyph name="hangup" color={colors.surface} size={24} />
+          )}
           <Text style={styles.hangupText}>{i18n.t('calls.hangup')}</Text>
         </Pressable>
       </View>
@@ -156,7 +185,7 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     justifyContent: 'center',
-    backgroundColor: '#17121B',
+    backgroundColor: '#20142A',
   },
   remotePlaceholder: {
     flex: 1,
@@ -175,24 +204,31 @@ const styles = StyleSheet.create({
   avatarLetter: {
     ...typography.label,
     color: colors.surface,
-    fontSize: 24,
+    fontSize: 42,
   },
   topBar: {
     position: 'absolute',
-    top: spacing['3xl'],
-    left: 0,
-    right: 0,
+    left: spacing.xl,
+    right: spacing.xl,
     alignItems: 'center',
     gap: spacing.xs,
   },
   callType: {
-    ...typography.heading,
-    color: colors.surface,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.full,
+    backgroundColor: 'rgba(25, 13, 36, 0.86)',
   },
   peerName: {
     ...typography.label,
     color: colors.surface,
-    fontSize: 17,
+    fontSize: 23,
+    textAlign: 'center',
+    textShadowColor: '#20142A',
+    textShadowRadius: 8,
   },
   status: {
     ...typography.body,
@@ -200,7 +236,6 @@ const styles = StyleSheet.create({
   },
   localVideo: {
     position: 'absolute',
-    top: spacing['4xl'],
     right: spacing.lg,
     width: 112,
     height: 168,
@@ -215,7 +250,6 @@ const styles = StyleSheet.create({
   },
   errorBanner: {
     position: 'absolute',
-    top: 130,
     left: spacing.lg,
     right: spacing.lg,
     padding: spacing.md,
@@ -229,18 +263,20 @@ const styles = StyleSheet.create({
   },
   controls: {
     position: 'absolute',
-    bottom: spacing['3xl'],
-    left: 0,
-    right: 0,
+    left: spacing.md,
+    right: spacing.md,
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'center',
     gap: spacing.sm,
-    paddingHorizontal: spacing.md,
+    padding: spacing.sm,
+    borderRadius: radius.xl,
+    backgroundColor: 'rgba(25, 13, 36, 0.86)',
   },
   control: {
-    minWidth: 75,
-    minHeight: 50,
+    minWidth: 65,
+    minHeight: 62,
+    gap: spacing.xs,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.sm,
@@ -261,15 +297,16 @@ const styles = StyleSheet.create({
     opacity: 0.45,
   },
   hangup: {
-    minWidth: 90,
-    minHeight: 50,
+    minWidth: 72,
+    minHeight: 62,
+    gap: spacing.xs,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.full,
     backgroundColor: colors.error,
   },
   hangupText: {
-    ...typography.label,
+    ...typography.caption,
     color: colors.surface,
   },
   queryError: {

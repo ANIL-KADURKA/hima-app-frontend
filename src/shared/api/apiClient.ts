@@ -1,9 +1,4 @@
-import {
-  AuthApiError,
-  clearAuthSession,
-  refreshAuthSession,
-  saveAuthSession,
-} from '@/auth/api/authApi';
+import { AuthApiError, refreshAuthSession } from '@/auth/api/authApi';
 import type { AuthSession } from '@/auth/types/session';
 import { getApiBaseUrl } from '@/shared/api/config';
 import { isJsonObject, parseJson, type JsonValue } from '@/shared/utils/json';
@@ -33,18 +28,10 @@ async function refreshSession(
   session: AuthSession,
   onSessionUpdate: AuthSessionUpdateHandler,
 ): Promise<AuthSession> {
-  try {
-    const refreshedSession = await refreshAuthSession(session.refresh_token);
-    await saveAuthSession(refreshedSession);
-    onSessionUpdate(refreshedSession);
-    return refreshedSession;
-  } catch (error) {
-    if (error instanceof AuthApiError && error.status === 401) {
-      await clearAuthSession();
-      onSessionUpdate(null);
-    }
-    throw error;
-  }
+  const refreshedSession = await refreshAuthSession(session);
+  onSessionUpdate(refreshedSession);
+  if (!refreshedSession) throw new AuthApiError(401, 'invalid_session');
+  return refreshedSession;
 }
 
 type AuthenticatedJsonRequest = {
