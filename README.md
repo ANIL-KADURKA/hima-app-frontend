@@ -132,6 +132,58 @@ The generated release currently uses the debug signing config. Configure a Play 
 uploading to Play Console; on-demand installation must be tested from a Play-installed bundle, not
 a sideloaded APK.
 
+## EAS cloud builds
+
+The `eas.json` profiles support:
+
+- `development`: internal Android APK with the Expo development client; start Metro to use it.
+- `preview`: standalone internal Android APK for device testing.
+- `production`: store-ready Android App Bundle or iOS archive.
+
+Link this app to your Expo account once from this directory:
+
+```sh
+pnpm dlx eas-cli@latest login
+pnpm dlx eas-cli@latest build:configure
+```
+
+Follow the prompts to create or select the Expo project. EAS CLI will add the project ID to the app
+configuration only for static app configs. This project uses a dynamic `app.config.ts`, so set the
+`owner` and `extra.eas.projectId` values shown by the CLI in that file and keep them in source
+control. The current EAS project is already linked in `app.config.ts`.
+
+In the Expo project dashboard, add environment variables for `development`, `preview`, and
+`production` as appropriate:
+
+- `EXPO_PUBLIC_API_URL`: publicly reachable backend `/api/v1` URL for that environment.
+- `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`: Firebase/Google web OAuth client ID.
+- `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`: iOS OAuth client ID, if building for iOS.
+- `GOOGLE_SERVICES_JSON`: secret file variable containing the Firebase Android
+  `google-services.json`.
+- `GOOGLE_SERVICES_PLIST`: secret file variable containing the Firebase iOS
+  `GoogleService-Info.plist`.
+
+The app config uses the EAS file variables when present and falls back to local Firebase files for
+local builds. Do not commit the real Firebase files or put the Agora certificate in EAS/frontend
+variables; the Agora certificate belongs only in the backend environment. Calls also require that
+backend's Agora App ID and audio/video routes to be configured.
+
+Build an installable Android test APK with:
+
+```sh
+pnpm dlx eas-cli@latest build --platform android --profile preview
+```
+
+For active development with USB or a local device, build the development client and run Metro:
+
+```sh
+pnpm dlx eas-cli@latest build --platform android --profile development
+pnpm exec expo start --dev-client
+```
+
+Install the downloaded APK on two devices to test a call between two accounts. EAS can also build
+for iOS, but device distribution requires Apple signing credentials and an Apple Developer account.
+
 Start the Expo development server:
 
 ```sh
