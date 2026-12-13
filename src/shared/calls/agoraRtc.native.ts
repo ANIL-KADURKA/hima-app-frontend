@@ -9,7 +9,7 @@ import {
 } from 'react-native-agora';
 
 import type { CallCredentials } from '@/shared/calls/api/callSessionApi';
-import type { AgoraCallEvents, AgoraCallHandle } from '@/shared/calls/agoraRtc';
+import type { CallProviderEvents, CallProviderHandle } from '@/shared/calls/agoraRtc';
 
 async function requestMediaPermissions(callType: 'audio' | 'video') {
   if (Platform.OS !== 'android') return true;
@@ -27,10 +27,10 @@ function assertAgoraSuccess(code: number, action: string) {
   if (code < 0) throw new Error(`${action} failed (${code}).`);
 }
 
-export async function connectAgoraRtc(
+export async function connectCallProvider(
   credentials: CallCredentials,
-  events: AgoraCallEvents,
-): Promise<AgoraCallHandle> {
+  events: CallProviderEvents,
+): Promise<CallProviderHandle> {
   const hasPermission = await requestMediaPermissions(credentials.call.callType);
   if (!hasPermission) throw new Error('Microphone or camera access was denied.');
 
@@ -101,4 +101,8 @@ export async function connectAgoraRtc(
       engine.release();
     },
   };
+}
+
+export async function cancelCallFeatureInstall(): Promise<void> {
+  throw new Error('On-demand Agora RTC delivery is only available on Android.');
 }

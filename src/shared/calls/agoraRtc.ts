@@ -2,27 +2,37 @@ import type { ComponentType } from 'react';
 
 import type { CallCredentials } from '@/shared/calls/api/callSessionApi';
 
-export type AgoraCallEvents = {
+export type CallProviderEvents = {
   onJoined: () => void;
   onRemoteJoined: (uid: number) => void;
   onRemoteLeft: () => void;
   onError: (message: string) => void;
+  onCallEnded: () => void;
+  onInstallProgress: (progress: {
+    status: string;
+    bytesDownloaded: number;
+    totalBytesToDownload: number;
+  }) => void;
 };
 
-export type AgoraCallHandle = {
-  SurfaceView: ComponentType<import('react-native-agora').RtcSurfaceViewProps>;
-  muteAudio: (muted: boolean) => number;
-  muteVideo: (muted: boolean) => number;
-  setSpeakerphone: (enabled: boolean) => number;
-  switchCamera: () => number;
-  leave: () => void;
+export type CallProviderHandle = {
+  SurfaceView: ComponentType<import('react-native-agora').RtcSurfaceViewProps> | null;
+  muteAudio?: (muted: boolean) => number | Promise<number>;
+  muteVideo?: (muted: boolean) => number | Promise<number>;
+  setSpeakerphone?: (enabled: boolean) => number | Promise<number>;
+  switchCamera?: () => number | Promise<number>;
+  leave: () => void | Promise<void>;
 };
 
-export async function connectAgoraRtc(
+export async function connectCallProvider(
   credentials: CallCredentials,
-  events: AgoraCallEvents,
-): Promise<AgoraCallHandle> {
+  events: CallProviderEvents,
+): Promise<CallProviderHandle> {
   void credentials;
   void events;
-  throw new Error('Agora RTC calls require the native application.');
+  throw new Error('Calls require the native application.');
+}
+
+export async function cancelCallFeatureInstall(): Promise<void> {
+  throw new Error('On-demand Agora RTC delivery is only available on Android.');
 }
