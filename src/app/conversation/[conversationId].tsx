@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 
 import { ConversationScreen } from '@/shared/social/screens/ConversationScreen';
+import { readRouteParam } from '@/shared/utils/routeParams';
 
 export default function ConversationRoute() {
   const params = useLocalSearchParams<{
@@ -8,14 +9,11 @@ export default function ConversationRoute() {
     participantId: string;
     name: string;
   }>();
-  const first = (value: string | string[] | undefined) =>
-    Array.isArray(value) ? (value[0] ?? '') : (value ?? '');
-
   return (
     <ConversationScreen
-      conversationId={first(params.conversationId)}
-      participantId={first(params.participantId)}
-      name={first(params.name)}
+      conversationId={readRouteParam(params.conversationId)}
+      participantId={readRouteParam(params.participantId)}
+      name={readRouteParam(params.name)}
     />
   );
 }
