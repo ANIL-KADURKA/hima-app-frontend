@@ -1,6 +1,7 @@
-import { withGradleProperties, type ConfigPlugin } from 'expo/config-plugins';
+const { withGradleProperties } = require('expo/config-plugins');
 
-const withAndroidUniquePackageNames: ConfigPlugin = (config) =>
+/** @type {import('expo/config-plugins').ConfigPlugin} */
+const withAndroidUniquePackageNames = (config) =>
   withGradleProperties(config, (config) => {
     const key = 'android.uniquePackageNames';
     const property = config.modResults.find((item) => item.type === 'property' && item.key === key);
@@ -14,4 +15,4 @@ const withAndroidUniquePackageNames: ConfigPlugin = (config) =>
     return config;
   });
 
-export default withAndroidUniquePackageNames;
+module.exports = withAndroidUniquePackageNames;
