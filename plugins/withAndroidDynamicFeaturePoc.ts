@@ -4,8 +4,12 @@ import path from 'node:path';
 
 const PROBE_MODULE = 'feature_probe';
 const CHAT_MODULE = 'feature_agora_chat';
+const DAILY_MODULE = 'feature_daily';
+const AGORA_RTC_MODULE = 'feature_agora_rtc';
 const PROBE_PACKAGE = 'com.hima.callingpoc.dfdprobe';
 const CHAT_PACKAGE = 'com.hima.callingpoc.dfdchat';
+const DAILY_PACKAGE = 'com.hima.callingpoc.dfddaily';
+const AGORA_RTC_PACKAGE = 'com.hima.callingpoc.dfdagorartc';
 
 async function updateFile(
   filePath: string,
@@ -20,6 +24,8 @@ function addStringResources(contents: string): string {
   for (const [name, value] of [
     ['feature_probe_title', 'HIMA feature delivery test'],
     ['feature_agora_chat_title', 'HIMA Agora Chat'],
+    ['feature_daily_title', 'HIMA Daily Video and Chat'],
+    ['feature_agora_rtc_title', 'HIMA Agora Calling'],
   ]) {
     if (updated.includes(`name="${name}"`)) continue;
     if (!updated.includes('</resources>')) {
@@ -36,7 +42,7 @@ function addStringResources(contents: string): string {
 function addDynamicFeatureModules(contents: string): string {
   const updated = contents.replace(
     /^\s*dynamicFeatures\s*=\s*\[[^\]]*\]$/m,
-    `    dynamicFeatures = [":${PROBE_MODULE}", ":${CHAT_MODULE}"]`,
+    `    dynamicFeatures = [":${PROBE_MODULE}", ":${CHAT_MODULE}", ":${DAILY_MODULE}", ":${AGORA_RTC_MODULE}"]`,
   );
   if (updated !== contents) return updated;
   const marker = 'android {\n';
@@ -45,7 +51,7 @@ function addDynamicFeatureModules(contents: string): string {
   }
   return contents.replace(
     marker,
-    `${marker}    dynamicFeatures = [":${PROBE_MODULE}", ":${CHAT_MODULE}"]\n`,
+    `${marker}    dynamicFeatures = [":${PROBE_MODULE}", ":${CHAT_MODULE}", ":${DAILY_MODULE}", ":${AGORA_RTC_MODULE}"]\n`,
   );
 }
 
@@ -60,6 +66,8 @@ function addApplicationChanges(contents: string): string {
     'import com.google.android.play.core.splitcompat.SplitCompat',
     'import com.hima.callingpoc.dfdprobe.DfdProbePackage',
     'import com.hima.callingpoc.dfdchat.DfdAgoraChatPackage',
+    'import com.hima.callingpoc.dfddaily.DfdDailyPackage',
+    'import com.hima.callingpoc.dfdagorartc.DfdAgoraRtcPackage',
   ];
   const missingImports = imports.filter((line) => !contents.includes(line));
   let updated = missingImports.length
@@ -70,7 +78,12 @@ function addApplicationChanges(contents: string): string {
   if (!updated.includes(packageListMarker)) {
     throw new Error('Could not find React Native PackageList in MainApplication.');
   }
-  for (const packageName of ['DfdProbePackage', 'DfdAgoraChatPackage']) {
+  for (const packageName of [
+    'DfdProbePackage',
+    'DfdAgoraChatPackage',
+    'DfdDailyPackage',
+    'DfdAgoraRtcPackage',
+  ]) {
     const registration = `add(${packageName}())`;
     if (!updated.includes(registration)) {
       updated = updated.replace(
@@ -102,6 +115,8 @@ const withAndroidDynamicFeaturePoc: ConfigPlugin = (config) =>
       const appRoot = path.join(androidRoot, 'app');
       const probeRoot = path.join(androidRoot, PROBE_MODULE);
       const chatRoot = path.join(androidRoot, CHAT_MODULE);
+      const dailyRoot = path.join(androidRoot, DAILY_MODULE);
+      const agoraRtcRoot = path.join(androidRoot, AGORA_RTC_MODULE);
       const templatesRoot = path.join(projectRoot, 'plugins', 'android');
 
       await rm(
@@ -121,7 +136,7 @@ const withAndroidDynamicFeaturePoc: ConfigPlugin = (config) =>
       await updateFile(path.join(appRoot, 'src/main/res/values/strings.xml'), addStringResources);
       await updateFile(path.join(androidRoot, 'settings.gradle'), (contents) => {
         let updated = contents;
-        for (const moduleName of [PROBE_MODULE, CHAT_MODULE]) {
+        for (const moduleName of [PROBE_MODULE, CHAT_MODULE, DAILY_MODULE, AGORA_RTC_MODULE]) {
           const includeLine = `include ':${moduleName}'`;
           if (updated.includes(includeLine)) continue;
           const marker = "include ':app'";
@@ -150,6 +165,10 @@ const withAndroidDynamicFeaturePoc: ConfigPlugin = (config) =>
         const keepRules = [
           `-keep class ${PROBE_PACKAGE}.FeatureProbe { public static java.lang.String ping(); }`,
           `-keep class ${CHAT_PACKAGE}.AgoraChatFeature { public static *; }`,
+          `-keep class ${DAILY_PACKAGE}.DailyFeature { public static *; }`,
+          `-keep class ${DAILY_PACKAGE}.DailyCallActivity { *; }`,
+          `-keep class ${AGORA_RTC_PACKAGE}.AgoraRtcFeature { public static *; }`,
+          `-keep class ${AGORA_RTC_PACKAGE}.AgoraRtcCallActivity { *; }`,
           '-dontwarn com.heytap.msp.push.HeytapPushManager',
           '-dontwarn com.heytap.msp.push.callback.ICallBackResultService',
           '-dontwarn com.meizu.cloud.pushsdk.PushManager',
@@ -199,6 +218,68 @@ const withAndroidDynamicFeaturePoc: ConfigPlugin = (config) =>
         path.join(chatRoot, 'src/main/AndroidManifest.xml'),
         `<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:dist="http://schemas.android.com/apk/distribution">\n    <dist:module dist:instant="false" dist:title="@string/feature_agora_chat_title">\n        <dist:delivery>\n            <dist:on-demand />\n        </dist:delivery>\n        <dist:fusing dist:include="false" />\n    </dist:module>\n</manifest>\n`,
       );
+      await mkdir(path.join(dailyRoot, 'src/main/java/com/hima/callingpoc/dfddaily'), {
+        recursive: true,
+      });
+      await writeFile(
+        path.join(dailyRoot, 'build.gradle'),
+        `plugins {\n    id 'com.android.dynamic-feature'\n    id 'org.jetbrains.kotlin.android'\n}\n\nandroid {\n    namespace '${DAILY_PACKAGE}'\n    compileSdk rootProject.ext.compileSdkVersion\n\n    defaultConfig {\n        minSdkVersion rootProject.ext.minSdkVersion\n    }\n\n    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }\n\n    kotlinOptions {\n        jvmTarget = '17'\n    }\n\n    packagingOptions {\n        jniLibs {\n            excludes += ['**/libc++_shared.so']\n        }\n    }\n}\n\ndependencies {\n    implementation project(':app')\n    implementation 'com.google.android.play:feature-delivery:2.1.0'\n    implementation 'co.daily:client:0.42.0'\n}\n`,
+      );
+      await writeFile(
+        path.join(dailyRoot, 'src/main/AndroidManifest.xml'),
+        `<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:dist="http://schemas.android.com/apk/distribution">\n    <dist:module dist:instant="false" dist:title="@string/feature_daily_title">\n        <dist:delivery>\n            <dist:on-demand />\n        </dist:delivery>\n        <dist:fusing dist:include="false" />\n    </dist:module>\n    <application>\n        <activity\n            android:name="${DAILY_PACKAGE}.DailyCallActivity"\n            android:exported="false"\n            android:theme="@android:style/Theme.Material.Light.NoActionBar" />\n    </application>\n</manifest>\n`,
+      );
+      for (const fileName of ['DailyFeature.kt', 'DailyCallActivity.kt']) {
+        await writeFile(
+          path.join(dailyRoot, 'src/main/java/com/hima/callingpoc/dfddaily', fileName),
+          await readFile(path.join(templatesRoot, fileName), 'utf8'),
+        );
+      }
+      await mkdir(path.join(appRoot, 'src/main/java/com/hima/callingpoc/dfddaily'), {
+        recursive: true,
+      });
+      for (const fileName of ['DfdDailyPackage.kt', 'DfdDailyModule.kt']) {
+        await writeFile(
+          path.join(appRoot, 'src/main/java/com/hima/callingpoc/dfddaily', fileName),
+          await readFile(path.join(templatesRoot, fileName), 'utf8'),
+        );
+      }
+      await mkdir(path.join(agoraRtcRoot, 'src/main/java/com/hima/callingpoc/dfdagorartc'), {
+        recursive: true,
+      });
+      await writeFile(
+        path.join(agoraRtcRoot, 'build.gradle'),
+        `plugins {\n    id 'com.android.dynamic-feature'\n    id 'org.jetbrains.kotlin.android'\n}\n\ndef baseKeepResource = new File(project(':app').buildDir, 'generated/res/react/release/raw/keep.xml')\ndef featureKeepResources = new File(buildDir, 'generated/res/baseReactKeep/release')\ndef copyBaseKeepResource = tasks.register('copyBaseKeepResource', Copy) {\n    dependsOn(':app:createBundleReleaseJsAndAssets')\n    from(baseKeepResource)\n    into(new File(featureKeepResources, 'raw'))\n}\n\nandroid {\n    namespace '${AGORA_RTC_PACKAGE}'\n    compileSdk rootProject.ext.compileSdkVersion\n\n    defaultConfig {\n        minSdkVersion rootProject.ext.minSdkVersion\n    }\n\n    sourceSets {\n        release {\n            res.srcDir(featureKeepResources)\n        }\n    }\n\n    compileOptions {\n        sourceCompatibility JavaVersion.VERSION_17\n        targetCompatibility JavaVersion.VERSION_17\n    }\n\n    kotlinOptions {\n        jvmTarget = '17'\n    }\n\n    packagingOptions {\n        jniLibs {\n            excludes += ['**/libaosl.so', '**/libc++_shared.so']\n        }\n    }\n}\n\ntasks.configureEach {\n    if (name.contains('Release') && name != 'copyBaseKeepResource') {\n        dependsOn(copyBaseKeepResource)\n    }\n}\n\ndependencies {\n    implementation project(':app')\n    implementation 'io.agora.rtc:full-rtc-basic:4.6.4'\n}\n`,
+      );
+      await updateFile(path.join(agoraRtcRoot, 'build.gradle'), (contents) => {
+        const marker = 'dependencies {\n';
+        if (!contents.includes(marker)) {
+          throw new Error('Could not find dependencies block in Agora RTC feature build.gradle.');
+        }
+        return contents.replace(
+          marker,
+          `${marker}    implementation 'com.google.android.play:feature-delivery:2.1.0'\n`,
+        );
+      });
+      await writeFile(
+        path.join(agoraRtcRoot, 'src/main/AndroidManifest.xml'),
+        `<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:dist="http://schemas.android.com/apk/distribution">\n    <dist:module dist:instant="false" dist:title="@string/feature_agora_rtc_title">\n        <dist:delivery>\n            <dist:on-demand />\n        </dist:delivery>\n        <dist:fusing dist:include="false" />\n    </dist:module>\n    <application>\n        <activity\n            android:name="${AGORA_RTC_PACKAGE}.AgoraRtcCallActivity"\n            android:configChanges="orientation|screenSize|keyboardHidden"\n            android:exported="false"\n            android:screenOrientation="portrait"\n            android:theme="@android:style/Theme.Material.Light.NoActionBar" />\n    </application>\n</manifest>\n`,
+      );
+      for (const fileName of ['AgoraRtcFeature.kt', 'AgoraRtcCallActivity.kt']) {
+        await writeFile(
+          path.join(agoraRtcRoot, 'src/main/java/com/hima/callingpoc/dfdagorartc', fileName),
+          await readFile(path.join(templatesRoot, fileName), 'utf8'),
+        );
+      }
+      await mkdir(path.join(appRoot, 'src/main/java/com/hima/callingpoc/dfdagorartc'), {
+        recursive: true,
+      });
+      for (const fileName of ['DfdAgoraRtcPackage.kt', 'DfdAgoraRtcModule.kt']) {
+        await writeFile(
+          path.join(appRoot, 'src/main/java/com/hima/callingpoc/dfdagorartc', fileName),
+          await readFile(path.join(templatesRoot, fileName), 'utf8'),
+        );
+      }
       await mkdir(path.join(appRoot, 'src/main/java/com/hima/callingpoc/dfdchat'), {
         recursive: true,
       });
