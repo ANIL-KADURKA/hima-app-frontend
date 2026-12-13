@@ -63,27 +63,74 @@ configuration. The app obtains a Google ID token and exchanges it with
 ## Agora chat and calling
 
 The app uses the backend conversation/message APIs for durable chat history and Agora RTM for live
-message updates. Audio and video calls use Agora RTC. Configure the backend with
+message updates. iOS calls continue to use the linked React Native Agora RTC SDK. Android selects
+the call provider at build time with `EXPO_PUBLIC_CALL_PROVIDER=agora` (the default) or
+`EXPO_PUBLIC_CALL_PROVIDER=daily`. Configure the backend with
 `AGORA_APP_CERTIFICATE` and an Agora App ID through
 `PUT /api/v1/communications/admin/providers/agora/config/`. Keep the Agora chat, audio, and video
 provider routes enabled for the deployment environment. The App ID and short-lived provider tokens
 are fetched from the authenticated backend; do not put the certificate in the app or an
 `EXPO_PUBLIC_` variable.
 
-Agora RTC and RTM are native modules and require a native development build (not Expo Go). The
-Expo config requests microphone permission for audio calls and camera permission for video calls,
-configures Agora's Maven repository for the Android RTM SDK, and allows the duplicate namespace in
-the current Agora RTC/RTM Android artifacts. After installing or upgrading the Agora packages,
-regenerate/rebuild the native app with the Expo config applied:
+On Android, `react-native-agora` remains linked for iOS but is excluded from Android autolinking.
+Agora RTC 4.6.4 is packaged in the on-demand `feature_agora_rtc` module and uses its native Java
+API; Agora RTM remains in the base app. The Android call screen is a feature-owned native Activity.
+This keeps Agora RTC native libraries out of the initial base installation, but replaces the
+React-Native Agora call view on Android. Both platforms require a custom native build (not Expo Go).
+After changing provider environment variables or native dependencies, regenerate and rebuild:
 
 ```sh
+EXPO_PUBLIC_CALL_PROVIDER=agora \
 pnpm exec expo prebuild
 pnpm android
 ```
 
+For Daily's Android POC, set `EXPO_PUBLIC_CALL_PROVIDER=daily` and
+`EXPO_PUBLIC_DAILY_ROOM_URL=https://...` before building. The room URL is public client configuration,
+not a secret. The Daily path reuses the on-demand Daily feature and its native call screen, but uses
+one build-configured public room rather than a per-call room/token from Django. It is for controlled
+testing only; do not use it for private or production calls. The backend still tracks HIMA call
+lifecycle, while provider credentials are not used by this Daily POC path.
+
+Play Feature Delivery works only for Play-installed app bundles. A sideloaded APK or development
+client cannot prove on-demand installation. Agora RTC and Daily are separate on-demand modules;
+Agora RTM remains in base. The Android DFD migration has not been validated on a connected device
+or through a Play internal track yet.
+
 On macOS, use `pnpm ios` to build and run the iOS app. Incoming call invitations are polled while
 the app is active; background/terminated-app call notifications require a separate push-notification
 integration.
+
+## Android Daily dynamic-feature experiment
+
+The Android DFD screen can install `feature_daily` on demand and open a native Daily call screen
+with video and in-call messages. The base app contains only the React Native/Play Feature Delivery
+bridge; `co.daily:client` is declared in the feature module, not the base app. This experiment uses
+Daily's native Android SDK rather than its React Native SDK or Expo config plugin, so Daily's native
+libraries are not autolinked into the base module. It is Android-only and requires a new native
+build. Daily's native SDK references the C++ shared runtime; the feature uses the matching shared
+runtime already packaged in the base app rather than embedding a conflicting second copy.
+
+Enter an HTTPS public Daily room URL on the DFD screen, install the Daily feature, then open the
+call. Camera and microphone permission are requested when the call screen opens. This POC does not
+request meeting tokens for private rooms and does not keep calls running in the background.
+
+Daily's in-call `sendAppMessage` is not a persistent chat service: messages are limited to 4 KB,
+are delivered only to participants currently in the room, and are not stored or replayed to later
+joiners. Use HIMA's backend-backed conversation APIs for durable chat history.
+
+To regenerate and build the Android bundle, point `GOOGLE_SERVICES_JSON` at the matching Firebase
+config file and run:
+
+```sh
+GOOGLE_SERVICES_JSON=/path/to/google-services.json pnpm exec expo prebuild --platform android
+cd android
+./gradlew :app:bundleRelease
+```
+
+The generated release currently uses the debug signing config. Configure a Play upload key before
+uploading to Play Console; on-demand installation must be tested from a Play-installed bundle, not
+a sideloaded APK.
 
 Start the Expo development server:
 

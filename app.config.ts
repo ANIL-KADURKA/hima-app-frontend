@@ -22,7 +22,7 @@ const config: ExpoConfig = {
   },
   android: {
     package: APP_IDENTITY.nativeApplicationId,
-    googleServicesFile: './google-services.json',
+    googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? './google-services.json',
     permissions: [
       'android.permission.CAMERA',
       'android.permission.RECORD_AUDIO',
@@ -40,6 +40,7 @@ const config: ExpoConfig = {
   },
   plugins: [
     './plugins/withAndroidUniquePackageNames',
+    './plugins/withAndroidDynamicFeaturePoc',
     [
       'expo-build-properties',
       {

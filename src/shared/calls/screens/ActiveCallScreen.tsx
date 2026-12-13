@@ -44,8 +44,12 @@ export function ActiveCallScreen({ callId, name }: { callId: string; name: strin
     cameraEnabled,
     speakerEnabled,
     callError,
+    isInstallingFeature,
+    installPercent,
     isEnding,
     finishCall,
+    cancelFeatureInstall,
+    retryJoin,
     toggleMute,
     toggleCamera,
     toggleSpeaker,
@@ -86,7 +90,22 @@ export function ActiveCallScreen({ callId, name }: { callId: string; name: strin
         <RtcSurfaceView canvas={{ uid: 0 }} style={styles.localVideo} />
       ) : null}
       {isJoining && !callError && !callFinished ? (
-        <ActivityIndicator color={colors.surface} style={styles.joining} />
+        <View style={styles.joining}>
+          <ActivityIndicator color={colors.surface} />
+          {isInstallingFeature ? (
+            <>
+              <Text style={styles.installStatus}>
+                {i18n.t('calls.featureDownload', {
+                  percent: installPercent ?? i18n.t('calls.featureDownloadUnknown'),
+                })}
+              </Text>
+              <Button
+                label={i18n.t('calls.cancelDownload')}
+                onPress={() => void cancelFeatureInstall()}
+              />
+            </>
+          ) : null}
+        </View>
       ) : null}
       <View style={styles.topBar}>
         <Text style={styles.peerName}>{name || i18n.t('calls.unknownCaller')}</Text>
@@ -100,6 +119,7 @@ export function ActiveCallScreen({ callId, name }: { callId: string; name: strin
           <Text accessibilityRole="alert" style={styles.errorText}>
             {callError}
           </Text>
+          {!callFinished ? <Button label={i18n.t('calls.retry')} onPress={retryJoin} /> : null}
         </View>
       ) : null}
       <View style={styles.controls}>
@@ -210,8 +230,14 @@ const styles = StyleSheet.create({
   },
   joining: {
     position: 'absolute',
-    top: '48%',
+    top: '42%',
     alignSelf: 'center',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  installStatus: {
+    ...typography.caption,
+    color: colors.surface,
   },
   errorBanner: {
     position: 'absolute',
