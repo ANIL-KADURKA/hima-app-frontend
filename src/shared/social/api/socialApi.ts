@@ -1,0 +1,298 @@
+import type { AuthSession } from '@/auth/types/session';
+import {
+  ApiRequestError,
+  getAuthenticatedJson,
+  isJsonRecord,
+  requestAuthenticatedJson,
+  type AuthSessionUpdateHandler,
+} from '@/shared/api/apiClient';
+import type { JsonValue } from '@/shared/utils/json';
+
+export type DirectoryUser = {
+  id: string;
+  fullName: string | null;
+  username: string | null;
+};
+
+export type PublicUserProfile = DirectoryUser & {
+  displayName: string | null;
+  photoUrl: string | null;
+  bio: string | null;
+  languages: string[];
+  interests: string[];
+};
+
+export type InterestCategory = {
+  id: string;
+  code: string;
+  name: string;
+  displayOrder: number;
+};
+
+export type FriendRequest = {
+  id: string;
+  sender: DirectoryUser;
+  receiver: DirectoryUser;
+  status: 'pending' | 'accepted' | 'rejected';
+};
+
+export type DirectoryRole = 'clients' | 'creators';
+
+function readStringArray(value: JsonValue): string[] | null {
+  if (!Array.isArray(value)) return null;
+  const strings = value.filter((item): item is string => typeof item === 'string');
+  return strings.length === value.length ? strings : null;
+}
+
+function readDirectoryUser(value: JsonValue): DirectoryUser | null {
+  if (!isJsonRecord(value)) return null;
+  if (
+    typeof value.id !== 'string' ||
+    (typeof value.full_name !== 'string' && value.full_name !== null) ||
+    (typeof value.user_name !== 'string' && value.user_name !== null)
+  ) {
+    return null;
+  }
+  return {
+    id: value.id,
+    fullName: value.full_name,
+    username: value.user_name,
+  };
+}
+
+function readDirectoryUsers(value: JsonValue): DirectoryUser[] {
+  if (!Array.isArray(value)) throw new ApiRequestError(200, 'invalid_response');
+  const users = value.map(readDirectoryUser);
+  if (users.some((user) => user === null)) {
+    throw new ApiRequestError(200, 'invalid_response');
+  }
+  return users.filter((user): user is DirectoryUser => user !== null);
+}
+
+function readPublicUserProfile(value: JsonValue): PublicUserProfile | null {
+  if (!isJsonRecord(value)) return null;
+  const user = readDirectoryUser(value);
+  const languages = readStringArray(value.languages);
+  const interests = readStringArray(value.interests);
+  if (
+    user === null ||
+    (typeof value.display_name !== 'string' && value.display_name !== null) ||
+    (typeof value.profile_photo_url !== 'string' && value.profile_photo_url !== null) ||
+    (typeof value.bio !== 'string' && value.bio !== null) ||
+    languages === null ||
+    interests === null
+  ) {
+    return null;
+  }
+  return {
+    ...user,
+    displayName: value.display_name,
+    photoUrl: value.profile_photo_url,
+    bio: value.bio,
+    languages,
+    interests,
+  };
+}
+
+function readInterestCategory(value: JsonValue): InterestCategory | null {
+  if (!isJsonRecord(value)) return null;
+  if (
+    typeof value.id !== 'string' ||
+    typeof value.code !== 'string' ||
+    typeof value.name !== 'string' ||
+    typeof value.display_order !== 'number' ||
+    !Number.isInteger(value.display_order)
+  ) {
+    return null;
+  }
+  return {
+    id: value.id,
+    code: value.code,
+    name: value.name,
+    displayOrder: value.display_order,
+  };
+}
+
+function readFriendRequest(value: JsonValue): FriendRequest | null {
+  if (!isJsonRecord(value)) return null;
+  const sender = readDirectoryUser(value.sender);
+  const receiver = readDirectoryUser(value.receiver);
+  if (
+    typeof value.id !== 'string' ||
+    sender === null ||
+    receiver === null ||
+    (value.status !== 'pending' && value.status !== 'accepted' && value.status !== 'rejected')
+  ) {
+    return null;
+  }
+  return { id: value.id, sender, receiver, status: value.status };
+}
+
+function readFriendRequests(value: JsonValue): FriendRequest[] {
+  if (!Array.isArray(value)) throw new ApiRequestError(200, 'invalid_response');
+  const requests = value.map(readFriendRequest);
+  if (requests.some((request) => request === null)) {
+    throw new ApiRequestError(200, 'invalid_response');
+  }
+  return requests.filter((request): request is FriendRequest => request !== null);
+}
+
+async function getUsers(
+  session: AuthSession,
+  path: string,
+  onSessionUpdate: AuthSessionUpdateHandler,
+): Promise<DirectoryUser[]> {
+  return readDirectoryUsers(await getAuthenticatedJson(session, path, onSessionUpdate));
+}
+
+export async function getInterestCategories(
+  session: AuthSession,
+  onSessionUpdate: AuthSessionUpdateHandler,
+): Promise<InterestCategory[]> {
+  const response = await getAuthenticatedJson(
+    session,
+    '/users/interest-categories/',
+    onSessionUpdate,
+  );
+  if (!Array.isArray(response)) throw new ApiRequestError(200, 'invalid_response');
+  const categories = response.map(readInterestCategory);
+  if (categories.some((category) => category === null)) {
+    throw new ApiRequestError(200, 'invalid_response');
+  }
+  return categories.filter((category): category is InterestCategory => category !== null);
+}
+
+export function getDirectoryUsers(
+  session: AuthSession,
+  role: DirectoryRole,
+  onSessionUpdate: AuthSessionUpdateHandler,
+  options: { category?: string; sortNew?: boolean } = {},
+): Promise<DirectoryUser[]> {
+  const search = new URLSearchParams();
+  if (options.category) search.set('category', options.category);
+  if (options.sortNew) search.set('sort', 'new');
+  const queryString = search.toString();
+  const query = queryString ? `?${queryString}` : '';
+  return getUsers(session, `/users/${role}/${query}`, onSessionUpdate);
+}
+
+export function getChatContacts(
+  session: AuthSession,
+  onSessionUpdate: AuthSessionUpdateHandler,
+): Promise<DirectoryUser[]> {
+  return getUsers(session, '/communications/chat-contacts/', onSessionUpdate);
+}
+
+export function getFriends(
+  session: AuthSession,
+  onSessionUpdate: AuthSessionUpdateHandler,
+): Promise<DirectoryUser[]> {
+  return getUsers(session, '/users/friends/', onSessionUpdate);
+}
+
+export function getFollowing(
+  session: AuthSession,
+  onSessionUpdate: AuthSessionUpdateHandler,
+): Promise<DirectoryUser[]> {
+  return getUsers(session, '/users/me/following/', onSessionUpdate);
+}
+
+export async function getPublicUserProfile(
+  session: AuthSession,
+  userId: string,
+  onSessionUpdate: AuthSessionUpdateHandler,
+): Promise<PublicUserProfile> {
+  const response = await getAuthenticatedJson(
+    session,
+    `/users/${encodeURIComponent(userId)}/profile/`,
+    onSessionUpdate,
+  );
+  const profile = readPublicUserProfile(response);
+  if (!profile) throw new ApiRequestError(200, 'invalid_response');
+  return profile;
+}
+
+export async function getFriendRequests(
+  session: AuthSession,
+  direction: 'incoming' | 'outgoing',
+  onSessionUpdate: AuthSessionUpdateHandler,
+): Promise<FriendRequest[]> {
+  const response = await getAuthenticatedJson(
+    session,
+    `/users/friend-requests/?direction=${direction}&status=pending`,
+    onSessionUpdate,
+  );
+  return readFriendRequests(response);
+}
+
+export async function followUser(
+  session: AuthSession,
+  userId: string,
+  onSessionUpdate: AuthSessionUpdateHandler,
+): Promise<void> {
+  await requestAuthenticatedJson(
+    session,
+    `/users/${encodeURIComponent(userId)}/follow/`,
+    onSessionUpdate,
+    { method: 'POST' },
+  );
+}
+
+export async function unfollowUser(
+  session: AuthSession,
+  userId: string,
+  onSessionUpdate: AuthSessionUpdateHandler,
+): Promise<void> {
+  await requestAuthenticatedJson(
+    session,
+    `/users/${encodeURIComponent(userId)}/follow/`,
+    onSessionUpdate,
+    { method: 'DELETE' },
+  );
+}
+
+export async function sendFriendRequest(
+  session: AuthSession,
+  userId: string,
+  onSessionUpdate: AuthSessionUpdateHandler,
+): Promise<FriendRequest> {
+  const response = await requestAuthenticatedJson(
+    session,
+    '/users/friend-requests/',
+    onSessionUpdate,
+    { method: 'POST', body: { receiver_id: userId } },
+  );
+  const request = readFriendRequest(response);
+  if (!request) throw new ApiRequestError(200, 'invalid_response');
+  return request;
+}
+
+export async function respondToFriendRequest(
+  session: AuthSession,
+  requestId: string,
+  action: 'accept' | 'reject',
+  onSessionUpdate: AuthSessionUpdateHandler,
+): Promise<FriendRequest> {
+  const response = await requestAuthenticatedJson(
+    session,
+    `/users/friend-requests/${encodeURIComponent(requestId)}/${action}/`,
+    onSessionUpdate,
+    { method: 'POST' },
+  );
+  const request = readFriendRequest(response);
+  if (!request) throw new ApiRequestError(200, 'invalid_response');
+  return request;
+}
+
+export async function cancelFriendRequest(
+  session: AuthSession,
+  requestId: string,
+  onSessionUpdate: AuthSessionUpdateHandler,
+): Promise<void> {
+  await requestAuthenticatedJson(
+    session,
+    `/users/friend-requests/${encodeURIComponent(requestId)}/cancel/`,
+    onSessionUpdate,
+    { method: 'DELETE' },
+  );
+}

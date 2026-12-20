@@ -1,0 +1,341 @@
+import { useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { useRouter } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { APP_ROUTES } from '@/routes';
+import { Button } from '@/shared/components/Button';
+import { i18n } from '@/shared/i18n';
+import type { DirectoryUser, FriendRequest } from '@/shared/social/api/socialApi';
+import { PersonCard, socialPersonActionStyles } from '@/shared/social/components/PersonCard';
+import { useFriendsData } from '@/shared/social/hooks/useFriendsData';
+import { getDirectorySearchText } from '@/shared/social/utils/discovery';
+import type { FriendsTab } from '@/shared/social/utils/friends';
+import { colors, radius, spacing, typography } from '@/shared/theme';
+
+const tabs: { id: FriendsTab; label: string }[] = [
+  { id: 'friends', label: i18n.t('social.friends.friends') },
+  { id: 'favourites', label: i18n.t('social.friends.favourites') },
+  { id: 'requests', label: i18n.t('social.friends.requests') },
+  { id: 'sent', label: i18n.t('social.friends.sent') },
+];
+
+const content = {
+  title: i18n.t('social.friends.title'),
+  search: i18n.t('social.friends.search'),
+  empty: i18n.t('social.friends.empty'),
+  emptyFavourites: i18n.t('social.friends.emptyFavourites'),
+  emptyRequests: i18n.t('social.friends.emptyRequests'),
+  emptySent: i18n.t('social.friends.emptySent'),
+  noResults: i18n.t('social.friends.noResults'),
+  loadFailed: i18n.t('social.friends.loadFailed'),
+  retry: i18n.t('social.friends.retry'),
+  accept: i18n.t('social.friends.accept'),
+  reject: i18n.t('social.friends.reject'),
+  unfollow: i18n.t('social.friends.unfollow'),
+  pending: i18n.t('social.friends.pending'),
+  actionFailed: i18n.t('social.actionFailed'),
+} as const;
+
+function FilterTab({
+  label,
+  selected,
+  onPress,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={[styles.tab, selected && styles.selectedTab]}
+    >
+      <Text style={[styles.tabLabel, selected && styles.selectedTabLabel]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState<FriendsTab>('friends');
+  const [searchText, setSearchText] = useState('');
+  const {
+    friendsQuery,
+    followingQuery,
+    incomingRequestsQuery,
+    sentRequestsQuery,
+    respondMutation,
+    unfollowMutation,
+    activeQuery,
+  } = useFriendsData(activeTab);
+
+  const people = useMemo(() => {
+    if (activeTab === 'requests') {
+      return (incomingRequestsQuery.data ?? []).map((request) => ({
+        user: request.sender,
+        request,
+      }));
+    }
+    if (activeTab === 'sent') {
+      return (sentRequestsQuery.data ?? []).map((request) => ({
+        user: request.receiver,
+        request,
+      }));
+    }
+    const users = activeTab === 'friends' ? (friendsQuery.data ?? []) : (followingQuery.data ?? []);
+    return users.map((user) => ({ user, request: null }));
+  }, [
+    activeTab,
+    friendsQuery.data,
+    followingQuery.data,
+    incomingRequestsQuery.data,
+    sentRequestsQuery.data,
+  ]);
+  const visiblePeople = useMemo(() => {
+    const query = searchText.trim().toLocaleLowerCase();
+    return people.filter(
+      (person) =>
+        !query ||
+        getDirectorySearchText(person.user.fullName, person.user.username).includes(query),
+    );
+  }, [people, searchText]);
+
+  function renderPerson({
+    item,
+  }: {
+    item: { user: DirectoryUser; request: FriendRequest | null };
+  }) {
+    const request = item.request;
+    const actions =
+      activeTab === 'requests' && request !== null ? (
+        <View style={styles.requestActions}>
+          <Pressable
+            accessibilityRole="button"
+            disabled={respondMutation.isPending}
+            onPress={() => respondMutation.mutate({ requestId: request.id, action: 'accept' })}
+            style={socialPersonActionStyles.button}
+          >
+            <Text style={socialPersonActionStyles.buttonLabel}>{content.accept}</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            disabled={respondMutation.isPending}
+            onPress={() => respondMutation.mutate({ requestId: request.id, action: 'reject' })}
+            style={[socialPersonActionStyles.button, socialPersonActionStyles.secondaryButton]}
+          >
+            <Text
+              style={[
+                socialPersonActionStyles.buttonLabel,
+                socialPersonActionStyles.secondaryLabel,
+              ]}
+            >
+              {content.reject}
+            </Text>
+          </Pressable>
+        </View>
+      ) : activeTab === 'favourites' ? (
+        <Pressable
+          accessibilityRole="button"
+          disabled={unfollowMutation.isPending}
+          onPress={() => unfollowMutation.mutate(item.user.id)}
+          style={[socialPersonActionStyles.button, socialPersonActionStyles.secondaryButton]}
+        >
+          <Text
+            style={[socialPersonActionStyles.buttonLabel, socialPersonActionStyles.secondaryLabel]}
+          >
+            {content.unfollow}
+          </Text>
+        </Pressable>
+      ) : null;
+
+    return (
+      <PersonCard
+        actions={actions}
+        onPress={() => router.push(APP_ROUTES.publicProfile(appRole, item.user.id))}
+        status={activeTab === 'sent' ? content.pending : undefined}
+        user={item.user}
+      />
+    );
+  }
+
+  const emptyMessage =
+    activeTab === 'friends'
+      ? content.empty
+      : activeTab === 'favourites'
+        ? content.emptyFavourites
+        : activeTab === 'requests'
+          ? content.emptyRequests
+          : content.emptySent;
+  const actionFailed = respondMutation.isError || unfollowMutation.isError;
+  const showEmpty = activeQuery.isPending || activeQuery.isError || visiblePeople.length === 0;
+
+  return (
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
+      <View style={styles.header}>
+        <Text accessibilityRole="header" style={styles.title}>
+          {content.title}
+        </Text>
+      </View>
+      <View accessibilityRole="tablist" style={styles.tabs}>
+        {tabs.map((tab) => (
+          <FilterTab
+            key={tab.id}
+            label={tab.label}
+            selected={activeTab === tab.id}
+            onPress={() => {
+              setActiveTab(tab.id);
+              setSearchText('');
+            }}
+          />
+        ))}
+      </View>
+      <View style={styles.searchContainer}>
+        <TextInput
+          accessibilityLabel={content.search}
+          autoCapitalize="none"
+          onChangeText={setSearchText}
+          placeholder={content.search}
+          placeholderTextColor={colors.textSecondary}
+          returnKeyType="search"
+          style={styles.searchInput}
+          value={searchText}
+        />
+      </View>
+      {actionFailed ? (
+        <Text accessibilityRole="alert" style={styles.actionError}>
+          {content.actionFailed}
+        </Text>
+      ) : null}
+      <FlatList
+        contentContainerStyle={[styles.listContent, showEmpty && styles.emptyList]}
+        data={visiblePeople}
+        keyExtractor={(item) => item.request?.id ?? item.user.id}
+        renderItem={renderPerson}
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        ListEmptyComponent={
+          activeQuery.isPending ? (
+            <ActivityIndicator color={colors.primary} />
+          ) : activeQuery.isError ? (
+            <View style={styles.emptyState}>
+              <Text accessibilityRole="alert" style={styles.emptyText}>
+                {content.loadFailed}
+              </Text>
+              <Button label={content.retry} onPress={() => activeQuery.refetch()} />
+            </View>
+          ) : (
+            <Text style={styles.emptyText}>
+              {searchText.trim() ? content.noResults : emptyMessage}
+            </Text>
+          )
+        }
+        showsVerticalScrollIndicator={false}
+        style={styles.list}
+      />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.surface,
+  },
+  header: {
+    minHeight: 66,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+  },
+  title: {
+    ...typography.heading,
+    color: colors.text,
+  },
+  tabs: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.md,
+  },
+  tab: {
+    flex: 1,
+    minHeight: 42,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceSecondary,
+  },
+  selectedTab: {
+    backgroundColor: colors.primary,
+  },
+  tabLabel: {
+    ...typography.caption,
+    color: colors.textSecondary,
+  },
+  selectedTabLabel: {
+    color: colors.surface,
+    fontWeight: '700',
+  },
+  searchContainer: {
+    minHeight: 44,
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.md,
+    paddingHorizontal: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+  },
+  searchInput: {
+    ...typography.body,
+    height: 42,
+    padding: 0,
+    color: colors.text,
+    fontSize: 14,
+  },
+  list: {
+    flex: 1,
+    backgroundColor: colors.background,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  listContent: {
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.lg,
+  },
+  emptyList: {
+    flexGrow: 1,
+    justifyContent: 'center',
+  },
+  separator: {
+    height: spacing.sm,
+  },
+  emptyState: {
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  emptyText: {
+    ...typography.body,
+    color: colors.textSecondary,
+    textAlign: 'center',
+  },
+  actionError: {
+    ...typography.caption,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.sm,
+    color: colors.error,
+  },
+  requestActions: {
+    alignItems: 'flex-end',
+    gap: spacing.xs,
+  },
+});
