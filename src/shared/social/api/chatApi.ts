@@ -221,3 +221,24 @@ export async function getAgoraChatCredentials(
   }
   return { appId: response.app_id, token: response.token, userId: response.uid };
 }
+
+export async function getAgoraChatUserCredentials(
+  session: AuthSession,
+  onSessionUpdate: AuthSessionUpdateHandler,
+): Promise<AgoraChatCredentials> {
+  const response = await requestAuthenticatedJson(
+    session,
+    '/communications/chat/agora-token/',
+    onSessionUpdate,
+    { method: 'POST' },
+  );
+  if (
+    !isJsonRecord(response) ||
+    typeof response.app_id !== 'string' ||
+    typeof response.token !== 'string' ||
+    typeof response.uid !== 'string'
+  ) {
+    throw new ApiRequestError(200, 'invalid_response');
+  }
+  return { appId: response.app_id, token: response.token, userId: response.uid };
+}
