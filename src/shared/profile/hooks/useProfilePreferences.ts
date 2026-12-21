@@ -41,6 +41,7 @@ export function useProfilePreferences() {
   });
 
   return {
+    user: session?.user,
     preferencesQuery,
     dndMutation,
     dndSaveError,

@@ -18,13 +18,13 @@ type DfdAgoraRtcCallEvent = {
 type DfdAgoraRtcNativeModule = {
   addListener: (eventName: string) => void;
   removeListeners: (count: number) => void;
-  startCall: (credentials: {
-    appId: string;
-    token: string;
-    channel: string;
-    userAccount: string;
-    callType: 'audio' | 'video';
-  }) => Promise<void>;
+  startCall: (
+    appId: string,
+    token: string,
+    channel: string,
+    userAccount: string,
+    callType: 'audio' | 'video',
+  ) => Promise<void>;
   cancelInstall: () => Promise<boolean>;
   closeCall: () => Promise<void>;
   setMuted: (muted: boolean) => Promise<number>;
@@ -91,8 +91,10 @@ async function requestMediaPermissions(callType: 'audio' | 'video'): Promise<voi
 async function connectAgoraRtc(
   credentials: CallCredentials,
   events: CallProviderEvents,
+  signal?: AbortSignal,
 ): Promise<CallProviderHandle> {
   await requestMediaPermissions(credentials.call.callType);
+  if (signal?.aborted) throw new Error('Call setup cancelled.');
   const nativeModule = getNativeModule();
   const emitter = new NativeEventEmitter<DfdAgoraRtcEventMap>(nativeModule);
   const installSubscription = emitter.addListener(
@@ -123,13 +125,13 @@ async function connectAgoraRtc(
   );
   let released = false;
   try {
-    await nativeModule.startCall({
-      appId: credentials.appId,
-      token: credentials.token,
-      channel: credentials.channel,
-      userAccount: credentials.uid,
-      callType: credentials.call.callType,
-    });
+    await nativeModule.startCall(
+      credentials.appId,
+      credentials.token,
+      credentials.channel,
+      credentials.uid,
+      credentials.call.callType,
+    );
   } catch (error) {
     installSubscription.remove();
     callSubscription.remove();
@@ -155,6 +157,7 @@ async function connectAgoraRtc(
 async function connectDaily(
   credentials: CallCredentials,
   events: CallProviderEvents,
+  signal?: AbortSignal,
 ): Promise<CallProviderHandle> {
   if (credentials.call.callType !== 'video') {
     throw new Error('The Daily on-demand call POC currently supports video calls only.');
@@ -166,6 +169,7 @@ async function connectDaily(
     throw new Error('The Android on-demand Daily calling module is not available.');
   }
   await requestMediaPermissions(credentials.call.callType);
+  if (signal?.aborted) throw new Error('Call setup cancelled.');
 
   const emitter = new NativeEventEmitter<DfdDailyEventMap>(dfdDaily);
   const callSubscription = emitter.addListener('DfdDailyCallEvent', (event: DfdDailyCallEvent) => {
@@ -207,6 +211,7 @@ async function connectDaily(
 
   try {
     await installFeature();
+    if (signal?.aborted) throw new Error('Call setup cancelled.');
     await dfdDaily.openCall(DAILY_ROOM_URL);
   } catch (error) {
     callSubscription.remove();
@@ -227,9 +232,10 @@ async function connectDaily(
 export async function connectCallProvider(
   credentials: CallCredentials,
   events: CallProviderEvents,
+  signal?: AbortSignal,
 ): Promise<CallProviderHandle> {
-  if (CALL_PROVIDER === 'agora') return connectAgoraRtc(credentials, events);
-  if (CALL_PROVIDER === 'daily') return connectDaily(credentials, events);
+  if (CALL_PROVIDER === 'agora') return connectAgoraRtc(credentials, events, signal);
+  if (CALL_PROVIDER === 'daily') return connectDaily(credentials, events, signal);
   throw new Error(
     `Unsupported EXPO_PUBLIC_CALL_PROVIDER "${CALL_PROVIDER}". Use "agora" or "daily".`,
   );

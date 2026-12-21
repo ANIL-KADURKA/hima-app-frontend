@@ -27,9 +27,11 @@ export type CallProviderHandle = {
 export async function connectCallProvider(
   credentials: CallCredentials,
   events: CallProviderEvents,
+  signal?: AbortSignal,
 ): Promise<CallProviderHandle> {
   void credentials;
   void events;
+  void signal;
   throw new Error('Calls require the native application.');
 }
 

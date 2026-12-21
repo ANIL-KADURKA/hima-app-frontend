@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { Button } from '@/shared/components/Button';
@@ -23,7 +24,7 @@ function ShortcutTile({ shortcut, onPress }: { shortcut: Shortcut; onPress: () =
       <View style={[styles.shortcutIcon, { backgroundColor: shortcut.backgroundColor }]}>
         <ProfileGlyph name={shortcut.icon} color={shortcut.color} size={21} />
       </View>
-      <Text numberOfLines={1} style={styles.shortcutLabel}>
+      <Text numberOfLines={2} style={styles.shortcutLabel}>
         {shortcut.title}
       </Text>
     </Pressable>
@@ -63,9 +64,17 @@ function SettingRow({ item, onPress }: { item: ProfileAction; onPress: () => voi
   );
 }
 
-export function ProfileHomeScreen({ onManageProfile }: { onManageProfile?: () => void }) {
-  const { preferencesQuery, dndMutation, dndSaveError, dndEnabled, toggleDnd } =
+export function ProfileHomeScreen({
+  avatar,
+  onManageProfile,
+}: {
+  avatar?: ReactNode;
+  onManageProfile?: () => void;
+}) {
+  const { user, preferencesQuery, dndMutation, dndSaveError, dndEnabled, toggleDnd } =
     useProfilePreferences();
+  const accountContact = user?.email?.trim() || user?.phone_number?.trim();
+  const accountName = user?.full_name?.trim() || accountContact || content.title;
   const showUnavailable = (title: string) => Alert.alert(title, content.unavailable);
 
   return (
@@ -76,30 +85,35 @@ export function ProfileHomeScreen({ onManageProfile }: { onManageProfile?: () =>
       contentContainerStyle={styles.content}
     >
       <View style={styles.intro}>
+        <Text accessibilityRole="header" style={styles.title}>
+          {content.title}
+        </Text>
         <View style={styles.header}>
-          <View style={styles.profileIcon}>
-            <ProfileGlyph name="person" color={colors.surface} size={22} />
+          {avatar ?? (
+            <View style={styles.profileIcon}>
+              <ProfileGlyph name="person" color={colors.surface} size={30} />
+            </View>
+          )}
+          <View style={styles.headerText}>
+            <Text numberOfLines={2} style={styles.accountName}>
+              {accountName}
+            </Text>
+            {accountContact && accountContact !== accountName ? (
+              <Text numberOfLines={1} style={styles.subtitle}>
+                {accountContact}
+              </Text>
+            ) : null}
           </View>
           {onManageProfile ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={content.manageProfile}
               onPress={onManageProfile}
-              style={styles.headerText}
+              style={styles.editButton}
             >
-              <Text accessibilityRole="header" style={styles.title}>
-                {content.title}
-              </Text>
-              <Text style={styles.subtitle}>{content.subtitle}</Text>
+              <Text style={styles.editLabel}>{content.editProfile}</Text>
             </Pressable>
-          ) : (
-            <View style={styles.headerText}>
-              <Text accessibilityRole="header" style={styles.title}>
-                {content.title}
-              </Text>
-              <Text style={styles.subtitle}>{content.subtitle}</Text>
-            </View>
-          )}
+          ) : null}
         </View>
 
         <View style={styles.shortcutsCard}>
@@ -118,14 +132,7 @@ export function ProfileHomeScreen({ onManageProfile }: { onManageProfile?: () =>
           {content.settingsTitle}
         </Text>
         <View style={styles.settingsCard}>
-          {settings.slice(0, 5).map((item, index) => (
-            <View key={item.icon}>
-              {index > 0 ? <View style={styles.separator} /> : null}
-              <SettingRow item={item} onPress={() => showUnavailable(item.title)} />
-            </View>
-          ))}
-          <View style={styles.separator} />
-          <View style={styles.dndRow}>
+          <View style={styles.settingRow}>
             <SettingIcon name="notifications" />
             <View style={styles.settingText}>
               <Text style={styles.settingTitle}>{content.dnd}</Text>
@@ -159,8 +166,12 @@ export function ProfileHomeScreen({ onManageProfile }: { onManageProfile?: () =>
               ) : null}
             </View>
           ) : null}
-          <View style={styles.separator} />
-          <SettingRow item={settings[5]} onPress={() => showUnavailable(settings[5].title)} />
+          {settings.map((item) => (
+            <View key={item.icon}>
+              <View style={styles.separator} />
+              <SettingRow item={item} onPress={() => showUnavailable(item.title)} />
+            </View>
+          ))}
         </View>
       </View>
     </Screen>
@@ -181,19 +192,22 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   header: {
-    minHeight: 52,
+    minHeight: 100,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     marginBottom: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.xl,
+    backgroundColor: colors.secondary,
   },
   profileIcon: {
-    width: 38,
-    height: 38,
+    width: 64,
+    height: 64,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.md,
-    backgroundColor: colors.primary,
+    borderRadius: radius.full,
+    backgroundColor: '#694277',
   },
   headerText: {
     flex: 1,
@@ -201,14 +215,29 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.heading,
-    fontSize: 18,
-    lineHeight: 23,
     color: colors.text,
+    marginBottom: spacing.md,
+  },
+  accountName: {
+    ...typography.label,
+    fontSize: 17,
+    color: colors.surface,
   },
   subtitle: {
     ...typography.caption,
-    fontSize: 12,
-    color: colors.textSecondary,
+    marginTop: spacing.xs,
+    color: colors.secondaryLight,
+  },
+  editButton: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+  },
+  editLabel: {
+    ...typography.label,
+    color: colors.secondary,
   },
   shortcutsCard: {
     minHeight: 84,
@@ -216,15 +245,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-around',
     gap: spacing.xs,
-    paddingHorizontal: spacing.xs,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.md,
-    borderLeftWidth: 1.5,
-    borderRightWidth: 1.5,
-    borderBottomWidth: 1.5,
-    borderColor: colors.primary,
-    borderBottomLeftRadius: radius.xl,
-    borderBottomRightRadius: radius.xl,
+    padding: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.xl,
+    backgroundColor: colors.surfaceSecondary,
   },
   shortcut: {
     flex: 1,
@@ -243,7 +268,8 @@ const styles = StyleSheet.create({
   },
   shortcutLabel: {
     ...typography.caption,
-    fontSize: 10,
+    fontSize: 11,
+    textAlign: 'center',
     fontWeight: '600',
     color: colors.text,
   },
@@ -264,7 +290,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   settingRow: {
-    minHeight: 57,
+    minHeight: 64,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
@@ -286,12 +312,12 @@ const styles = StyleSheet.create({
   },
   settingTitle: {
     ...typography.label,
-    fontSize: 12,
+    fontSize: 14,
     color: colors.text,
   },
   settingSubtitle: {
     ...typography.caption,
-    fontSize: 10,
+    fontSize: 12,
     color: colors.textSecondary,
   },
   chevron: {
@@ -304,14 +330,6 @@ const styles = StyleSheet.create({
     height: StyleSheet.hairlineWidth,
     marginLeft: spacing.md + 36 + spacing.md,
     backgroundColor: colors.border,
-  },
-  dndRow: {
-    minHeight: 57,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingLeft: spacing.md,
-    paddingRight: spacing.sm,
   },
   preferenceError: {
     paddingHorizontal: spacing.md,

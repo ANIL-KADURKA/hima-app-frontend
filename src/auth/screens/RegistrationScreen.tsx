@@ -35,17 +35,16 @@ export function RegistrationScreen() {
   if (isSessionPending) return <LoadingIndicator />;
   if (session) return <Redirect href={APP_ROUTES.home} />;
 
-  function sendPhoneCode(e164PhoneNumber: string, otpPhone: string, isE164: boolean) {
+  function sendPhoneCode() {
     Keyboard.dismiss();
     requestPhoneCode.reset();
-    requestPhoneCode.mutate(e164PhoneNumber, {
+    requestPhoneCode.mutate(`${phoneCountry.dialCode}${values.phone}`, {
       onSuccess: () => {
         logAuthDebug('registration.navigation_to_otp');
         router.push({
           pathname: APP_ROUTES.otp,
           params: {
-            phone: otpPhone,
-            ...(isE164 ? { e164: 'true' } : {}),
+            phone: values.phone,
             ...(values.hasReferral && values.referralCode.trim()
               ? { referralCode: values.referralCode.trim() }
               : {}),
@@ -75,7 +74,7 @@ export function RegistrationScreen() {
       return;
     }
     setPhoneHintError('');
-    sendPhoneCode(`${phoneCountry.dialCode}${values.phone}`, values.phone, false);
+    sendPhoneCode();
   }
 
   function handlePhoneHintSelected(hint: string) {
@@ -88,21 +87,15 @@ export function RegistrationScreen() {
       return;
     }
 
-    if (!values.accepted) {
-      setPhoneHintError(content.consentRequired);
-      return;
-    }
-
-    if (requestPhoneCode.isPending || googleSignIn.isPending) {
-      logAuthDebug('registration.phone_hint_submit_blocked', { reason: 'request_pending' });
-      return;
-    }
-
     setPhoneHintError('');
     logAuthDebug('registration.phone_hint_selected', {
       phoneLength: e164PhoneNumber.length - 1,
     });
-    sendPhoneCode(e164PhoneNumber, e164PhoneNumber.slice(1), true);
+    setValues((current) =>
+      current.phone
+        ? current
+        : { ...current, phone: e164PhoneNumber.slice(phoneCountry.dialCode.length) },
+    );
   }
 
   const message =

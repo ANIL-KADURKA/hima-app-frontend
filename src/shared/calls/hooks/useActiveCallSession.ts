@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -44,6 +44,13 @@ export function useActiveCallSession(callId: string) {
     (nextSession: typeof session) => queryClient.setQueryData(AUTH_QUERY_KEYS.session, nextSession),
     [queryClient],
   );
+  const sessionId = session?.session_id;
+  const joinCurrentCall = useEffectEvent((targetCallId: string, expectedSessionId: string) => {
+    if (!session || session.session_id !== expectedSessionId) {
+      throw new Error('An authenticated session is required.');
+    }
+    return joinCall(session, targetCallId, sessionUpdate);
+  });
   const callQuery = useQuery({
     queryKey: ['communications', 'call', session?.user.id, callId],
     queryFn: () => {
@@ -68,7 +75,7 @@ export function useActiveCallSession(callId: string) {
   }, []);
 
   const finishCall = useCallback(async () => {
-    if (!session || isEnding) return;
+    if (!session || isEnding || callFinished) return;
     setIsEnding(true);
     try {
       await endCall(session, callId, sessionUpdate);
@@ -77,44 +84,61 @@ export function useActiveCallSession(callId: string) {
     } catch {
       Alert.alert(i18n.t('calls.endFailedTitle'), i18n.t('calls.endFailed'));
     } finally {
-      leaveRtc();
-      clearActiveCallCredentials(callId);
       setIsEnding(false);
     }
-  }, [callId, isEnding, leaveRtc, queryClient, session, sessionUpdate]);
+  }, [callFinished, callId, isEnding, queryClient, session, sessionUpdate]);
+  const finishCurrentCall = useEffectEvent(() => void finishCall());
 
   useEffect(() => {
-    if (!call || !terminalStatuses.has(call.callStatus)) return;
-    clearActiveCallCredentials(callId);
-    leaveRtc();
-  }, [call, callId, leaveRtc]);
+    if (callFinished) clearActiveCallCredentials(callId);
+  }, [callFinished, callId]);
 
   useEffect(() => {
-    if (!session || !callId || !call?.callType) return undefined;
-    let cancelled = false;
+    if (!sessionId || !callId || !call?.callType || callFinished) return undefined;
+    const joinController = new AbortController();
+    const { signal } = joinController;
     const joinRtc = async () => {
       try {
         let credentials = getActiveCallCredentials(callId);
         if (!credentials) {
-          credentials = await joinCall(session, callId, sessionUpdate);
+          credentials = await joinCurrentCall(callId, sessionId);
+          if (signal.aborted) return;
           setActiveCallCredentials(credentials);
         }
-        const handle = await connectCallProvider(credentials, {
-          onJoined: () => setIsJoining(false),
-          onRemoteJoined: setRemoteUid,
-          onRemoteLeft: () => setRemoteUid(null),
-          onError: setCallError,
-          onCallEnded: () => void finishCall(),
-          onInstallProgress: setInstallProgress,
-        });
-        if (cancelled) {
-          handle.leave();
+        const handle = await connectCallProvider(
+          credentials,
+          {
+            onJoined: () => {
+              if (signal.aborted) return;
+              setIsJoining(false);
+              setCallError(null);
+            },
+            onRemoteJoined: (uid) => {
+              if (!signal.aborted) setRemoteUid(uid);
+            },
+            onRemoteLeft: () => {
+              if (!signal.aborted) setRemoteUid(null);
+            },
+            onError: (message) => {
+              if (!signal.aborted) setCallError(message);
+            },
+            onCallEnded: () => {
+              if (!signal.aborted) finishCurrentCall();
+            },
+            onInstallProgress: (progress) => {
+              if (!signal.aborted) setInstallProgress(progress);
+            },
+          },
+          signal,
+        );
+        if (signal.aborted) {
+          await handle.leave();
           return;
         }
         callHandleRef.current = handle;
         setRtcSurfaceView(() => handle.SurfaceView);
       } catch (error) {
-        if (!cancelled) {
+        if (!signal.aborted) {
           setIsJoining(false);
           setCallError(error instanceof Error ? error.message : i18n.t('calls.joinFailed'));
         }
@@ -122,10 +146,10 @@ export function useActiveCallSession(callId: string) {
     };
     void joinRtc();
     return () => {
-      cancelled = true;
+      joinController.abort();
       leaveRtc();
     };
-  }, [call?.callType, callId, finishCall, joinAttempt, leaveRtc, session, sessionUpdate]);
+  }, [call?.callType, callFinished, callId, joinAttempt, leaveRtc, sessionId]);
 
   useEffect(() => {
     return () => clearActiveCallCredentials(callId);
@@ -136,7 +160,7 @@ export function useActiveCallSession(callId: string) {
       if ((await action()) < 0) throw new Error(i18n.t('calls.controlFailed'));
       onSuccess();
     } catch (error) {
-      setCallError(error instanceof Error ? error.message : i18n.t('calls.controlFailed'));
+      Alert.alert(error instanceof Error ? error.message : i18n.t('calls.controlFailed'));
     }
   };
   const toggleMute = () => {

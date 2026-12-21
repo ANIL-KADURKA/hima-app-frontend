@@ -14,6 +14,11 @@ export const recentCallsContent = {
   audio: i18n.t('calls.audio'),
   video: i18n.t('calls.video'),
   chat: i18n.t('calls.chat'),
+  direction: {
+    incoming: i18n.t('calls.direction.incoming'),
+    outgoing: i18n.t('calls.direction.outgoing'),
+    group: i18n.t('calls.direction.group'),
+  },
   empty: i18n.t('calls.empty'),
   noResults: i18n.t('calls.noResults'),
   unknownCaller: i18n.t('calls.unknownCaller'),
