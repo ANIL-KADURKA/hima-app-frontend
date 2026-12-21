@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import type { PublicUserProfile } from '@/shared/social/api/socialApi';
 import { publicProfileContent } from '@/shared/social/content/publicProfile';
-import { getUserInitials } from '@/shared/social/utils/publicProfile';
+import { DirectoryPortrait } from '@/shared/social/components/DirectoryPortrait';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
 export function PublicProfileDetails({
@@ -16,13 +16,7 @@ export function PublicProfileDetails({
   return (
     <>
       <View style={styles.hero}>
-        {profile.photoUrl ? (
-          <Image source={{ uri: profile.photoUrl }} resizeMode="cover" style={styles.heroImage} />
-        ) : (
-          <View style={styles.avatarFallback}>
-            <Text style={styles.avatarInitials}>{getUserInitials(name)}</Text>
-          </View>
-        )}
+        <DirectoryPortrait user={profile} size={140} />
         <View style={styles.heroShade} />
         <Text numberOfLines={1} style={styles.heroName}>
           {name}
@@ -77,28 +71,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
     backgroundColor: '#F6DCE8',
-  },
-  heroImage: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    width: '100%',
-    height: '100%',
-  },
-  avatarFallback: {
-    width: 140,
-    height: 140,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.full,
-    backgroundColor: '#F9BCD7',
-  },
-  avatarInitials: {
-    ...typography.heading,
-    color: colors.primaryDark,
-    fontSize: 42,
   },
   heroShade: {
     position: 'absolute',

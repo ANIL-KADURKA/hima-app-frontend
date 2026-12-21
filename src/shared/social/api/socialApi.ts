@@ -1,3 +1,4 @@
+import { readAvatarConfig, type ProfileAvatarConfig } from '@/shared/profile/avatar';
 import type { AuthSession } from '@/auth/types/session';
 import {
   ApiRequestError,
@@ -13,6 +14,7 @@ export type DirectoryUser = {
   fullName: string | null;
   username: string | null;
   photoUrl?: string | null;
+  avatar?: ProfileAvatarConfig | null;
 };
 
 export type PublicUserProfile = DirectoryUser & {
@@ -59,6 +61,7 @@ export function readDirectoryUser(value: JsonValue): DirectoryUser | null {
     fullName: value.full_name,
     username: value.user_name,
     photoUrl: typeof value.profile_photo_url === 'string' ? value.profile_photo_url : null,
+    avatar: readAvatarConfig(value.avatar_config),
   };
 }
 

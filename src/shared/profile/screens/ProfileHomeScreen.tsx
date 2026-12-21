@@ -66,9 +66,11 @@ function SettingRow({ item, onPress }: { item: ProfileAction; onPress: () => voi
 
 export function ProfileHomeScreen({
   avatar,
+  username,
   onManageProfile,
 }: {
   avatar?: ReactNode;
+  username?: string | null;
   onManageProfile?: () => void;
 }) {
   const { user, preferencesQuery, dndMutation, dndSaveError, dndEnabled, toggleDnd } =
@@ -98,6 +100,11 @@ export function ProfileHomeScreen({
             <Text numberOfLines={2} style={styles.accountName}>
               {accountName}
             </Text>
+            {username ? (
+              <Text numberOfLines={1} style={styles.subtitle}>
+                @{username}
+              </Text>
+            ) : null}
             {accountContact && accountContact !== accountName ? (
               <Text numberOfLines={1} style={styles.subtitle}>
                 {accountContact}

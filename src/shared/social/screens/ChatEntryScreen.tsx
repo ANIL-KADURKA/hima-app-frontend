@@ -1,14 +1,5 @@
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Image,
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Alert, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useMutation } from '@tanstack/react-query';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,7 +11,8 @@ import { useStartCall } from '@/shared/calls/hooks/useStartCall';
 import { i18n } from '@/shared/i18n';
 import { getOrCreateConversation } from '@/shared/social/api/chatApi';
 import { useChatEntryData } from '@/shared/social/hooks/useChatEntryData';
-import { getUserDisplayName, getUserInitials } from '@/shared/social/utils/publicProfile';
+import { DirectoryPortrait } from '@/shared/social/components/DirectoryPortrait';
+import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
 type AppRole = 'client' | 'creator';
@@ -228,11 +220,7 @@ export function ChatEntryScreen({ userId, appRole }: { userId: string; appRole: 
           style={styles.identity}
         >
           <View style={styles.avatarRing}>
-            {profile.photoUrl ? (
-              <Image source={{ uri: profile.photoUrl }} style={styles.avatarImage} />
-            ) : (
-              <Text style={styles.avatarText}>{getUserInitials(name)}</Text>
-            )}
+            <DirectoryPortrait user={profile} size={38} />
           </View>
           <View style={styles.identityText}>
             <Text numberOfLines={1} style={styles.name}>
@@ -459,15 +447,6 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
     borderRadius: radius.full,
     backgroundColor: colors.primaryLight,
-  },
-  avatarImage: {
-    width: '100%',
-    height: '100%',
-  },
-  avatarText: {
-    ...typography.caption,
-    color: colors.primaryDark,
-    fontWeight: '700',
   },
   identityText: {
     flex: 1,
