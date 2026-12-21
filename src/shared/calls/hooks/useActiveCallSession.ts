@@ -4,7 +4,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { AUTH_QUERY_KEYS } from '@/auth/constants/query';
 import { useAuthSession } from '@/auth/hooks/useAuthSession';
-import { connectAgoraRtc, type AgoraCallHandle } from '@/shared/calls/agoraRtc';
+import {
+  cancelCallFeatureInstall,
+  connectCallProvider,
+  type CallProviderHandle,
+} from '@/shared/calls/agoraRtc';
 import { endCall, getCallSession, joinCall } from '@/shared/calls/api/callSessionApi';
 import {
   clearActiveCallCredentials,
@@ -18,14 +22,22 @@ const terminalStatuses = new Set(['ended', 'cancelled', 'rejected', 'missed', 'f
 export function useActiveCallSession(callId: string) {
   const queryClient = useQueryClient();
   const { data: session } = useAuthSession();
-  const callHandleRef = useRef<AgoraCallHandle | null>(null);
-  const [RtcSurfaceView, setRtcSurfaceView] = useState<AgoraCallHandle['SurfaceView'] | null>(null);
+  const callHandleRef = useRef<CallProviderHandle | null>(null);
+  const [RtcSurfaceView, setRtcSurfaceView] = useState<CallProviderHandle['SurfaceView'] | null>(
+    null,
+  );
   const [remoteUid, setRemoteUid] = useState<number | null>(null);
   const [isJoining, setIsJoining] = useState(true);
   const [muted, setMuted] = useState(false);
   const [cameraEnabled, setCameraEnabled] = useState(true);
   const [speakerEnabled, setSpeakerEnabled] = useState(true);
   const [callError, setCallError] = useState<string | null>(null);
+  const [installProgress, setInstallProgress] = useState<{
+    status: string;
+    bytesDownloaded: number;
+    totalBytesToDownload: number;
+  } | null>(null);
+  const [joinAttempt, setJoinAttempt] = useState(0);
   const [locallyFinished, setLocallyFinished] = useState(false);
   const [isEnding, setIsEnding] = useState(false);
   const sessionUpdate = useCallback(
@@ -54,8 +66,28 @@ export function useActiveCallSession(callId: string) {
   const leaveRtc = useCallback(() => {
     const handle = callHandleRef.current;
     callHandleRef.current = null;
-    handle?.leave();
+    const leaveResult = handle?.leave();
+    if (leaveResult instanceof Promise) {
+      void leaveResult.catch((error: unknown) => {
+        setCallError(error instanceof Error ? error.message : i18n.t('calls.controlFailed'));
+      });
+    }
   }, []);
+
+  const finishCall = useCallback(async () => {
+    if (!session || isEnding || callFinished) return;
+    setIsEnding(true);
+    try {
+      await endCall(session, callId, sessionUpdate);
+      setLocallyFinished(true);
+      void queryClient.invalidateQueries({ queryKey: ['communications', 'calls'] });
+    } catch {
+      Alert.alert(i18n.t('calls.endFailedTitle'), i18n.t('calls.endFailed'));
+    } finally {
+      setIsEnding(false);
+    }
+  }, [callFinished, callId, isEnding, queryClient, session, sessionUpdate]);
+  const finishCurrentCall = useEffectEvent(() => void finishCall());
 
   useEffect(() => {
     if (callFinished) clearActiveCallCredentials(callId);
@@ -63,8 +95,8 @@ export function useActiveCallSession(callId: string) {
 
   useEffect(() => {
     if (!sessionId || !callId || !call?.callType || callFinished) return undefined;
-    const joinAttempt = new AbortController();
-    const { signal } = joinAttempt;
+    const joinController = new AbortController();
+    const { signal } = joinController;
     const joinRtc = async () => {
       try {
         let credentials = getActiveCallCredentials(callId);
@@ -73,7 +105,7 @@ export function useActiveCallSession(callId: string) {
           if (signal.aborted) return;
           setActiveCallCredentials(credentials);
         }
-        const handle = await connectAgoraRtc(
+        const handle = await connectCallProvider(
           credentials,
           {
             onJoined: () => {
@@ -90,11 +122,17 @@ export function useActiveCallSession(callId: string) {
             onError: (message) => {
               if (!signal.aborted) setCallError(message);
             },
+            onCallEnded: () => {
+              if (!signal.aborted) finishCurrentCall();
+            },
+            onInstallProgress: (progress) => {
+              if (!signal.aborted) setInstallProgress(progress);
+            },
           },
           signal,
         );
         if (signal.aborted) {
-          handle.leave();
+          await handle.leave();
           return;
         }
         callHandleRef.current = handle;
@@ -108,63 +146,83 @@ export function useActiveCallSession(callId: string) {
     };
     void joinRtc();
     return () => {
-      joinAttempt.abort();
+      joinController.abort();
       leaveRtc();
     };
-  }, [call?.callType, callFinished, callId, leaveRtc, sessionId]);
+  }, [call?.callType, callFinished, callId, joinAttempt, leaveRtc, sessionId]);
 
   useEffect(() => {
     return () => clearActiveCallCredentials(callId);
   }, [callId]);
 
-  const finishCall = async () => {
-    if (!session || isEnding || callFinished) return;
-    setIsEnding(true);
+  const runControl = async (action: () => number | Promise<number>, onSuccess: () => void) => {
     try {
-      await endCall(session, callId, sessionUpdate);
-      setLocallyFinished(true);
-      void queryClient.invalidateQueries({ queryKey: ['communications', 'calls'] });
-    } catch {
-      Alert.alert(i18n.t('calls.endFailedTitle'), i18n.t('calls.endFailed'));
-    } finally {
-      setIsEnding(false);
+      if ((await action()) < 0) throw new Error(i18n.t('calls.controlFailed'));
+      onSuccess();
+    } catch (error) {
+      Alert.alert(error instanceof Error ? error.message : i18n.t('calls.controlFailed'));
     }
   };
-
   const toggleMute = () => {
     const handle = callHandleRef.current;
-    if (!handle) return;
+    const muteAudio = handle?.muteAudio;
+    if (!muteAudio) return;
     const nextMuted = !muted;
-    if (handle.muteAudio(nextMuted) < 0) {
-      Alert.alert(i18n.t('calls.controlFailed'));
-      return;
-    }
-    setMuted(nextMuted);
+    void runControl(
+      () => muteAudio(nextMuted),
+      () => setMuted(nextMuted),
+    );
   };
   const toggleCamera = () => {
     const handle = callHandleRef.current;
-    if (!handle) return;
+    const muteVideo = handle?.muteVideo;
+    if (!muteVideo) return;
     const nextEnabled = !cameraEnabled;
-    if (handle.muteVideo(!nextEnabled) < 0) {
-      Alert.alert(i18n.t('calls.controlFailed'));
-      return;
-    }
-    setCameraEnabled(nextEnabled);
+    void runControl(
+      () => muteVideo(!nextEnabled),
+      () => setCameraEnabled(nextEnabled),
+    );
   };
   const toggleSpeaker = () => {
     const handle = callHandleRef.current;
-    if (!handle) return;
+    const setSpeakerphone = handle?.setSpeakerphone;
+    if (!setSpeakerphone) return;
     const nextEnabled = !speakerEnabled;
-    if (handle.setSpeakerphone(nextEnabled) < 0) {
-      Alert.alert(i18n.t('calls.controlFailed'));
-      return;
-    }
-    setSpeakerEnabled(nextEnabled);
+    void runControl(
+      () => setSpeakerphone(nextEnabled),
+      () => setSpeakerEnabled(nextEnabled),
+    );
   };
   const switchCamera = () => {
     const handle = callHandleRef.current;
-    if (handle && handle.switchCamera() < 0) Alert.alert(i18n.t('calls.controlFailed'));
+    const switchCamera = handle?.switchCamera;
+    if (switchCamera) void runControl(switchCamera, () => undefined);
   };
+  const cancelFeatureInstall = async () => {
+    try {
+      await cancelCallFeatureInstall();
+    } catch (error) {
+      setCallError(error instanceof Error ? error.message : i18n.t('calls.controlFailed'));
+    }
+  };
+  const retryJoin = () => {
+    setCallError(null);
+    setInstallProgress(null);
+    setIsJoining(true);
+    setJoinAttempt((attempt) => attempt + 1);
+  };
+
+  const isInstallingFeature =
+    installProgress !== null && ['1', '2', '3', '5', '8'].includes(installProgress.status);
+  const installPercent =
+    installProgress && installProgress.totalBytesToDownload > 0
+      ? Math.min(
+          100,
+          Math.floor(
+            (installProgress.bytesDownloaded / installProgress.totalBytesToDownload) * 100,
+          ),
+        )
+      : null;
 
   return {
     call,
@@ -177,8 +235,12 @@ export function useActiveCallSession(callId: string) {
     cameraEnabled,
     speakerEnabled,
     callError,
+    isInstallingFeature,
+    installPercent,
     isEnding,
     finishCall,
+    cancelFeatureInstall,
+    retryJoin,
     toggleMute,
     toggleCamera,
     toggleSpeaker,

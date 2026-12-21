@@ -7,6 +7,7 @@ const APP_IDENTITY = {
 const config: ExpoConfig = {
   name: 'hima-app-frontend',
   slug: 'hima-app-frontend',
+  owner: 'anil_kadurka_07',
   version: '1.0.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
@@ -14,7 +15,7 @@ const config: ExpoConfig = {
   ios: {
     supportsTablet: true,
     bundleIdentifier: APP_IDENTITY.nativeApplicationId,
-    googleServicesFile: './GoogleService-Info.plist',
+    googleServicesFile: process.env.GOOGLE_SERVICES_PLIST ?? './GoogleService-Info.plist',
     infoPlist: {
       NSCameraUsageDescription: 'Camera access is used for video calls and profile photos.',
       NSMicrophoneUsageDescription: 'Microphone access is used for audio and video calls.',
@@ -22,7 +23,7 @@ const config: ExpoConfig = {
   },
   android: {
     package: APP_IDENTITY.nativeApplicationId,
-    googleServicesFile: './google-services.json',
+    googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? './google-services.json',
     permissions: [
       'android.permission.CAMERA',
       'android.permission.RECORD_AUDIO',
@@ -39,7 +40,8 @@ const config: ExpoConfig = {
     favicon: './assets/favicon.png',
   },
   plugins: [
-    './plugins/withAndroidUniquePackageNames',
+    './plugins/withAndroidUniquePackageNames.js',
+    './plugins/withAndroidDynamicFeaturePoc',
     [
       'expo-build-properties',
       {
@@ -79,6 +81,11 @@ const config: ExpoConfig = {
   scheme: 'hima-app-frontend',
   experiments: {
     typedRoutes: true,
+  },
+  extra: {
+    eas: {
+      projectId: '70e05ac8-5cc3-444d-85a1-573a643aceb8',
+    },
   },
 };
 

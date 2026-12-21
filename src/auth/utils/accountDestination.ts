@@ -4,6 +4,6 @@ export type AccountDestination = typeof APP_ROUTES.creator | typeof APP_ROUTES.c
 
 export function getAccountDestination(roleCodes: readonly string[]): AccountDestination | null {
   if (roleCodes.includes('CREATOR')) return APP_ROUTES.creator;
-  if (roleCodes.includes('CLIENT') || roleCodes.includes('ADMIN')) return APP_ROUTES.client;
+  if (roleCodes.includes('CLIENT')) return APP_ROUTES.client;
   return null;
 }
