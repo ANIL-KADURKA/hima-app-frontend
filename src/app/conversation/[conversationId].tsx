@@ -9,9 +9,12 @@ export default function ConversationRoute() {
     participantId: string;
     name: string;
   }>();
+  const conversationId = readRouteParam(params.conversationId);
+
   return (
     <ConversationScreen
-      conversationId={readRouteParam(params.conversationId)}
+      key={conversationId}
+      conversationId={conversationId}
       participantId={readRouteParam(params.participantId)}
       name={readRouteParam(params.name)}
     />

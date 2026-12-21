@@ -2,7 +2,7 @@ export const SOCIAL_QUERY_KEYS = {
   categories: ['social', 'interest-categories'] as const,
   directory: (userId: string | undefined, role: string, filter: string) =>
     ['social', 'directory', userId, role, filter] as const,
-  chatContacts: (userId: string | undefined) => ['social', 'chat-contacts', userId] as const,
+  inbox: (userId: string | undefined) => ['communications', 'inbox', userId] as const,
   friends: (userId: string | undefined) => ['social', 'friends', userId] as const,
   profile: (userId: string | undefined, targetUserId: string) =>
     ['social', 'profile', userId, targetUserId] as const,

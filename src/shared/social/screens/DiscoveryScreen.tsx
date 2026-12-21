@@ -18,6 +18,7 @@ import { APP_ROUTES } from '@/routes';
 import { CallGlyph } from '@/shared/calls/components/CallGlyph';
 import { Button } from '@/shared/components/Button';
 import { discoveryContent as content } from '@/shared/social/content/discovery';
+import { ConversationInbox } from '@/shared/social/components/ConversationInbox';
 import { DiscoveryFilterChip } from '@/shared/social/components/DiscoveryFilterChip';
 import { DiscoveryPersonCard } from '@/shared/social/components/DiscoveryPersonCard';
 import { useDiscoveryData } from '@/shared/social/hooks/useDiscoveryData';
@@ -212,66 +213,64 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
         />
       </View>
 
-      {actionFailed ? (
+      {!isChatMode && actionFailed ? (
         <Text accessibilityRole="alert" style={styles.actionError}>
           {content.actionFailed}
         </Text>
       ) : null}
-      <FlatList
-        key={isChatMode ? 'chats' : 'discover'}
-        numColumns={isChatMode ? 1 : 2}
-        columnWrapperStyle={isChatMode ? undefined : styles.gridRow}
-        contentContainerStyle={[styles.listContent, showEmpty && styles.emptyList]}
-        data={visibleUsers}
-        keyboardShouldPersistTaps="handled"
-        onRefresh={() => void directoryQuery.refetch()}
-        refreshing={directoryQuery.isRefetching}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => {
-          const isFriend = friendIds.has(item.id);
-          const requestSent = requestSentIds.has(item.id);
-          return (
-            <DiscoveryPersonCard
-              user={item}
-              role={role}
-              chatMode={isChatMode}
-              isFriend={isFriend}
-              requestSent={requestSent}
-              requestDisabled={
-                requestMutation.isPending ||
-                statusLoadFailed ||
-                statusLoadPending ||
-                isFriend ||
-                requestSent
-              }
-              onAddFriend={() => requestMutation.mutate(item.id)}
-            />
-          );
-        }}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
-        ListEmptyComponent={
-          directoryQuery.isPending ? (
-            <ActivityIndicator color={colors.primary} />
-          ) : directoryQuery.isError ? (
-            <View style={styles.emptyState}>
-              <Text accessibilityRole="alert" style={styles.emptyText}>
-                {content.loadFailed}
+      {isChatMode ? (
+        <ConversationInbox search={searchText} />
+      ) : (
+        <FlatList
+          numColumns={2}
+          columnWrapperStyle={styles.gridRow}
+          contentContainerStyle={[styles.listContent, showEmpty && styles.emptyList]}
+          data={visibleUsers}
+          keyboardShouldPersistTaps="handled"
+          onRefresh={() => void directoryQuery.refetch()}
+          refreshing={directoryQuery.isRefetching}
+          keyExtractor={(item) => item.id}
+          renderItem={({ item }) => {
+            const isFriend = friendIds.has(item.id);
+            const requestSent = requestSentIds.has(item.id);
+            return (
+              <DiscoveryPersonCard
+                user={item}
+                role={role}
+                isFriend={isFriend}
+                requestSent={requestSent}
+                requestDisabled={
+                  requestMutation.isPending ||
+                  statusLoadFailed ||
+                  statusLoadPending ||
+                  isFriend ||
+                  requestSent
+                }
+                onAddFriend={() => requestMutation.mutate(item.id)}
+              />
+            );
+          }}
+          ItemSeparatorComponent={() => <View style={styles.separator} />}
+          ListEmptyComponent={
+            directoryQuery.isPending ? (
+              <ActivityIndicator color={colors.primary} />
+            ) : directoryQuery.isError ? (
+              <View style={styles.emptyState}>
+                <Text accessibilityRole="alert" style={styles.emptyText}>
+                  {content.loadFailed}
+                </Text>
+                <Button label={content.retry} onPress={() => void directoryQuery.refetch()} />
+              </View>
+            ) : (
+              <Text style={styles.emptyText}>
+                {searchText.trim() ? content.noResults : content.empty}
               </Text>
-              <Button label={content.retry} onPress={() => void directoryQuery.refetch()} />
-            </View>
-          ) : (
-            <Text style={styles.emptyText}>
-              {searchText.trim()
-                ? content.noResults
-                : isChatMode
-                  ? content.emptyChats
-                  : content.empty}
-            </Text>
-          )
-        }
-        showsVerticalScrollIndicator={false}
-        style={styles.list}
-      />
+            )
+          }
+          showsVerticalScrollIndicator={false}
+          style={styles.list}
+        />
+      )}
     </SafeAreaView>
   );
 }

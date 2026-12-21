@@ -45,7 +45,7 @@ function readStringArray(value: JsonValue): string[] | null {
   return strings.length === value.length ? strings : null;
 }
 
-function readDirectoryUser(value: JsonValue): DirectoryUser | null {
+export function readDirectoryUser(value: JsonValue): DirectoryUser | null {
   if (!isJsonRecord(value)) return null;
   if (
     typeof value.id !== 'string' ||
@@ -176,13 +176,6 @@ export function getDirectoryUsers(
   const queryString = search.toString();
   const query = queryString ? `?${queryString}` : '';
   return getUsers(session, `/users/${role}/${query}`, onSessionUpdate);
-}
-
-export function getChatContacts(
-  session: AuthSession,
-  onSessionUpdate: AuthSessionUpdateHandler,
-): Promise<DirectoryUser[]> {
-  return getUsers(session, '/communications/chat-contacts/', onSessionUpdate);
 }
 
 export function getFriends(
