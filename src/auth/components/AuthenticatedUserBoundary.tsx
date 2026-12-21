@@ -30,6 +30,7 @@ export function AuthenticatedUserBoundary({ children }: AuthenticatedUserBoundar
       <AccountAccessError
         message={i18n.t('account.roleLoadFailed')}
         onRetry={() => void currentUser.refetch()}
+        isRetrying={currentUser.isFetching}
       />
     );
   }
