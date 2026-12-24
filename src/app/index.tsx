@@ -5,6 +5,7 @@ import { APP_ROUTES } from '@/routes';
 import { getAccountDestination } from '@/auth/utils/accountDestination';
 import { AccountAccessError } from '@/shared/components/AccountAccessError';
 import { i18n } from '@/shared/i18n';
+import { InterestRequiredBoundary } from '@/auth/components/InterestRequiredBoundary';
 
 export default function Index() {
   return (
@@ -23,7 +24,11 @@ export default function Index() {
             />
           );
         }
-        return <Redirect href={destination} />;
+        return (
+          <InterestRequiredBoundary>
+            <Redirect href={destination} />
+          </InterestRequiredBoundary>
+        );
       }}
     </AuthenticatedUserBoundary>
   );

@@ -5,7 +5,7 @@ type DisplayableUser = Pick<DirectoryUser, 'fullName' | 'username'> & {
 };
 
 export function getUserDisplayName(user: DisplayableUser | null | undefined): string {
-  return user?.displayName || user?.fullName || user?.username || 'Hima member';
+  return user?.username || user?.displayName || user?.fullName || 'Hima member';
 }
 
 export function getUserInitials(name: string): string {

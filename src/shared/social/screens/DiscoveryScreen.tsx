@@ -34,6 +34,7 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
   const {
     session,
     categoriesQuery,
+    selectedCategoriesQuery,
     friendsQuery,
     outgoingRequestsQuery,
     directoryQuery,
@@ -54,6 +55,16 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
       (user) => !query || getDirectorySearchText(user.fullName, user.username).includes(query),
     );
   }, [directoryQuery.data, searchText]);
+  const orderedCategories = useMemo(() => {
+    const selectedIds = new Set(
+      (selectedCategoriesQuery.data ?? []).map((category) => category.id),
+    );
+    return [...(categoriesQuery.data ?? [])].sort((left, right) => {
+      const selectionDifference =
+        Number(selectedIds.has(right.id)) - Number(selectedIds.has(left.id));
+      return selectionDifference || left.displayOrder - right.displayOrder;
+    });
+  }, [categoriesQuery.data, selectedCategoriesQuery.data]);
   const friendIds = useMemo(
     () => new Set((friendsQuery.data ?? []).map((user) => user.id)),
     [friendsQuery.data],
@@ -158,7 +169,7 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
             selected={activeFilter === 'new'}
             onPress={() => setActiveFilter('new')}
           />
-          {categoriesQuery.data?.map((category) => (
+          {orderedCategories.map((category) => (
             <DiscoveryFilterChip
               key={category.id}
               label={category.name}
