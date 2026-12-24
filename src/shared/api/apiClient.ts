@@ -38,7 +38,7 @@ async function refreshSession(
 }
 
 type AuthenticatedJsonRequest = {
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 } & ({ body?: JsonValue; form?: never } | { form: FormData; body?: never });
 
 async function sendRequest(

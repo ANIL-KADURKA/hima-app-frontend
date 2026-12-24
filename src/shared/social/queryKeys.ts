@@ -13,4 +13,6 @@ export const SOCIAL_QUERY_KEYS = {
     ['social', 'friend-requests', userId, direction] as const,
   profileInterestIds: (userId: string | undefined) =>
     ['social', 'profile-interest-ids', userId] as const,
+  interestOnboardingSkipped: (sessionId: string | undefined) =>
+    ['social', 'interest-onboarding-skipped', sessionId] as const,
 } as const;
