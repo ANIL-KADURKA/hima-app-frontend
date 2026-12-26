@@ -6,6 +6,11 @@ export const APP_ROUTES = {
   otp: '/otp',
   gender: '/gender',
   interests: '/interests' as Href,
+  wallet: '/wallet' as Href,
+  transactions: '/transactions' as Href,
+  coinPackages: '/coin-packages' as Href,
+  purchaseHistory: '/purchase-history' as Href,
+  coinActivity: '/coin-activity' as Href,
   client: '/client',
   creator: '/creator',
   recent: '/client/recent',
@@ -14,6 +19,8 @@ export const APP_ROUTES = {
   profile: '/client/profile',
   editProfile: '/client/edit-profile',
   creatorEditProfile: '/creator/edit-profile',
+  appLanguage: '/app-language' as Href,
+  accountManagement: '/account-management' as Href,
   editInterests: '/interests?mode=edit' as Href,
   publicProfile: (role: 'client' | 'creator', userId: string) =>
     role === 'client'

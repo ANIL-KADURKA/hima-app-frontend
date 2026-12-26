@@ -50,6 +50,15 @@ export default function ClientTabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="payments"
+        options={{
+          title: 'Payments',
+          tabBarIcon: ({ color, size }) => (
+            <ClientTabBarIcon name="payments" color={color} size={size} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{
           title: clientProfileContent.tabs.profile,

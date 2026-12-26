@@ -63,10 +63,23 @@ export function RecentCallsScreen({ appRole }: { appRole: 'client' | 'creator' }
           <CallGlyph name="clock" size={23} color={colors.surface} />
         </View>
         <View style={styles.headerText}>
-          <Text accessibilityRole="header" style={styles.title}>
+          <Text
+            accessibilityRole="header"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            style={styles.title}
+          >
             {content.title}
           </Text>
-          <Text style={styles.subtitle}>{content.subtitle}</Text>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            style={styles.subtitle}
+          >
+            {content.subtitle}
+          </Text>
         </View>
       </View>
 

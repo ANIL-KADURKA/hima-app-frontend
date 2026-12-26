@@ -7,6 +7,7 @@ type TextFieldProps = TextInputProps & {
   helper?: string;
   leading?: ReactNode;
   emphasized?: boolean;
+  locked?: boolean;
 };
 
 export function TextField({
@@ -14,6 +15,8 @@ export function TextField({
   helper,
   leading,
   emphasized = false,
+  locked = false,
+  editable = true,
   onFocus,
   onBlur,
   style,
@@ -27,10 +30,12 @@ export function TextField({
       <Text nativeID={labelId} style={styles.label}>
         {label}
       </Text>
-      <View style={[styles.container, (focused || emphasized) && styles.focused]}>
+      <View style={[styles.container, (focused || emphasized) && editable && styles.focused]}>
         {leading}
         <TextInput
           {...props}
+          editable={editable}
+          accessibilityState={{ disabled: !editable }}
           accessibilityLabel={label}
           accessibilityLabelledBy={labelId}
           placeholderTextColor={colors.textSecondary}
@@ -43,8 +48,17 @@ export function TextField({
             setFocused(false);
             onBlur?.(event);
           }}
-          style={[styles.input, style]}
+          style={[styles.input, !editable && styles.disabledInput, style]}
         />
+        {locked ? (
+          <Text
+            accessibilityElementsHidden
+            importantForAccessibility="no"
+            style={styles.lockedIcon}
+          >
+            ⊘
+          </Text>
+        ) : null}
       </View>
       {helper && <Text style={styles.helper}>{helper}</Text>}
     </View>
@@ -80,6 +94,13 @@ const styles = StyleSheet.create({
     minHeight: 54,
     paddingVertical: spacing.md,
     color: colors.text,
+  },
+  disabledInput: {
+    color: colors.textSecondary,
+  },
+  lockedIcon: {
+    color: colors.textSecondary,
+    fontSize: 22,
   },
   helper: {
     ...typography.label,

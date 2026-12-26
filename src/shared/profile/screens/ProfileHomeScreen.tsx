@@ -34,6 +34,8 @@ function ShortcutTile({ shortcut, onPress }: { shortcut: Shortcut; onPress: () =
 function SettingIcon({ name }: { name: ProfileAction['icon'] }) {
   const colorsByIcon: Record<ProfileAction['icon'], { icon: string; background: string }> = {
     terms: { icon: '#D98900', background: '#FFF3C7' },
+    language: { icon: '#5D45C7', background: '#F0EDFF' },
+    account: { icon: '#D84055', background: '#FFF0F2' },
     refund: { icon: '#08A879', background: '#E8FBF5' },
     community: { icon: '#0875D1', background: '#EAF4FF' },
     warning: { icon: '#F36B00', background: '#FFF1E4' },
@@ -69,11 +71,15 @@ export function ProfileHomeScreen({
   username,
   onManageProfile,
   onManageInterests,
+  onManageAppLanguage,
+  onManageAccount,
 }: {
   avatar?: ReactNode;
   username?: string | null;
   onManageProfile?: () => void;
   onManageInterests?: () => void;
+  onManageAppLanguage?: () => void;
+  onManageAccount?: () => void;
 }) {
   const { user, preferencesQuery, dndMutation, dndSaveError, dndEnabled, toggleDnd } =
     useProfilePreferences();
@@ -89,7 +95,13 @@ export function ProfileHomeScreen({
       contentContainerStyle={styles.content}
     >
       <View style={styles.intro}>
-        <Text accessibilityRole="header" style={styles.title}>
+        <Text
+          accessibilityRole="header"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          style={styles.title}
+        >
           {content.title}
         </Text>
         <View style={styles.header}>
@@ -150,7 +162,13 @@ export function ProfileHomeScreen({
       </View>
 
       <View style={styles.settingsSection}>
-        <Text accessibilityRole="header" style={styles.sectionTitle}>
+        <Text
+          accessibilityRole="header"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          style={styles.sectionTitle}
+        >
           {content.settingsTitle}
         </Text>
         <View style={styles.settingsCard}>
@@ -188,12 +206,38 @@ export function ProfileHomeScreen({
               ) : null}
             </View>
           ) : null}
+          {onManageAppLanguage ? (
+            <>
+              <View style={styles.separator} />
+              <SettingRow
+                item={{
+                  title: content.appLanguage,
+                  subtitle: content.appLanguageDescription,
+                  icon: 'language',
+                }}
+                onPress={onManageAppLanguage}
+              />
+            </>
+          ) : null}
           {settings.map((item) => (
             <View key={item.icon}>
               <View style={styles.separator} />
               <SettingRow item={item} onPress={() => showUnavailable(item.title)} />
             </View>
           ))}
+          {onManageAccount ? (
+            <>
+              <View style={styles.separator} />
+              <SettingRow
+                item={{
+                  title: content.accountManagement,
+                  subtitle: content.accountManagementDescription,
+                  icon: 'account',
+                }}
+                onPress={onManageAccount}
+              />
+            </>
+          ) : null}
         </View>
       </View>
     </Screen>

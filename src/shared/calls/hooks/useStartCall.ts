@@ -11,6 +11,7 @@ import { createCall, endCall, joinCall } from '@/shared/calls/api/callSessionApi
 import { setActiveCallCredentials } from '@/shared/calls/callSessionStore';
 import { ApiRequestError, type AuthSessionUpdateHandler } from '@/shared/api/apiClient';
 import { logAuthWarning } from '@/auth/utils/authDebug';
+import { getCallQuote } from '@/shared/wallet/api/walletApi';
 
 export function useStartCall() {
   const queryClient = useQueryClient();
@@ -65,9 +66,31 @@ export function useStartCall() {
     },
   });
 
-  const startCall = (receiverId: string, callType: 'audio' | 'video', name = '') => {
-    if (isStartingRef.current) return;
+  const startCall = async (receiverId: string, callType: 'audio' | 'video', name = '') => {
+    if (isStartingRef.current || !session) return;
     isStartingRef.current = true;
+    const onSessionUpdate: AuthSessionUpdateHandler = (nextSession) =>
+      queryClient.setQueryData(AUTH_QUERY_KEYS.session, nextSession);
+    try {
+      const quote = await getCallQuote(session, callType, onSessionUpdate);
+      if (!quote.isSufficient) {
+        isStartingRef.current = false;
+        Alert.alert(
+          'Low coin balance',
+          `${callType === 'video' ? 'Video' : 'Audio'} calls cost ${quote.coinsPerMinute} coins per minute. Your balance is ${quote.balance} coins.`,
+          [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Open wallet', onPress: () => router.push(APP_ROUTES.wallet) },
+          ],
+        );
+        return;
+      }
+    } catch (error) {
+      isStartingRef.current = false;
+      logAuthWarning('calls.wallet_quote_failed', error);
+      Alert.alert('Could not check balance', 'Please try again before starting the call.');
+      return;
+    }
     startCallMutation.mutate(
       { receiverId, callType, name },
       {

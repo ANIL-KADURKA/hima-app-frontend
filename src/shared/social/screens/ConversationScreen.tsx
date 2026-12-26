@@ -16,6 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { CallGlyph } from '@/shared/calls/components/CallGlyph';
 
 import { Button } from '@/shared/components/Button';
+import { AppHeader } from '@/shared/components/AppHeader';
 import type { ChatMessage } from '@/shared/social/api/chatApi';
 import { useConversationData } from '@/shared/social/hooks/useConversationData';
 import { i18n } from '@/shared/i18n';
@@ -86,40 +87,34 @@ export function ConversationScreen({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.keyboardView}
       >
-        <View style={styles.header}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={i18n.t('publicProfile.back')}
-            onPress={() => router.back()}
-            style={styles.backButton}
-          >
-            <CallGlyph name="back" size={24} />
-          </Pressable>
-          <View style={styles.avatar} accessible={false}>
-            <Text style={styles.avatarInitial}>{Array.from(title)[0]?.toUpperCase()}</Text>
-          </View>
-          <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>
-            {title}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={i18n.t('calls.audio')}
-            disabled={isStarting || !participantId}
-            onPress={() => startCall(participantId, 'audio', title)}
-            style={[styles.headerAction, (isStarting || !participantId) && styles.disabled]}
-          >
-            <CallGlyph name="phone" />
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={i18n.t('calls.video')}
-            disabled={isStarting || !participantId}
-            onPress={() => startCall(participantId, 'video', title)}
-            style={[styles.headerAction, (isStarting || !participantId) && styles.disabled]}
-          >
-            <CallGlyph name="video" />
-          </Pressable>
-        </View>
+        <AppHeader
+          icon="back"
+          title={title}
+          onBack={() => router.back()}
+          style={styles.header}
+          right={
+            <>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={i18n.t('calls.audio')}
+                disabled={isStarting || !participantId}
+                onPress={() => startCall(participantId, 'audio', title)}
+                style={[styles.headerAction, (isStarting || !participantId) && styles.disabled]}
+              >
+                <CallGlyph name="phone" />
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={i18n.t('calls.video')}
+                disabled={isStarting || !participantId}
+                onPress={() => startCall(participantId, 'video', title)}
+                style={[styles.headerAction, (isStarting || !participantId) && styles.disabled]}
+              >
+                <CallGlyph name="video" />
+              </Pressable>
+            </>
+          }
+        />
 
         {rtmError ? (
           <Text accessibilityRole="alert" style={styles.liveError}>
@@ -209,37 +204,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    minHeight: 64,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
-  },
-  backButton: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatar: {
-    width: 42,
-    height: 42,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.full,
-    backgroundColor: colors.secondaryLight,
-  },
-  avatarInitial: {
-    ...typography.label,
-    color: colors.secondary,
-  },
-  title: {
-    ...typography.label,
-    flex: 1,
-    color: colors.text,
-    fontSize: 17,
   },
   headerAction: {
     width: 44,

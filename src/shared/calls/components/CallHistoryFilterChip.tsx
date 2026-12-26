@@ -22,7 +22,14 @@ export function CallHistoryFilterChip({
       style={[styles.filterChip, selected && styles.filterChipSelected]}
     >
       <CallGlyph name={icon} size={16} color={selected ? colors.surface : colors.textSecondary} />
-      <Text style={[styles.filterLabel, selected && styles.filterLabelSelected]}>{label}</Text>
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}
+        style={[styles.filterLabel, selected && styles.filterLabelSelected]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }

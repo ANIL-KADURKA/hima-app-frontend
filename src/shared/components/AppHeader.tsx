@@ -1,0 +1,124 @@
+import type { ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useRouter } from 'expo-router';
+import Svg, { Path } from 'react-native-svg';
+
+import { colors, radius, spacing, typography } from '@/shared/theme';
+
+type AppHeaderProps = {
+  title: string;
+  subtitle?: string;
+  icon: 'back' | ReactNode;
+  onBack?: () => void;
+  backDisabled?: boolean;
+  right?: ReactNode;
+  variant?: 'default' | 'primary';
+  style?: StyleProp<ViewStyle>;
+};
+
+export function AppHeader({
+  title,
+  subtitle,
+  icon,
+  onBack,
+  backDisabled = false,
+  right,
+  variant = 'default',
+  style,
+}: AppHeaderProps) {
+  const router = useRouter();
+  const onPrimary = variant === 'primary';
+  const iconColor = onPrimary ? colors.surface : colors.secondary;
+  const iconContent =
+    icon === 'back' ? (
+      <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" accessible={false}>
+        <Path
+          d="m15 18-6-6 6-6M9 12h11"
+          stroke={iconColor}
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Svg>
+    ) : (
+      icon
+    );
+
+  return (
+    <View style={[styles.header, onPrimary && styles.primaryHeader, style]}>
+      {icon === 'back' ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          accessibilityState={{ disabled: backDisabled }}
+          disabled={backDisabled}
+          hitSlop={4}
+          onPress={onBack ?? (() => router.back())}
+          style={({ pressed }) => [
+            styles.iconContainer,
+            onPrimary ? styles.primaryIcon : styles.backIcon,
+            (pressed || backDisabled) && styles.pressed,
+          ]}
+        >
+          {iconContent}
+        </Pressable>
+      ) : (
+        <View style={[styles.iconContainer, onPrimary ? styles.primaryIcon : styles.normalIcon]}>
+          {iconContent}
+        </View>
+      )}
+      <View style={styles.copy}>
+        <Text
+          accessibilityRole="header"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          style={[styles.title, onPrimary && styles.primaryText]}
+        >
+          {title}
+        </Text>
+        {subtitle ? (
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            style={[styles.subtitle, onPrimary && styles.primarySubtitle]}
+          >
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
+      {right ? <View style={styles.right}>{right}</View> : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: {
+    minHeight: 76,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    marginBottom: spacing.sm,
+    backgroundColor: colors.surface,
+  },
+  primaryHeader: { backgroundColor: colors.primary },
+  iconContainer: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.lg,
+  },
+  backIcon: { backgroundColor: colors.secondaryLight },
+  normalIcon: { backgroundColor: colors.secondary },
+  primaryIcon: { backgroundColor: 'rgba(255, 255, 255, 0.16)' },
+  pressed: { opacity: 0.55 },
+  copy: { flex: 1, gap: 1, marginLeft: spacing.md },
+  title: { ...typography.heading, color: colors.text, fontSize: 20, lineHeight: 26 },
+  subtitle: { ...typography.caption, color: colors.textSecondary, fontSize: 13 },
+  primaryText: { color: colors.surface },
+  primarySubtitle: { color: colors.primaryLight },
+  right: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginLeft: spacing.sm },
+});

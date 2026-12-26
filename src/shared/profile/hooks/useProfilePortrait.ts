@@ -36,6 +36,18 @@ export function useProfilePortrait() {
     }) => saveProfilePortrait(requireSession(), update, photoUri, onSessionUpdate),
     onSuccess: (next) => {
       queryClient.setQueryData(queryKey, next);
+      queryClient.setQueryData<AuthSession | null>(AUTH_QUERY_KEYS.session, (current) =>
+        current
+          ? {
+              ...current,
+              user: {
+                ...current.user,
+                full_name: next.fullName,
+                phone_number: next.phoneNumber,
+              },
+            }
+          : current,
+      );
       void queryClient.invalidateQueries({ queryKey: ['social'] });
       void queryClient.invalidateQueries({ queryKey: ['communications', 'inbox'] });
     },

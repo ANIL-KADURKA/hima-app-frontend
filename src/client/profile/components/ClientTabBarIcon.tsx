@@ -1,7 +1,7 @@
 import type { ColorValue } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-type ClientTabIconName = 'home' | 'recent' | 'friends' | 'profile';
+type ClientTabIconName = 'home' | 'recent' | 'friends' | 'payments' | 'profile';
 
 type ClientTabBarIconProps = {
   name: ClientTabIconName;
@@ -46,6 +46,13 @@ export function ClientTabBarIcon({ name, color, size }: ClientTabBarIconProps) {
         <>
           <Circle cx={12} cy={8} r={3.5} />
           <Path d="M4.5 21c.5-4.1 3-6.2 7.5-6.2s7 2.1 7.5 6.2" />
+        </>
+      )}
+      {name === 'payments' && (
+        <>
+          <Path d="M3 7.5h18v11H3z" />
+          <Path d="M3 10.5h18" />
+          <Path d="M6.5 15h4" />
         </>
       )}
     </Svg>

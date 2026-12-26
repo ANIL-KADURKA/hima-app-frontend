@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { useAuthSession } from '@/auth/hooks/useAuthSession';
 import { clientProfileFormFields } from '@/client/profile/config/profileForm';
@@ -12,6 +12,7 @@ import type { AvatarId, ClientProfile } from '@/client/profile/profileStorage';
 import { clientProfileContent } from '@/client/content/profile';
 import { APP_ROUTES } from '@/routes';
 import { Button } from '@/shared/components/Button';
+import { AppHeader } from '@/shared/components/AppHeader';
 import { LoadingIndicator } from '@/shared/components/LoadingIndicator';
 import { Screen } from '@/shared/components/Screen';
 import { TextField } from '@/shared/components/TextField';
@@ -91,19 +92,7 @@ function EditProfileForm({
         />
       }
     >
-      <View style={styles.header}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={content.back}
-          onPress={onBack}
-          style={styles.backButton}
-        >
-          <Text style={styles.backArrow}>‹</Text>
-        </Pressable>
-        <Text accessibilityRole="header" style={styles.headerTitle}>
-          {content.editTitle}
-        </Text>
-      </View>
+      <AppHeader icon="back" title={content.editTitle} onBack={onBack} style={styles.header} />
 
       <AvatarCarousel avatarId={avatarId} onChange={setAvatarId} />
 
@@ -153,25 +142,11 @@ const styles = StyleSheet.create({
   },
   header: {
     width: '100%',
-    minHeight: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
+    marginHorizontal: -spacing.lg,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
     marginBottom: spacing.sm,
   },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  backArrow: { color: colors.primary, fontSize: 30, lineHeight: 34 },
-  headerTitle: { ...typography.label, color: colors.text, fontSize: 17 },
   usernameCard: {
     width: '100%',
     padding: spacing.lg,

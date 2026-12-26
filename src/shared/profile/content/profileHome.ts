@@ -3,29 +3,25 @@ import { i18n } from '@/shared/i18n';
 export type ProfileAction = {
   title: string;
   subtitle: string;
-  icon: 'terms' | 'refund' | 'community' | 'warning' | 'block' | 'notifications';
+  icon:
+    | 'account'
+    | 'language'
+    | 'terms'
+    | 'refund'
+    | 'community'
+    | 'warning'
+    | 'block'
+    | 'notifications';
 };
 
 export type Shortcut = {
   title: string;
-  icon: 'wallet' | 'transactions' | 'refer' | 'privacy';
+  icon: 'refer' | 'privacy';
   color: string;
   backgroundColor: string;
 };
 
 export const shortcuts: Shortcut[] = [
-  {
-    title: i18n.t('profile.shortcut.wallet'),
-    icon: 'wallet',
-    color: '#F00087',
-    backgroundColor: '#FFF0F7',
-  },
-  {
-    title: i18n.t('profile.shortcut.transactions'),
-    icon: 'transactions',
-    color: '#08A879',
-    backgroundColor: '#E8FBF5',
-  },
   {
     title: i18n.t('profile.shortcut.refer'),
     icon: 'refer',
@@ -79,6 +75,10 @@ export const profileHomeContent = {
   settingsTitle: i18n.t('profile.settingsTitle'),
   dnd: i18n.t('profile.setting.dnd'),
   dndDescription: i18n.t('profile.setting.dndDescription'),
+  appLanguage: 'App language',
+  appLanguageDescription: 'Choose the language used by HIMA',
+  accountManagement: 'Account management',
+  accountManagementDescription: 'Logout or manage your account',
   loadFailed: i18n.t('profile.preferencesLoadFailed'),
   saveFailed: i18n.t('profile.preferencesSaveFailed'),
   retry: i18n.t('profile.retry'),
