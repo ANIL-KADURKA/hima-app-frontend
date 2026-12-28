@@ -1,10 +1,12 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import { Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as MediaLibrary from 'expo-media-library/legacy';
 import * as Sharing from 'expo-sharing';
 import { captureRef } from 'react-native-view-shot';
 
+import { AlertModal } from '@/shared/ConfirmationModal';
+import { useAlertDialog } from '@/shared/AlertProvider';
 import { Button } from '@/shared/components/Button';
 import { AppBackIcon } from '@/shared/components/AppBackIcon';
 import { colors, spacing, typography } from '@/shared/theme';
@@ -18,9 +20,14 @@ export function PurchaseReceiptModal({
   purchase: CoinPurchase | null;
   onClose: () => void;
 }) {
+  if (!purchase) return null;
+  return <PurchaseReceipt key={purchase.id} purchase={purchase} onClose={onClose} />;
+}
+
+function PurchaseReceipt({ purchase, onClose }: { purchase: CoinPurchase; onClose: () => void }) {
+  const { alert, showAlert, dismissAlert } = useAlertDialog();
   const receiptRef = useRef<ComponentRef<typeof View>>(null);
   const [action, setAction] = useState<'download' | 'share' | null>(null);
-  if (!purchase) return null;
 
   async function captureReceipt(): Promise<string> {
     if (!receiptRef.current) throw new Error('Receipt is not ready yet.');
@@ -35,17 +42,17 @@ export function PurchaseReceiptModal({
         const permission = await MediaLibrary.requestPermissionsAsync();
         if (!permission.granted) throw new Error('Allow photo access to save the receipt image.');
         await MediaLibrary.saveToLibraryAsync(uri);
-        Alert.alert('Receipt saved', 'The receipt image was saved to your gallery.');
+        showAlert('Receipt saved', 'The receipt image was saved to your gallery.');
       } else {
         if (!(await Sharing.isAvailableAsync())) throw new Error('Sharing is unavailable.');
         await Sharing.shareAsync(uri, {
-          dialogTitle: `Share KANYA receipt ${purchase!.receiptNumber}`,
+          dialogTitle: `Share KANYA receipt ${purchase.receiptNumber}`,
           mimeType: 'image/png',
           UTI: 'public.png',
         });
       }
     } catch (error) {
-      Alert.alert('Receipt unavailable', error instanceof Error ? error.message : 'Try again.');
+      showAlert('Receipt unavailable', error instanceof Error ? error.message : 'Try again.');
     } finally {
       setAction(null);
     }
@@ -88,6 +95,7 @@ export function PurchaseReceiptModal({
           />
         </View>
       </SafeAreaView>
+      <AlertModal alert={alert} onDismiss={dismissAlert} />
     </Modal>
   );
 }

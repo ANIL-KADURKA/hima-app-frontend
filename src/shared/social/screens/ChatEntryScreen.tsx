@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useMutation } from '@tanstack/react-query';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
+import { AlertContent } from '@/shared/ConfirmationModal';
+import { useAlertDialog, useAppAlert } from '@/shared/AlertProvider';
 import { APP_ROUTES } from '@/routes';
 import { Button } from '@/shared/components/Button';
 import { AppHeader } from '@/shared/components/AppHeader';
@@ -129,6 +131,8 @@ function MenuRow({
 }
 
 export function ChatEntryScreen({ userId, appRole }: { userId: string; appRole: AppRole }) {
+  const showAlert = useAppAlert();
+  const menuAlert = useAlertDialog();
   const router = useRouter();
   const { startCall, isStarting } = useStartCall();
   const [menuVisible, setMenuVisible] = useState(false);
@@ -158,7 +162,7 @@ export function ChatEntryScreen({ userId, appRole }: { userId: string; appRole: 
     onSuccess: (conversation) => {
       router.push(APP_ROUTES.conversation(conversation.id, userId, name));
     },
-    onError: () => Alert.alert(content.unavailableTitle, i18n.t('chat.threadFailed')),
+    onError: () => showAlert(content.unavailableTitle, i18n.t('chat.threadFailed')),
   });
 
   if (!userId || profileQuery.isPending) {
@@ -180,8 +184,8 @@ export function ChatEntryScreen({ userId, appRole }: { userId: string; appRole: 
   }
 
   const handleMenuAction = (action: ChatMenuAction) => {
-    setMenuVisible(false);
     if (action === 'addFriend') {
+      setMenuVisible(false);
       if (outgoingRequest) {
         requestMutation.mutate({ action: 'cancel', requestId: outgoingRequest.id });
       } else if (incomingRequest) {
@@ -191,7 +195,11 @@ export function ChatEntryScreen({ userId, appRole }: { userId: string; appRole: 
       }
       return;
     }
-    Alert.alert(content.unavailableTitle, content.unavailable);
+    menuAlert.showAlert(content.unavailableTitle, content.unavailable);
+  };
+  const closeMenu = () => {
+    menuAlert.dismissAlert();
+    setMenuVisible(false);
   };
   const chatStatus = isFriend
     ? 'friend'
@@ -336,42 +344,41 @@ export function ChatEntryScreen({ userId, appRole }: { userId: string; appRole: 
         </View>
       ) : null}
 
-      <Modal
-        animationType="fade"
-        onRequestClose={() => setMenuVisible(false)}
-        transparent
-        visible={menuVisible}
-      >
-        <View style={styles.menuOverlay}>
-          <Pressable
-            accessibilityLabel={i18n.t('chat.closeMenu')}
-            onPress={() => setMenuVisible(false)}
-            style={StyleSheet.absoluteFill}
-          />
-          <View style={styles.menuPanel}>
-            <MenuRow
-              label={outgoingRequest ? content.menuCancelRequest : content.menuAddFriend}
-              icon="friend"
-              onPress={() => handleMenuAction('addFriend')}
+      <Modal animationType="fade" onRequestClose={closeMenu} transparent visible={menuVisible}>
+        {menuAlert.alert ? (
+          <AlertContent alert={menuAlert.alert} onDismiss={closeMenu} />
+        ) : (
+          <View style={styles.menuOverlay}>
+            <Pressable
+              accessibilityLabel={i18n.t('chat.closeMenu')}
+              onPress={() => setMenuVisible(false)}
+              style={StyleSheet.absoluteFill}
             />
-            <MenuRow
-              label={content.menuBlock}
-              icon="block"
-              onPress={() => handleMenuAction('block')}
-            />
-            <MenuRow
-              label={content.menuClear}
-              icon="clear"
-              onPress={() => handleMenuAction('clear')}
-            />
-            <MenuRow
-              label={content.menuDelete}
-              icon="delete"
-              destructive
-              onPress={() => handleMenuAction('delete')}
-            />
+            <View style={styles.menuPanel}>
+              <MenuRow
+                label={outgoingRequest ? content.menuCancelRequest : content.menuAddFriend}
+                icon="friend"
+                onPress={() => handleMenuAction('addFriend')}
+              />
+              <MenuRow
+                label={content.menuBlock}
+                icon="block"
+                onPress={() => handleMenuAction('block')}
+              />
+              <MenuRow
+                label={content.menuClear}
+                icon="clear"
+                onPress={() => handleMenuAction('clear')}
+              />
+              <MenuRow
+                label={content.menuDelete}
+                icon="delete"
+                destructive
+                onPress={() => handleMenuAction('delete')}
+              />
+            </View>
           </View>
-        </View>
+        )}
       </Modal>
     </SafeAreaView>
   );

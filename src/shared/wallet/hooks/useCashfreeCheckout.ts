@@ -22,6 +22,7 @@ export function useCashfreeCheckout() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data: session } = useAuthSession();
+  const needsPhoneNumber = Boolean(session && !session.user.phone_number);
   const activeOrder = useRef<{
     id: string;
     providerOrderId: string;
@@ -88,10 +89,8 @@ export function useCashfreeCheckout() {
     mutationFn: async (packageId: string) => {
       if (activeOrder.current) return;
       if (!session) throw new Error('Sign in again to continue.');
+      if (needsPhoneNumber) return;
       if (!sdkReady.current) throw new Error('Install the latest KANYA development build to pay.');
-      if (!session.user.phone_number) {
-        throw new Error('Add your phone number in Edit Profile before purchasing call credits.');
-      }
       setMessage(null);
       const order = await createPaymentOrder(
         session,
@@ -143,6 +142,7 @@ export function useCashfreeCheckout() {
 
   return {
     checkout,
+    needsPhoneNumber,
     isCheckoutActive: phase !== 'idle',
     isVerifying: phase === 'verifying',
     message,

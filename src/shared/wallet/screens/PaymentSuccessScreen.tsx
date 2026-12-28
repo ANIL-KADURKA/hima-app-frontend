@@ -1,10 +1,11 @@
 import { useCallback, useRef, useState, type ComponentRef } from 'react';
-import { Alert, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import * as MediaLibrary from 'expo-media-library/legacy';
 import * as Sharing from 'expo-sharing';
 import { captureRef } from 'react-native-view-shot';
 
+import { useAppAlert } from '@/shared/AlertProvider';
 import { APP_ROUTES } from '@/routes';
 import { Button } from '@/shared/components/Button';
 import { AppBackIcon } from '@/shared/components/AppBackIcon';
@@ -15,6 +16,7 @@ import { PaymentSuccessReceipt } from '@/shared/wallet/components/PaymentSuccess
 import { usePurchaseHistory } from '@/shared/wallet/hooks/useWalletData';
 
 export function PaymentSuccessScreen() {
+  const showAlert = useAppAlert();
   const router = useRouter();
   const { orderId } = useLocalSearchParams<{ orderId?: string }>();
   const purchases = usePurchaseHistory();
@@ -48,9 +50,9 @@ export function PaymentSuccessScreen() {
       if (!permission.granted) throw new Error('Allow photo access to save the receipt image.');
       const uri = await captureReceipt();
       await MediaLibrary.saveToLibraryAsync(uri);
-      Alert.alert('Receipt saved', 'The receipt image was saved to your gallery.');
+      showAlert('Receipt saved', 'The receipt image was saved to your gallery.');
     } catch (error) {
-      Alert.alert('Could not save receipt', error instanceof Error ? error.message : 'Try again.');
+      showAlert('Could not save receipt', error instanceof Error ? error.message : 'Try again.');
     } finally {
       setAction(null);
     }
@@ -67,7 +69,7 @@ export function PaymentSuccessScreen() {
         UTI: 'public.png',
       });
     } catch (error) {
-      Alert.alert('Could not share receipt', error instanceof Error ? error.message : 'Try again.');
+      showAlert('Could not share receipt', error instanceof Error ? error.message : 'Try again.');
     } finally {
       setAction(null);
     }

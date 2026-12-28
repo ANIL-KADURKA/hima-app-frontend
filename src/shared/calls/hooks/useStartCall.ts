@@ -1,8 +1,8 @@
 import { useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 
+import { useAppAlert } from '@/shared/AlertProvider';
 import type { AuthSession } from '@/auth/types/session';
 import { AUTH_QUERY_KEYS } from '@/auth/constants/query';
 import { useAuthSession } from '@/auth/hooks/useAuthSession';
@@ -14,6 +14,7 @@ import { logAuthWarning } from '@/auth/utils/authDebug';
 import { getCallQuote } from '@/shared/wallet/api/walletApi';
 
 export function useStartCall() {
+  const showAlert = useAppAlert();
   const queryClient = useQueryClient();
   const router = useRouter();
   const { data: session } = useAuthSession();
@@ -62,7 +63,7 @@ export function useStartCall() {
         error instanceof ApiRequestError && error.status === 503
           ? 'The calling service is unavailable. Please try again later.'
           : 'Could not start this call. Please try again.';
-      Alert.alert('Call unavailable', message);
+      showAlert('Call unavailable', message);
     },
   });
 
@@ -75,7 +76,7 @@ export function useStartCall() {
       const quote = await getCallQuote(session, callType, onSessionUpdate);
       if (!quote.isSufficient) {
         isStartingRef.current = false;
-        Alert.alert(
+        showAlert(
           'Low coin balance',
           `${callType === 'video' ? 'Video' : 'Audio'} calls cost ${quote.coinsPerMinute} coins per minute. Your balance is ${quote.balance} coins.`,
           [
@@ -88,7 +89,7 @@ export function useStartCall() {
     } catch (error) {
       isStartingRef.current = false;
       logAuthWarning('calls.wallet_quote_failed', error);
-      Alert.alert('Could not check balance', 'Please try again before starting the call.');
+      showAlert('Could not check balance', 'Please try again before starting the call.');
       return;
     }
     startCallMutation.mutate(

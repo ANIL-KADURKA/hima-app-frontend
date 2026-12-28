@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
+import { useAppAlert } from '@/shared/AlertProvider';
 import { Button } from '@/shared/components/Button';
 import { AppChevronIcon } from '@/shared/components/AppChevronIcon';
 import { Screen } from '@/shared/components/Screen';
@@ -82,11 +83,12 @@ export function ProfileHomeScreen({
   onManageAppLanguage?: () => void;
   onManageAccount?: () => void;
 }) {
+  const showAlert = useAppAlert();
   const { user, preferencesQuery, dndMutation, dndSaveError, dndEnabled, toggleDnd } =
     useProfilePreferences();
   const accountContact = user?.email?.trim() || user?.phone_number?.trim();
   const accountName = user?.full_name?.trim() || accountContact || content.title;
-  const showUnavailable = (title: string) => Alert.alert(title, content.unavailable);
+  const showUnavailable = (title: string) => showAlert(title, content.unavailable);
 
   return (
     <Screen

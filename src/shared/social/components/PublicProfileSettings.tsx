@@ -1,14 +1,16 @@
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
+import { useAppAlert } from '@/shared/AlertProvider';
 import { publicProfileContent as content } from '@/shared/social/content/publicProfile';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
 export function PublicProfileSettings() {
+  const showAlert = useAppAlert();
   const [notifyOnline, setNotifyOnline] = useState(false);
 
   function showUnavailableMessage() {
-    Alert.alert(content.unavailableTitle, content.unavailable);
+    showAlert(content.unavailableTitle, content.unavailable);
   }
 
   return (

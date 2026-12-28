@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import { Alert, Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
+import { useAppAlert } from '@/shared/AlertProvider';
 import { ApiRequestError, isJsonRecord } from '@/shared/api/apiClient';
 import { Button } from '@/shared/components/Button';
 import { AppHeader } from '@/shared/components/AppHeader';
@@ -37,11 +38,14 @@ const modes = [
   { id: 'default', label: 'KANYA default' },
 ] as const;
 
-async function pickPhoto(camera: boolean): Promise<string | null> {
+async function pickPhoto(
+  camera: boolean,
+  showAlert: ReturnType<typeof useAppAlert>,
+): Promise<string | null> {
   if (camera) {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
     if (!permission.granted) {
-      Alert.alert('Camera access needed', 'You can still choose a photo from your gallery.', [
+      showAlert('Camera access needed', 'You can still choose a photo from your gallery.', [
         { text: 'Cancel', style: 'cancel' },
         ...(permission.canAskAgain
           ? []
@@ -118,6 +122,7 @@ function PortraitForm({
   onBack: () => void;
   onSave: (update: ProfilePortraitUpdate, photoUri: string | null) => void;
 }) {
+  const showAlert = useAppAlert();
   const [mode, setMode] = useState<PortraitMode>(initial.mode);
   const [username, setUsername] = useState(initial.username ?? '');
   const [fullName, setFullName] = useState(initial.fullName ?? '');
@@ -163,7 +168,7 @@ function PortraitForm({
     setPickError(false);
     setPicking(true);
     try {
-      const uri = await pickPhoto(camera);
+      const uri = await pickPhoto(camera, showAlert);
       if (uri) {
         setPhotoUri(uri);
         setRemoved(false);
@@ -200,7 +205,7 @@ function PortraitForm({
       save();
       return;
     }
-    Alert.alert(
+    showAlert(
       'Confirm phone number',
       `You entered ${phoneNumber.trim()}. This phone number cannot be changed after you save it.`,
       [

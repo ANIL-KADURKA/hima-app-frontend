@@ -5,7 +5,19 @@ import { spacing } from './theme/spacing';
 import { typography } from './theme/typography';
 import { Button } from './components/Button';
 
-type Confirmation = 'buy' | 'delete' | 'logout' | null;
+export type AlertAction = {
+  text: string;
+  style?: 'cancel';
+  onPress?: () => void;
+};
+
+export type AlertOptions = {
+  title: string;
+  description?: string;
+  actions?: AlertAction[];
+};
+
+type Confirmation = 'buy' | 'addPhone' | 'delete' | 'logout' | null;
 
 export function ConfirmationModal({
   action,
@@ -20,58 +32,112 @@ export function ConfirmationModal({
 }) {
   const deleting = action === 'delete';
   const buying = action === 'buy';
+  const addingPhone = action === 'addPhone';
   const title = deleting
     ? 'Delete account?'
     : buying
       ? 'Continue to payment?'
-      : 'Logout from KANYA?';
+      : addingPhone
+        ? 'Phone number required'
+        : 'Logout from KANYA?';
   const description = deleting
     ? 'Account deletion is not available yet. We’ll connect this action to the backend later.'
     : buying
       ? 'You’ll be taken to the secure payment screen to complete your call credit purchase.'
-      : 'You’ll need to sign in again to access your account on this device.';
-  const confirmLabel = buying ? 'Continue' : busy ? 'Logging out…' : 'Logout';
+      : addingPhone
+        ? 'Add your phone number in Edit Profile before purchasing call credits.'
+        : 'You’ll need to sign in again to access your account on this device.';
+  const confirmLabel = buying || addingPhone ? 'Continue' : busy ? 'Logging out…' : 'Logout';
+
+  const actions: AlertAction[] = deleting
+    ? [{ text: 'Okay', onPress: onCancel }]
+    : [
+        { text: 'Cancel', style: 'cancel', onPress: onCancel },
+        { text: confirmLabel, onPress: onConfirm },
+      ];
 
   return (
-    <Modal animationType="fade" onRequestClose={onCancel} transparent visible={action !== null}>
-      <View style={styles.overlay}>
-        <Pressable
-          accessibilityLabel="Close confirmation"
-          onPress={onCancel}
-          style={StyleSheet.absoluteFill}
+    <AlertModal
+      alert={action === null ? null : { title, description, actions }}
+      busy={!deleting && busy}
+      icon={deleting || addingPhone ? '!' : buying ? '₹' : '↪'}
+      destructive={deleting}
+      onDismiss={onCancel}
+    />
+  );
+}
+
+export function AlertModal({
+  alert,
+  onDismiss,
+  busy,
+  icon,
+  destructive,
+}: {
+  alert: AlertOptions | null;
+  onDismiss: () => void;
+  busy?: boolean;
+  icon?: string;
+  destructive?: boolean;
+}) {
+  return (
+    <Modal animationType="fade" onRequestClose={onDismiss} transparent visible={alert !== null}>
+      {alert && (
+        <AlertContent
+          alert={alert}
+          onDismiss={onDismiss}
+          busy={busy}
+          icon={icon}
+          destructive={destructive}
         />
-        <View accessibilityViewIsModal style={styles.modalCard}>
-          <View style={[styles.modalIcon, deleting && styles.deleteModalIcon]}>
-            <Text style={[styles.modalSymbol, deleting && styles.deleteModalSymbol]}>
-              {deleting ? '!' : buying ? '₹' : '↪'}
-            </Text>
-          </View>
-          <Text accessibilityRole="header" style={styles.modalTitle}>
-            {title}
-          </Text>
-          <Text style={styles.modalDescription}>{description}</Text>
-          {deleting ? (
-            <Button label="Okay" onPress={onCancel} />
-          ) : (
-            <View style={styles.modalActions}>
-              <Button
-                label="Cancel"
-                variant="outline"
-                disabled={busy}
-                onPress={onCancel}
-                style={styles.modalButton}
-              />
-              <Button
-                label={confirmLabel}
-                disabled={busy}
-                onPress={onConfirm}
-                style={styles.modalButton}
-              />
-            </View>
-          )}
+      )}
+    </Modal>
+  );
+}
+
+export function AlertContent({
+  alert,
+  onDismiss,
+  busy = false,
+  icon = '!',
+  destructive = false,
+}: {
+  alert: AlertOptions;
+  onDismiss: () => void;
+  busy?: boolean;
+  icon?: string;
+  destructive?: boolean;
+}) {
+  const actions = alert.actions ?? [{ text: 'Okay' }];
+  return (
+    <View style={styles.overlay}>
+      <Pressable
+        accessibilityLabel="Close alert"
+        onPress={onDismiss}
+        style={StyleSheet.absoluteFill}
+      />
+      <View accessibilityViewIsModal style={styles.modalCard}>
+        <View style={[styles.modalIcon, destructive && styles.deleteModalIcon]}>
+          <Text style={[styles.modalSymbol, destructive && styles.deleteModalSymbol]}>{icon}</Text>
+        </View>
+        <Text accessibilityRole="header" style={styles.modalTitle}>
+          {alert.title}
+        </Text>
+        {alert.description && <Text style={styles.modalDescription}>{alert.description}</Text>}
+        <View style={styles.modalActions}>
+          {actions.map((action) => (
+            <Button
+              key={action.text}
+              label={action.text}
+              variant={action.style === 'cancel' ? 'outline' : undefined}
+              disabled={busy}
+              onPress={action.onPress ?? onDismiss}
+              style={actions.length > 1 ? styles.modalButton : undefined}
+            />
+          ))}
         </View>
       </View>
-    </Modal>
+    </View>
   );
 }
 

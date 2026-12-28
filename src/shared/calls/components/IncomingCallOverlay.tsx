@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 
+import { AlertContent } from '@/shared/ConfirmationModal';
+import { useAlertDialog } from '@/shared/AlertProvider';
 import { AUTH_QUERY_KEYS } from '@/auth/constants/query';
 import { useAuthSession } from '@/auth/hooks/useAuthSession';
 import { APP_ROUTES } from '@/routes';
@@ -23,6 +25,7 @@ const text = {
 } as const;
 
 export function IncomingCallOverlay() {
+  const { alert, showAlert, dismissAlert } = useAlertDialog();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data: session } = useAuthSession();
@@ -50,9 +53,9 @@ export function IncomingCallOverlay() {
     }
     if (!hasReportedIncomingError.current) {
       hasReportedIncomingError.current = true;
-      Alert.alert(text.failed);
+      showAlert(text.failed);
     }
-  }, [incomingCalls.isError]);
+  }, [incomingCalls.isError, showAlert]);
   const joinMutation = useMutation({
     mutationFn: async (callId: string) => {
       if (!session) throw new Error('An authenticated session is required.');
@@ -99,73 +102,77 @@ export function IncomingCallOverlay() {
   return (
     <Modal
       animationType="fade"
-      onRequestClose={() => undefined}
+      onRequestClose={alert ? dismissAlert : () => undefined}
       transparent
-      visible={Boolean(call)}
+      visible={Boolean(call || alert)}
     >
-      <View style={styles.backdrop}>
-        <View accessibilityViewIsModal style={styles.dialog}>
-          <Text accessibilityRole="header" style={styles.title}>
-            {text.incoming}
-          </Text>
-          <View style={styles.avatar} accessible={false}>
-            <Text style={styles.initials}>{getInitials(callerName)}</Text>
-          </View>
-          <Text numberOfLines={2} style={styles.caller}>
-            {callerName}
-          </Text>
-          <Text style={styles.callType}>
-            {call?.callType === 'video' ? i18n.t('calls.video') : i18n.t('calls.audio')}
-          </Text>
-          {isBusy ? (
-            <ActivityIndicator color={colors.primary} style={styles.spinner} />
-          ) : (
-            <View style={styles.actions}>
-              <Pressable
-                accessibilityRole="button"
-                disabled={!call || Boolean(busyCallId)}
-                onPress={() => {
-                  if (call) {
-                    setBusyCallId(call.id);
-                    rejectMutation.mutate(call.id);
-                  }
-                }}
-                style={[styles.action, styles.reject]}
-              >
-                <CallGlyph name="hangup" color={colors.error} />
-                <Text style={styles.actionLabel}>{text.reject}</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                disabled={!call || Boolean(busyCallId)}
-                onPress={() => {
-                  if (call) {
-                    setBusyCallId(call.id);
-                    joinMutation.mutate(call.id);
-                  }
-                }}
-                style={[styles.action, styles.accept]}
-              >
-                <CallGlyph
-                  name={call?.callType === 'video' ? 'video' : 'phone'}
-                  color={colors.surface}
-                />
-                <Text style={[styles.actionLabel, styles.acceptLabel]}>{text.accept}</Text>
-              </Pressable>
+      {alert ? (
+        <AlertContent alert={alert} onDismiss={dismissAlert} />
+      ) : (
+        <View style={styles.backdrop}>
+          <View accessibilityViewIsModal style={styles.dialog}>
+            <Text accessibilityRole="header" style={styles.title}>
+              {text.incoming}
+            </Text>
+            <View style={styles.avatar} accessible={false}>
+              <Text style={styles.initials}>{getInitials(callerName)}</Text>
             </View>
-          )}
-          {joinMutation.isError || rejectMutation.isError ? (
-            <Text accessibilityRole="alert" style={styles.error}>
-              {text.failed}
+            <Text numberOfLines={2} style={styles.caller}>
+              {callerName}
             </Text>
-          ) : null}
-          {incomingCalls.isError ? (
-            <Text accessibilityRole="alert" style={styles.error}>
-              {text.failed}
+            <Text style={styles.callType}>
+              {call?.callType === 'video' ? i18n.t('calls.video') : i18n.t('calls.audio')}
             </Text>
-          ) : null}
+            {isBusy ? (
+              <ActivityIndicator color={colors.primary} style={styles.spinner} />
+            ) : (
+              <View style={styles.actions}>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={!call || Boolean(busyCallId)}
+                  onPress={() => {
+                    if (call) {
+                      setBusyCallId(call.id);
+                      rejectMutation.mutate(call.id);
+                    }
+                  }}
+                  style={[styles.action, styles.reject]}
+                >
+                  <CallGlyph name="hangup" color={colors.error} />
+                  <Text style={styles.actionLabel}>{text.reject}</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  disabled={!call || Boolean(busyCallId)}
+                  onPress={() => {
+                    if (call) {
+                      setBusyCallId(call.id);
+                      joinMutation.mutate(call.id);
+                    }
+                  }}
+                  style={[styles.action, styles.accept]}
+                >
+                  <CallGlyph
+                    name={call?.callType === 'video' ? 'video' : 'phone'}
+                    color={colors.surface}
+                  />
+                  <Text style={[styles.actionLabel, styles.acceptLabel]}>{text.accept}</Text>
+                </Pressable>
+              </View>
+            )}
+            {joinMutation.isError || rejectMutation.isError ? (
+              <Text accessibilityRole="alert" style={styles.error}>
+                {text.failed}
+              </Text>
+            ) : null}
+            {incomingCalls.isError ? (
+              <Text accessibilityRole="alert" style={styles.error}>
+                {text.failed}
+              </Text>
+            ) : null}
+          </View>
         </View>
-      </View>
+      )}
     </Modal>
   );
 }
