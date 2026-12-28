@@ -89,7 +89,7 @@ export function CoinPackagesScreen() {
           ) : null}
           <Button
             label="Proceed to Buy"
-            disabled={!selectedPackageId}
+            disabled={!selectedPackageId || cashfree.isCheckoutActive}
             isLoading={cashfree.checkout.isPending}
             loadingLabel="Starting payment…"
             onPress={() => {

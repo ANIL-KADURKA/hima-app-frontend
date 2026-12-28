@@ -31,7 +31,7 @@ export function PaymentSuccessReceipt({ purchase }: { purchase: CoinPurchase }) 
       <Text style={styles.receiptPill}>Transaction Receipt</Text>
 
       <View style={styles.detailsCard}>
-        <DetailRow label="Transaction ID" value={purchase.receiptNumber} />
+        <DetailRow label="Receipt ID" value={purchase.receiptNumber} />
         <DetailRow label="Paid on" value={paidOn} />
         <DetailRow label="Payment method" value={purchase.paymentMethod || 'Online payment'} />
         <View style={styles.detailRow}>
@@ -44,7 +44,7 @@ export function PaymentSuccessReceipt({ purchase }: { purchase: CoinPurchase }) 
         <CoinGlyph />
         <View style={styles.coinsCopy}>
           <Text style={styles.coinsTitle}>Coins Added</Text>
-          <Text style={styles.coinsSubtitle}>Credited to your HIMA wallet</Text>
+          <Text style={styles.coinsSubtitle}>Credited to your KANYA wallet</Text>
         </View>
         <Text style={styles.coinsAmount}>+ {purchase.coins} Coins</Text>
       </View>
@@ -60,7 +60,7 @@ export function PaymentSuccessReceipt({ purchase }: { purchase: CoinPurchase }) 
           <Text style={styles.totalValue}>₹{purchase.amountInr}</Text>
         </View>
       </View>
-      <Text style={styles.footer}>HIMA · Payment receipt · {purchase.receiptNumber}</Text>
+      <Text style={styles.footer}>KANYA · Payment receipt · {purchase.receiptNumber}</Text>
     </View>
   );
 }

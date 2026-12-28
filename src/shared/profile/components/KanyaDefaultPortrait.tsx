@@ -7,12 +7,12 @@ const defaultPortraits = {
   male: require('../../../../assets/discover/portrait-4.jpg'),
 } as const;
 
-export function HimaDefaultPortrait({ gender, size }: { gender: string | null; size: number }) {
+export function KanyaDefaultPortrait({ gender, size }: { gender: string | null; size: number }) {
   const normalizedGender = gender?.toLowerCase();
   const source = normalizedGender === 'female' ? defaultPortraits.female : defaultPortraits.male;
   return (
     <Image
-      accessibilityLabel="HIMA default profile picture"
+      accessibilityLabel="KANYA default profile picture"
       resizeMode="cover"
       source={source}
       style={[styles.portrait, { width: size, height: size }]}

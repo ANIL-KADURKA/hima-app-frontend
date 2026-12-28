@@ -1,7 +1,7 @@
 import { i18n } from '@/shared/i18n';
 
 export const brandContent = {
-  name: 'Hima',
+  name: 'KANYA',
   tagline: 'Where Feelings Connect',
 } as const;
 

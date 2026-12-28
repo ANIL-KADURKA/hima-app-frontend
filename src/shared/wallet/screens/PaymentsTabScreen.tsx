@@ -42,7 +42,7 @@ export function PaymentsTabScreen() {
             minimumFontScale={0.8}
             style={styles.subtitle}
           >
-            Manage your HIMA coins and payment activity
+            Manage your KANYA coins and payment activity
           </Text>
         </View>
       </View>

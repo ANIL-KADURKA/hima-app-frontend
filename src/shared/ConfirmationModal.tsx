@@ -24,7 +24,7 @@ export function ConfirmationModal({
     ? 'Delete account?'
     : buying
       ? 'Continue to payment?'
-      : 'Logout from HIMA?';
+      : 'Logout from KANYA?';
   const description = deleting
     ? 'Account deletion is not available yet. We’ll connect this action to the backend later.'
     : buying

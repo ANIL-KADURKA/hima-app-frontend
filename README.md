@@ -1,6 +1,6 @@
-# Hima frontend
+# KANYA frontend
 
-The Hima frontend is a React Native application built with Expo, TypeScript, and Expo Router.
+The KANYA frontend is a React Native application built with Expo, TypeScript, and Expo Router.
 
 ## Requirements
 
@@ -40,7 +40,7 @@ Firebase Auth requires a native development build; it does not run in Expo Go. A
 Firebase files, regenerate/rebuild the native app with the Expo config plugins applied (for example,
 `pnpm exec expo prebuild` followed by `pnpm exec expo run:android` or `pnpm exec expo run:ios`).
 Preserve any local native project changes when regenerating. The OTP route obtains a Firebase ID
-token, exchanges it for HIMA session tokens, and stores the session in SecureStore.
+token, exchanges it for KANYA session tokens, and stores the session in SecureStore.
 
 ## Google Sign-In setup
 
@@ -58,7 +58,7 @@ the Google ID token against this audience.
 
 Google Sign-In also requires a native development build. Rebuild after changing OAuth or Firebase
 configuration. The app obtains a Google ID token and exchanges it with
-`POST /api/v1/auth/google/`; the resulting HIMA session is stored in SecureStore.
+`POST /api/v1/auth/google/`; the resulting KANYA session is stored in SecureStore.
 
 ## Agora chat and calling
 
@@ -89,7 +89,7 @@ For Daily's Android POC, set `EXPO_PUBLIC_CALL_PROVIDER=daily` and
 `EXPO_PUBLIC_DAILY_ROOM_URL=https://...` before building. The room URL is public client configuration,
 not a secret. The Daily path reuses the on-demand Daily feature and its native call screen, but uses
 one build-configured public room rather than a per-call room/token from Django. It is for controlled
-testing only; do not use it for private or production calls. The backend still tracks HIMA call
+testing only; do not use it for private or production calls. The backend still tracks KANYA call
 lifecycle, while provider credentials are not used by this Daily POC path.
 
 Play Feature Delivery works only for Play-installed app bundles. A sideloaded APK or development
@@ -117,7 +117,7 @@ request meeting tokens for private rooms and does not keep calls running in the 
 
 Daily's in-call `sendAppMessage` is not a persistent chat service: messages are limited to 4 KB,
 are delivered only to participants currently in the room, and are not stored or replayed to later
-joiners. Use HIMA's backend-backed conversation APIs for durable chat history.
+joiners. Use KANYA's conversation APIs for durable chat history.
 
 To regenerate and build the Android bundle, point `GOOGLE_SERVICES_JSON` at the matching Firebase
 config file and run:

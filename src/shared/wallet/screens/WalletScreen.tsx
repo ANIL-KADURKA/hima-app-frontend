@@ -52,7 +52,7 @@ export function WalletScreen() {
           <View style={styles.explanation}>
             <Text style={styles.explanationTitle}>What is a wallet?</Text>
             <Text style={styles.explanationText}>
-              Your wallet holds HIMA coins. You buy coins with money and spend them on calls.
+              Your wallet holds KANYA coins. You buy coins with money and spend them on calls.
             </Text>
           </View>
           <View style={styles.actions}>

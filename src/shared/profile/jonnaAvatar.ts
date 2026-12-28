@@ -82,7 +82,7 @@ const allowedChoices = new Map(
   ]),
 );
 
-export const defaultJonnaAvatar: JonnaAvatarParts = { style: 'jonna', seed: 'HIMA', choices: {} };
+export const defaultJonnaAvatar: JonnaAvatarParts = { style: 'jonna', seed: 'KANYA', choices: {} };
 
 export function readJonnaAvatar(value: JsonValue): JonnaAvatarParts | null {
   if (

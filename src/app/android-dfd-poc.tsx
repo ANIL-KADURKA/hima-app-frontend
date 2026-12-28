@@ -244,7 +244,7 @@ export default function AndroidDfdPocScreen() {
 
   const loginToChat = async () => {
     if (!dfdAgoraChat || !session) {
-      setChatError('Sign in to HIMA before logging in to Agora Chat.');
+      setChatError('Sign in to KANYA before logging in to Agora Chat.');
       return;
     }
     setChatError('');
