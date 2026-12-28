@@ -76,5 +76,16 @@
   },
   "engines": {
     "node": ">=22.13.0"
+  },
+  "expo": {
+    "doctor": {
+      "reactNativeDirectoryCheck": {
+        "exclude": [
+          "react-native-cashfree-pg-sdk",
+          "hima-phone-number-hint",
+          "agora-react-native-rtm"
+        ]
+      }
+    }
   }
 }
