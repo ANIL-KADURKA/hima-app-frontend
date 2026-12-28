@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.full,
-    backgroundColor: colors.background,
+    backgroundColor: colors.secondaryLight,
   },
   liveError: {
     ...typography.caption,
@@ -318,7 +318,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
-    borderRadius: radius.xl,
+    borderRadius: radius.full,
     backgroundColor: colors.primary,
   },
   disabled: {

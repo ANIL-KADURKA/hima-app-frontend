@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.lg,
+    borderRadius: radius.full,
   },
   backIcon: { backgroundColor: colors.secondaryLight },
   normalIcon: { backgroundColor: colors.secondary },

@@ -315,10 +315,12 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   headerAction: {
-    width: 32,
-    height: 42,
+    width: 38,
+    height: 38,
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: radius.full,
+    backgroundColor: colors.secondaryLight,
   },
   chatBody: {
     flex: 1,

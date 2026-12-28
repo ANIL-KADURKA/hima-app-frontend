@@ -18,6 +18,7 @@ import { i18n } from '@/shared/i18n';
 import { useConfirmFriendRequest } from '@/shared/social/hooks/useConfirmFriendRequest';
 import { useOpenFriendChat } from '@/shared/social/hooks/useOpenFriendChat';
 import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
+import { IconBubble } from '@/shared/components/IconBubble';
 import { HomeBrandHeader } from '@/shared/components/HomeBrandHeader';
 import { Button } from '@/shared/components/Button';
 import { discoveryContent as content } from '@/shared/social/content/discovery';
@@ -99,7 +100,9 @@ export function DiscoveryScreen() {
           onPress={() => selectFilter('chats')}
           style={[styles.shortcut, isChatMode && styles.selectedShortcut]}
         >
-          <CallGlyph name="chat" size={22} color={isChatMode ? colors.surface : colors.secondary} />
+          <IconBubble size={34} color={isChatMode ? 'rgba(255, 255, 255, 0.18)' : '#FCE3EF'}>
+            <CallGlyph name="chat" size={20} color={isChatMode ? colors.surface : '#B51D63'} />
+          </IconBubble>
           <Text
             numberOfLines={1}
             adjustsFontSizeToFit
@@ -114,7 +117,9 @@ export function DiscoveryScreen() {
           onPress={() => router.navigate(APP_ROUTES.recent)}
           style={styles.shortcut}
         >
-          <CallGlyph name="phone" size={22} color={colors.secondary} />
+          <IconBubble size={34} color="#E4EEFF">
+            <CallGlyph name="phone" size={20} color="#365EAC" />
+          </IconBubble>
           <Text
             numberOfLines={1}
             adjustsFontSizeToFit
@@ -130,11 +135,9 @@ export function DiscoveryScreen() {
           onPress={() => selectFilter('all')}
           style={[styles.shortcut, !isChatMode && styles.selectedShortcut]}
         >
-          <CallGlyph
-            name="people"
-            size={22}
-            color={isChatMode ? colors.secondary : colors.surface}
-          />
+          <IconBubble size={34} color={isChatMode ? '#E1F3EB' : 'rgba(255, 255, 255, 0.18)'}>
+            <CallGlyph name="people" size={20} color={isChatMode ? '#1F7258' : colors.surface} />
+          </IconBubble>
           <Text
             numberOfLines={1}
             adjustsFontSizeToFit

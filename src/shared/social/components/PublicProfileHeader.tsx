@@ -4,7 +4,7 @@ import { Pressable, StyleSheet } from 'react-native';
 
 import { publicProfileContent } from '@/shared/social/content/publicProfile';
 import { AppHeader } from '@/shared/components/AppHeader';
-import { colors } from '@/shared/theme';
+import { colors, radius } from '@/shared/theme';
 
 type PublicProfileHeaderProps = {
   name: string;
@@ -55,6 +55,8 @@ const styles = StyleSheet.create({
   headerButton: {
     width: 40,
     height: 40,
+    borderRadius: radius.full,
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },

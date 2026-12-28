@@ -1,8 +1,11 @@
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ClientTabBarIcon } from '@/client/profile/components/ClientTabBarIcon';
 
 export default function CreatorTabsLayout() {
+  const { bottom } = useSafeAreaInsets();
+
   return (
     <Tabs
       screenOptions={{
@@ -11,7 +14,9 @@ export default function CreatorTabsLayout() {
         tabBarInactiveTintColor: '#677487',
         tabBarLabelStyle: { fontSize: 13, fontWeight: '600', marginBottom: 5 },
         tabBarItemStyle: { paddingTop: 6 },
+        tabBarIconStyle: { width: 36, height: 36 },
         tabBarStyle: {
+          height: 66 + bottom,
           borderTopLeftRadius: 27,
           borderTopRightRadius: 27,
           borderTopWidth: 0,
@@ -28,8 +33,8 @@ export default function CreatorTabsLayout() {
         name="index"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color, size }) => (
-            <ClientTabBarIcon name="home" color={color} size={size} />
+          tabBarIcon: ({ color, size, focused }) => (
+            <ClientTabBarIcon name="home" color={color} size={size} focused={focused} />
           ),
         }}
       />
@@ -37,8 +42,8 @@ export default function CreatorTabsLayout() {
         name="recent"
         options={{
           title: 'Recent',
-          tabBarIcon: ({ color, size }) => (
-            <ClientTabBarIcon name="recent" color={color} size={size} />
+          tabBarIcon: ({ color, size, focused }) => (
+            <ClientTabBarIcon name="recent" color={color} size={size} focused={focused} />
           ),
         }}
       />
@@ -46,8 +51,8 @@ export default function CreatorTabsLayout() {
         name="friends"
         options={{
           title: 'Friends',
-          tabBarIcon: ({ color, size }) => (
-            <ClientTabBarIcon name="friends" color={color} size={size} />
+          tabBarIcon: ({ color, size, focused }) => (
+            <ClientTabBarIcon name="friends" color={color} size={size} focused={focused} />
           ),
         }}
       />
@@ -55,8 +60,8 @@ export default function CreatorTabsLayout() {
         name="profile"
         options={{
           title: 'Profile',
-          tabBarIcon: ({ color, size }) => (
-            <ClientTabBarIcon name="profile" color={color} size={size} />
+          tabBarIcon: ({ color, size, focused }) => (
+            <ClientTabBarIcon name="profile" color={color} size={size} focused={focused} />
           ),
         }}
       />
