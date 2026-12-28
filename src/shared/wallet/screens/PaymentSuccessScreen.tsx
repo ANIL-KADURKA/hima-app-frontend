@@ -73,7 +73,9 @@ export function PaymentSuccessScreen() {
     }
   }
 
-  if (purchases.isPending) return <LoadingIndicator />;
+  if (!purchase && (purchases.isPending || purchases.isFetching)) {
+    return <LoadingIndicator />;
+  }
 
   return (
     <Screen
@@ -93,10 +95,10 @@ export function PaymentSuccessScreen() {
         <Text style={styles.brand}>♡ HIMA</Text>
         <View style={styles.headerSpacer} />
       </View>
-      {purchases.isError || !purchase ? (
+      {!purchase ? (
         <View style={styles.messageCard}>
           <Text style={styles.messageTitle}>Payment completed</Text>
-          <Text style={styles.messageCopy}>Your wallet is being refreshed.</Text>
+          <Text style={styles.messageCopy}>Your receipt is currently unavailable.</Text>
           <Button label="Go to wallet" onPress={goToWallet} />
         </View>
       ) : (
