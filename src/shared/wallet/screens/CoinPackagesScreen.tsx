@@ -1,16 +1,22 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-
 import { Button } from '@/shared/components/Button';
 import { AppHeader } from '@/shared/components/AppHeader';
 import { LoadingIndicator } from '@/shared/components/LoadingIndicator';
 import { Screen } from '@/shared/components/Screen';
 import { useCoinPackages } from '@/shared/wallet/hooks/useWalletData';
 import { colors, radius, spacing, typography } from '@/shared/theme';
+import { useState } from 'react';
+import { ConfirmationModal } from '@/shared/ConfirmationModal';
+import { useCashfreeCheckout } from '@/shared/wallet/hooks/useCashfreeCheckout';
 
 export function CoinPackagesScreen() {
   const router = useRouter();
   const packages = useCoinPackages();
+  const cashfree = useCashfreeCheckout();
+  const [showAlert, setShowAlert] = useState(false);
+  const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null);
+
   if (packages.isPending) return <LoadingIndicator />;
 
   return (
@@ -34,9 +40,22 @@ export function CoinPackagesScreen() {
         </View>
       ) : (
         <View style={styles.packageList}>
-          {packages.data?.map((item, index) => (
-            <View key={item.id} style={[styles.packageCard, index === 1 && styles.featuredCard]}>
-              {index === 1 ? <Text style={styles.popular}>MOST POPULAR</Text> : null}
+          {packages.data?.map((item) => (
+            <Pressable
+              accessibilityRole="radio"
+              accessibilityState={{ selected: selectedPackageId === item.id }}
+              key={item.id}
+              onPress={() => {
+                setSelectedPackageId(item.id);
+                cashfree.clearMessage();
+              }}
+              style={[
+                styles.packageCard,
+                item.isPopular && styles.featuredCard,
+                selectedPackageId === item.id && styles.selectedCard,
+              ]}
+            >
+              {item.isPopular ? <Text style={styles.popular}>RECOMMENDED</Text> : null}
               <View style={styles.packageTop}>
                 <View>
                   <Text style={styles.packageName}>{item.name}</Text>
@@ -44,19 +63,69 @@ export function CoinPackagesScreen() {
                 </View>
                 <Text style={styles.price}>₹{item.priceInr}</Text>
               </View>
-              <View style={styles.divider} />
-              <Text style={styles.breakdown}>
-                {item.baseCoins} base coins
-                {item.bonusCoins ? `  +  ${item.bonusCoins} bonus coins` : ''}
-              </Text>
-              <Button label="Payments coming soon" disabled />
-            </View>
+
+              {item.bonusCoins > 0 ? (
+                <>
+                  <View style={styles.divider} />
+                  <Text style={styles.breakdown}>
+                    {item.baseCoins} base coins
+                    {`  +  ${item.bonusCoins} bonus coins`}
+                  </Text>
+                </>
+              ) : null}
+            </Pressable>
           ))}
+          {cashfree.checkout.error ? (
+            <Text accessibilityRole="alert" style={styles.error}>
+              {cashfree.checkout.error instanceof Error
+                ? cashfree.checkout.error.message
+                : 'Could not start payment.'}
+            </Text>
+          ) : null}
+          {cashfree.message ? (
+            <Text accessibilityRole="alert" style={styles.paymentMessage}>
+              {cashfree.message}
+            </Text>
+          ) : null}
+          <Button
+            label="Proceed to Buy"
+            disabled={!selectedPackageId}
+            isLoading={cashfree.checkout.isPending}
+            loadingLabel="Starting payment…"
+            onPress={() => {
+              setShowAlert(true);
+            }}
+          />
+          {showAlert && (
+            <ConfirmationModal
+              action="buy"
+              busy={cashfree.checkout.isPending}
+              onCancel={() => setShowAlert(false)}
+              onConfirm={() => {
+                setShowAlert(false);
+                if (selectedPackageId) cashfree.checkout.mutate(selectedPackageId);
+              }}
+            />
+          )}
         </View>
       )}
-      <Text style={styles.note}>
-        Secure coin purchases will be enabled after the payment provider is connected.
-      </Text>
+      <Modal
+        transparent
+        statusBarTranslucent
+        visible={cashfree.isVerifying}
+        animationType="fade"
+        onRequestClose={() => undefined}
+      >
+        <View style={styles.verificationBackdrop}>
+          <View style={styles.verificationCard}>
+            <ActivityIndicator color={colors.primary} size="large" />
+            <Text style={styles.verificationTitle}>Confirming payment</Text>
+            <Text style={styles.verificationCopy}>
+              Please wait while we securely update your wallet.
+            </Text>
+          </View>
+        </View>
+      </Modal>
     </Screen>
   );
 }
@@ -71,6 +140,18 @@ const styles = StyleSheet.create({
   },
   appHeader: { marginHorizontal: -spacing.lg, marginTop: -spacing.xl },
   packageList: { gap: spacing.lg },
+  balanceCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.lg,
+    padding: spacing.xl,
+    borderRadius: radius.xl,
+    backgroundColor: colors.secondary,
+  },
+  balanceLabel: { ...typography.label, color: colors.surface, fontSize: 16 },
+  balanceHint: { ...typography.caption, color: colors.textMuted },
+  balance: { ...typography.label, color: colors.coin, fontSize: 18 },
   packageCard: {
     gap: spacing.lg,
     padding: spacing.xl,
@@ -80,10 +161,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   featuredCard: {
-    borderWidth: 2,
-    borderColor: colors.primary,
     backgroundColor: colors.primaryLight,
   },
+  selectedCard: { borderWidth: 2, borderColor: colors.primary },
   popular: {
     ...typography.caption,
     alignSelf: 'flex-start',
@@ -105,6 +185,14 @@ const styles = StyleSheet.create({
   price: { ...typography.heading, color: colors.primary, fontSize: 22 },
   divider: { height: 1, backgroundColor: colors.border },
   breakdown: { ...typography.body, color: colors.textSecondary },
+  selectLabel: { ...typography.label, color: colors.primary, textAlign: 'right' },
+  paymentMessage: {
+    ...typography.body,
+    padding: spacing.lg,
+    borderRadius: radius.lg,
+    color: colors.secondary,
+    backgroundColor: colors.secondaryLight,
+  },
   note: { ...typography.caption, color: colors.textSecondary, textAlign: 'center', lineHeight: 18 },
   errorCard: {
     gap: spacing.lg,
@@ -113,4 +201,22 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   error: { ...typography.body, color: colors.error },
+  verificationBackdrop: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing['2xl'],
+    backgroundColor: colors.primaryLight,
+  },
+  verificationCard: {
+    width: '100%',
+    maxWidth: 360,
+    alignItems: 'center',
+    gap: spacing.lg,
+    padding: spacing['3xl'],
+    borderRadius: radius.xl,
+    backgroundColor: colors.surface,
+  },
+  verificationTitle: { ...typography.heading, color: colors.secondary, fontSize: 23 },
+  verificationCopy: { ...typography.body, color: colors.textSecondary, textAlign: 'center' },
 });

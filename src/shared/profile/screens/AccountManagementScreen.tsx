@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { useAuthSession } from '@/auth/hooks/useAuthSession';
@@ -7,7 +7,8 @@ import { useLogoutMutation } from '@/auth/hooks/useLogoutMutation';
 import { getAuthErrorMessage } from '@/auth/utils/authErrorMessage';
 import { APP_ROUTES } from '@/routes';
 import { AppHeader } from '@/shared/components/AppHeader';
-import { Button } from '@/shared/components/Button';
+import { AppChevronIcon } from '@/shared/components/AppChevronIcon';
+import { ConfirmationModal } from '@/shared/ConfirmationModal';
 import { Screen } from '@/shared/components/Screen';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
@@ -89,67 +90,8 @@ function AccountAction({
         <Text style={[styles.actionTitle, destructive && styles.destructiveText]}>{title}</Text>
         <Text style={styles.actionDescription}>{description}</Text>
       </View>
-      <Text style={styles.chevron}>›</Text>
+      <AppChevronIcon color={colors.textMuted} />
     </Pressable>
-  );
-}
-
-function ConfirmationModal({
-  action,
-  busy,
-  onCancel,
-  onConfirm,
-}: {
-  action: Confirmation;
-  busy: boolean;
-  onCancel: () => void;
-  onConfirm: () => void;
-}) {
-  const deleting = action === 'delete';
-  return (
-    <Modal animationType="fade" onRequestClose={onCancel} transparent visible={action !== null}>
-      <View style={styles.overlay}>
-        <Pressable
-          accessibilityLabel="Close confirmation"
-          onPress={onCancel}
-          style={StyleSheet.absoluteFill}
-        />
-        <View accessibilityViewIsModal style={styles.modalCard}>
-          <View style={[styles.modalIcon, deleting && styles.deleteModalIcon]}>
-            <Text style={[styles.modalSymbol, deleting && styles.deleteModalSymbol]}>
-              {deleting ? '!' : '↪'}
-            </Text>
-          </View>
-          <Text accessibilityRole="header" style={styles.modalTitle}>
-            {deleting ? 'Delete account?' : 'Logout from HIMA?'}
-          </Text>
-          <Text style={styles.modalDescription}>
-            {deleting
-              ? 'Account deletion is not available yet. We’ll connect this action to the backend later.'
-              : 'You’ll need to sign in again to access your account on this device.'}
-          </Text>
-          {deleting ? (
-            <Button label="Okay" onPress={onCancel} />
-          ) : (
-            <View style={styles.modalActions}>
-              <Button
-                label="Cancel"
-                variant="outline"
-                disabled={busy}
-                onPress={onCancel}
-                style={styles.modalButton}
-              />
-              <Button
-                label={busy ? 'Logging out…' : 'Logout'}
-                disabled={busy}
-                onPress={onConfirm}
-                style={styles.modalButton}
-              />
-            </View>
-          )}
-        </View>
-      </View>
-    </Modal>
   );
 }
 
@@ -180,7 +122,6 @@ const styles = StyleSheet.create({
   actionTitle: { ...typography.label, color: colors.text, fontSize: 16 },
   destructiveText: { color: colors.error },
   actionDescription: { ...typography.caption, color: colors.textSecondary },
-  chevron: { color: colors.textMuted, fontSize: 26 },
   separator: {
     height: StyleSheet.hairlineWidth,
     marginLeft: 42 + spacing.lg + spacing.md,

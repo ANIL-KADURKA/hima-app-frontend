@@ -11,6 +11,12 @@ export const APP_ROUTES = {
   coinPackages: '/coin-packages' as Href,
   purchaseHistory: '/purchase-history' as Href,
   coinActivity: '/coin-activity' as Href,
+  clientPaymentsWallet: {
+    pathname: '/client/payments',
+    params: { tab: 'wallet' },
+  } as const,
+  paymentSuccess: (orderId: string) =>
+    ({ pathname: '/payment-success', params: { orderId } }) as const,
   client: '/client',
   creator: '/creator',
   recent: '/client/recent',

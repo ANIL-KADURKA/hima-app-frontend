@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useRouter } from 'expo-router';
-import Svg, { Path } from 'react-native-svg';
 
 import { colors, radius, spacing, typography } from '@/shared/theme';
+import { AppBackIcon } from '@/shared/components/AppBackIcon';
 
 type AppHeaderProps = {
   title: string;
@@ -29,20 +29,7 @@ export function AppHeader({
   const router = useRouter();
   const onPrimary = variant === 'primary';
   const iconColor = onPrimary ? colors.surface : colors.secondary;
-  const iconContent =
-    icon === 'back' ? (
-      <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" accessible={false}>
-        <Path
-          d="m15 18-6-6 6-6M9 12h11"
-          stroke={iconColor}
-          strokeWidth={2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </Svg>
-    ) : (
-      icon
-    );
+  const iconContent = icon === 'back' ? <AppBackIcon color={iconColor} /> : icon;
 
   return (
     <View style={[styles.header, onPrimary && styles.primaryHeader, style]}>

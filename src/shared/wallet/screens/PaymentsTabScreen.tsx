@@ -1,6 +1,5 @@
-import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { APP_ROUTES } from '@/routes';
 import { Button } from '@/shared/components/Button';
@@ -12,7 +11,9 @@ import { colors, radius, spacing, typography } from '@/shared/theme';
 type PaymentsTab = 'wallet' | 'transactions';
 
 export function PaymentsTabScreen() {
-  const [activeTab, setActiveTab] = useState<PaymentsTab>('wallet');
+  const router = useRouter();
+  const params = useLocalSearchParams<{ tab?: string }>();
+  const activeTab: PaymentsTab = params.tab === 'transactions' ? 'transactions' : 'wallet';
 
   return (
     <Screen
@@ -49,12 +50,12 @@ export function PaymentsTabScreen() {
         <TabButton
           label="Wallet"
           selected={activeTab === 'wallet'}
-          onPress={() => setActiveTab('wallet')}
+          onPress={() => router.setParams({ tab: 'wallet' })}
         />
         <TabButton
           label="Transactions"
           selected={activeTab === 'transactions'}
-          onPress={() => setActiveTab('transactions')}
+          onPress={() => router.setParams({ tab: 'transactions' })}
         />
       </View>
       {activeTab === 'wallet' ? <WalletTab /> : <TransactionsTab />}

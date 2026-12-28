@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { Button } from '@/shared/components/Button';
+import { AppChevronIcon } from '@/shared/components/AppChevronIcon';
 import { Screen } from '@/shared/components/Screen';
 import { ProfileGlyph } from '@/shared/profile/components/ProfileGlyph';
 import {
@@ -61,7 +62,7 @@ function SettingRow({ item, onPress }: { item: ProfileAction; onPress: () => voi
           {item.subtitle}
         </Text>
       </View>
-      <Text style={styles.chevron}>›</Text>
+      <AppChevronIcon color={colors.textMuted} />
     </Pressable>
   );
 }
@@ -156,7 +157,7 @@ export function ProfileHomeScreen({
               <Text style={styles.interestsTitle}>My interests</Text>
               <Text style={styles.interestsSubtitle}>Choose what you want to see on Home</Text>
             </View>
-            <Text style={styles.chevron}>›</Text>
+            <AppChevronIcon color={colors.textMuted} />
           </Pressable>
         ) : null}
       </View>
@@ -399,12 +400,6 @@ const styles = StyleSheet.create({
     ...typography.caption,
     fontSize: 12,
     color: colors.textSecondary,
-  },
-  chevron: {
-    color: '#C6C6CD',
-    fontSize: 23,
-    lineHeight: 25,
-    marginLeft: spacing.xs,
   },
   separator: {
     height: StyleSheet.hairlineWidth,
