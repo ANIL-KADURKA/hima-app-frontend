@@ -99,7 +99,7 @@ function readPublicUserProfile(value: JsonValue): PublicUserProfile | null {
   };
 }
 
-function readInterestCategory(value: JsonValue): InterestCategory | null {
+export function readInterestCategory(value: JsonValue): InterestCategory | null {
   if (!isJsonRecord(value)) return null;
   if (
     typeof value.id !== 'string' ||
@@ -159,12 +159,59 @@ export async function getInterestCategories(
     '/users/interest-categories/',
     onSessionUpdate,
   );
-  if (!Array.isArray(response)) throw new ApiRequestError(200, 'invalid_response');
-  const categories = response.map(readInterestCategory);
+  return readInterestCategoryList(response);
+}
+
+function readInterestCategoryList(value: JsonValue): InterestCategory[] {
+  if (!Array.isArray(value)) throw new ApiRequestError(200, 'invalid_response');
+  const categories = value.map(readInterestCategory);
   if (categories.some((category) => category === null)) {
     throw new ApiRequestError(200, 'invalid_response');
   }
   return categories.filter((category): category is InterestCategory => category !== null);
+}
+
+function readSelectedInterestCategories(value: JsonValue): InterestCategory[] {
+  if (!isJsonRecord(value)) throw new ApiRequestError(200, 'invalid_response');
+  return readInterestCategoryList(value.categories);
+}
+
+export async function getInterestCategory(
+  session: AuthSession,
+  categoryId: string,
+  onSessionUpdate: AuthSessionUpdateHandler,
+): Promise<InterestCategory> {
+  const category = readInterestCategory(
+    await getAuthenticatedJson(
+      session,
+      `/users/interest-categories/${categoryId}/`,
+      onSessionUpdate,
+    ),
+  );
+  if (category === null) throw new ApiRequestError(200, 'invalid_response');
+  return category;
+}
+
+export async function getMyInterestCategories(
+  session: AuthSession,
+  onSessionUpdate: AuthSessionUpdateHandler,
+): Promise<InterestCategory[]> {
+  return readSelectedInterestCategories(
+    await getAuthenticatedJson(session, '/users/me/interest-categories/', onSessionUpdate),
+  );
+}
+
+export async function replaceMyInterestCategories(
+  session: AuthSession,
+  categoryIds: string[],
+  onSessionUpdate: AuthSessionUpdateHandler,
+): Promise<InterestCategory[]> {
+  return readSelectedInterestCategories(
+    await requestAuthenticatedJson(session, '/users/me/interest-categories/', onSessionUpdate, {
+      method: 'PUT',
+      body: { category_ids: categoryIds },
+    }),
+  );
 }
 
 export function getDirectoryUsers(

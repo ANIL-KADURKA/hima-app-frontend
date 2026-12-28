@@ -29,6 +29,7 @@ export function AccountProfileScreen({ role }: { role: 'client' | 'creator' }) {
       onManageProfile={() =>
         router.push(role === 'client' ? APP_ROUTES.editProfile : APP_ROUTES.creatorEditProfile)
       }
+      onManageInterests={() => router.push(APP_ROUTES.editInterests)}
     />
   );
 }

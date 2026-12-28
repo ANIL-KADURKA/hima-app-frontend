@@ -9,6 +9,7 @@ import {
   getFriendRequests,
   getFriends,
   getInterestCategories,
+  getMyInterestCategories,
   sendFriendRequest,
   type DirectoryRole,
   type FriendRequest,
@@ -36,7 +37,15 @@ export function useDiscoveryData(role: DirectoryRole, activeFilter: DiscoveryFil
     queryKey: SOCIAL_QUERY_KEYS.categories,
     queryFn: () => getInterestCategories(requireSession(), updateSession),
     enabled: Boolean(session),
-    staleTime: 300_000,
+    staleTime: 0,
+    refetchOnMount: 'always',
+  });
+  const selectedCategoriesQuery = useQuery({
+    queryKey: SOCIAL_QUERY_KEYS.profileInterestIds(userId),
+    queryFn: () => getMyInterestCategories(requireSession(), updateSession),
+    enabled: Boolean(session),
+    staleTime: 0,
+    refetchOnMount: 'always',
   });
   const friendsQuery = useQuery({
     queryKey: SOCIAL_QUERY_KEYS.friends(userId),
@@ -85,6 +94,7 @@ export function useDiscoveryData(role: DirectoryRole, activeFilter: DiscoveryFil
   return {
     session,
     categoriesQuery,
+    selectedCategoriesQuery,
     friendsQuery,
     outgoingRequestsQuery,
     directoryQuery,

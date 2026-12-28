@@ -68,10 +68,12 @@ export function ProfileHomeScreen({
   avatar,
   username,
   onManageProfile,
+  onManageInterests,
 }: {
   avatar?: ReactNode;
   username?: string | null;
   onManageProfile?: () => void;
+  onManageInterests?: () => void;
 }) {
   const { user, preferencesQuery, dndMutation, dndSaveError, dndEnabled, toggleDnd } =
     useProfilePreferences();
@@ -132,6 +134,19 @@ export function ProfileHomeScreen({
             />
           ))}
         </View>
+        {onManageInterests ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={onManageInterests}
+            style={styles.interestsButton}
+          >
+            <View style={styles.interestsCopy}>
+              <Text style={styles.interestsTitle}>My interests</Text>
+              <Text style={styles.interestsSubtitle}>Choose what you want to see on Home</Text>
+            </View>
+            <Text style={styles.chevron}>›</Text>
+          </Pressable>
+        ) : null}
       </View>
 
       <View style={styles.settingsSection}>
@@ -198,6 +213,20 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.lg,
     backgroundColor: colors.surface,
   },
+  interestsButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginTop: spacing.md,
+    padding: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
+    backgroundColor: colors.primaryLight,
+  },
+  interestsCopy: { flex: 1, gap: 2 },
+  interestsTitle: { ...typography.label, color: colors.secondary },
+  interestsSubtitle: { ...typography.caption, color: colors.textSecondary },
   header: {
     minHeight: 100,
     flexDirection: 'row',

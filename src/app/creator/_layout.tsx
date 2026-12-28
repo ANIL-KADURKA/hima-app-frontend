@@ -4,6 +4,7 @@ import { AuthenticatedUserBoundary } from '@/auth/components/AuthenticatedUserBo
 import { getAccountDestination } from '@/auth/utils/accountDestination';
 import { APP_ROUTES } from '@/routes';
 import { colors } from '@/shared/theme';
+import { InterestRequiredBoundary } from '@/auth/components/InterestRequiredBoundary';
 
 export default function CreatorLayout() {
   return (
@@ -15,17 +16,19 @@ export default function CreatorLayout() {
         }
 
         return (
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colors.surface },
-            }}
-          >
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="edit-profile" options={{ animation: 'slide_from_right' }} />
-            <Stack.Screen name="user/[userId]" options={{ animation: 'slide_from_right' }} />
-            <Stack.Screen name="chat/[userId]" options={{ animation: 'slide_from_right' }} />
-          </Stack>
+          <InterestRequiredBoundary>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: colors.surface },
+              }}
+            >
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="edit-profile" options={{ animation: 'slide_from_right' }} />
+              <Stack.Screen name="user/[userId]" options={{ animation: 'slide_from_right' }} />
+              <Stack.Screen name="chat/[userId]" options={{ animation: 'slide_from_right' }} />
+            </Stack>
+          </InterestRequiredBoundary>
         );
       }}
     </AuthenticatedUserBoundary>

@@ -1,8 +1,11 @@
+import type { Href } from 'expo-router';
+
 export const APP_ROUTES = {
   home: '/',
   register: '/register',
   otp: '/otp',
   gender: '/gender',
+  interests: '/interests' as Href,
   client: '/client',
   creator: '/creator',
   recent: '/client/recent',
@@ -11,6 +14,7 @@ export const APP_ROUTES = {
   profile: '/client/profile',
   editProfile: '/client/edit-profile',
   creatorEditProfile: '/creator/edit-profile',
+  editInterests: '/interests?mode=edit' as Href,
   publicProfile: (role: 'client' | 'creator', userId: string) =>
     role === 'client'
       ? ({ pathname: '/client/user/[userId]', params: { userId } } as const)

@@ -307,7 +307,7 @@ function profileSaveError(error: Error): string {
     if (error.status === 400) {
       const details = error.details;
       if (details !== undefined && isJsonRecord(details) && 'user_name' in details) {
-        return 'That username is unavailable. Choose a different one.';
+        return 'This username is already taken.';
       }
       if (details !== undefined && isJsonRecord(details)) {
         const photoErrors = details.photo;

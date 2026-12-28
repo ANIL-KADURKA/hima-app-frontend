@@ -30,6 +30,7 @@ export async function signInWithGoogle(): Promise<string> {
     if (Platform.OS === 'android') {
       await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
     }
+    if (GoogleSignin.hasPreviousSignIn()) await GoogleSignin.signOut();
 
     const response = await GoogleSignin.signIn();
     if (response.type === 'cancelled') throw new GoogleSignInError('google_cancelled');
