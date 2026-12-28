@@ -12,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
 import { APP_ROUTES } from '@/routes';
+import { useOpenFriendChat } from '@/shared/social/hooks/useOpenFriendChat';
 import { Button } from '@/shared/components/Button';
 import { useStartCall } from '@/shared/calls/hooks/useStartCall';
 import { recentCallsContent as content } from '@/shared/calls/content/recentCalls';
@@ -27,25 +28,40 @@ import { colors, radius, spacing, typography } from '@/shared/theme';
 
 export function RecentCallsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
   const router = useRouter();
+  const openChat = useOpenFriendChat();
   const { startCall, isStarting } = useStartCall();
   const [activeFilter, setActiveFilter] = useState<CallFilter>('all');
+  const [sortAlphabetically, setSortAlphabetically] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [talkTimeRange, setTalkTimeRange] = useState<TalkTimeRange>(7);
   const [rangePickerVisible, setRangePickerVisible] = useState(false);
   const [rangeReferenceTime, setRangeReferenceTime] = useState(0);
   const category: CallHistoryCategory = activeFilter === 'missed' ? 'missed' : 'all';
   const callsQuery = useRecentCalls(category);
-  const visibleCalls = useMemo(
-    () =>
-      filterCallHistory(
-        callsQuery.data ?? [],
-        activeFilter,
-        searchQuery,
-        talkTimeRange,
-        rangeReferenceTime,
-      ),
-    [activeFilter, callsQuery.data, rangeReferenceTime, searchQuery, talkTimeRange],
-  );
+  const visibleCalls = useMemo(() => {
+    const filtered = filterCallHistory(
+      callsQuery.data ?? [],
+      activeFilter,
+      searchQuery,
+      talkTimeRange,
+      rangeReferenceTime,
+    );
+    if (sortAlphabetically) {
+      filtered.sort((left, right) =>
+        getCounterpartyName(left).localeCompare(getCounterpartyName(right), undefined, {
+          sensitivity: 'base',
+        }),
+      );
+    }
+    return filtered;
+  }, [
+    activeFilter,
+    callsQuery.data,
+    rangeReferenceTime,
+    searchQuery,
+    sortAlphabetically,
+    talkTimeRange,
+  ]);
   const emptyMessage =
     searchQuery.trim() || activeFilter !== 'all' ? content.noResults : content.empty;
 
@@ -107,6 +123,12 @@ export function RecentCallsScreen({ appRole }: { appRole: 'client' | 'creator' }
           selected={activeFilter === 'talkTime'}
           onPress={() => setRangePickerVisible(true)}
         />
+        <CallHistoryFilterChip
+          label={content.alphabetical}
+          icon="sort"
+          selected={sortAlphabetically}
+          onPress={() => setSortAlphabetically((current) => !current)}
+        />
       </ScrollView>
 
       <View style={styles.searchContainer}>
@@ -134,6 +156,7 @@ export function RecentCallsScreen({ appRole }: { appRole: 'client' | 'creator' }
           <CallHistoryCard
             entry={item}
             isStarting={isStarting}
+            isOpeningChat={openChat.isPending}
             onCall={() => {
               const counterpartyId = item.counterparty?.id;
               if (counterpartyId) {
@@ -146,7 +169,12 @@ export function RecentCallsScreen({ appRole }: { appRole: 'client' | 'creator' }
             }}
             onChat={() => {
               const counterpartyId = item.counterparty?.id;
-              if (counterpartyId) router.push(APP_ROUTES.chat(appRole, counterpartyId));
+              if (!counterpartyId) return;
+              if (appRole === 'creator') {
+                openChat.mutate({ userId: counterpartyId, name: getCounterpartyName(item) });
+              } else {
+                router.push(APP_ROUTES.clientChat(counterpartyId));
+              }
             }}
           />
         )}

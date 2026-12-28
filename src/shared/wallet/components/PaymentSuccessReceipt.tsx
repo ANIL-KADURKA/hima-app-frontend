@@ -1,5 +1,7 @@
+import Coins01Icon from '@hugeicons/core-free-icons/Coins01Icon';
+import Tick01Icon from '@hugeicons/core-free-icons/Tick01Icon';
+import { AppIcon } from '@/shared/components/AppIcon';
 import { StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { colors, radius, spacing, typography } from '@/shared/theme';
 import type { CoinPurchase } from '@/shared/wallet/api/walletApi';
@@ -13,17 +15,7 @@ export function PaymentSuccessReceipt({ purchase }: { purchase: CoinPurchase }) 
   return (
     <View collapsable={false} style={styles.receipt}>
       <View style={styles.successIcon}>
-        <Svg width={72} height={72} viewBox="0 0 72 72">
-          <Circle cx={36} cy={36} r={36} fill="#25BF68" />
-          <Path
-            d="m20 37 10 10 23-25"
-            fill="none"
-            stroke="#FFFFFF"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={7}
-          />
-        </Svg>
+        <AppIcon icon={Tick01Icon} size={42} color={colors.surface} strokeWidth={3} />
       </View>
       <Text style={styles.title}>Payment Successful</Text>
       <Text style={styles.subtitle}>Your coins have been added to your wallet.</Text>
@@ -79,12 +71,7 @@ function DetailRow({ label, value }: { label: string; value: string }) {
 export function CoinGlyph() {
   return (
     <View style={styles.coinGlyph}>
-      <Svg width={48} height={48} viewBox="0 0 48 48">
-        <Rect x={7} y={23} width={34} height={13} rx={7} fill="#FFA800" />
-        <Rect x={7} y={17} width={34} height={13} rx={7} fill="#FFBE18" />
-        <Rect x={7} y={11} width={34} height={13} rx={7} fill="#FFD34D" />
-        <Circle cx={24} cy={17.5} r={10} fill="#FFB000" />
-      </Svg>
+      <AppIcon icon={Coins01Icon} size={38} color="#AD6900" />
     </View>
   );
 }
@@ -100,7 +87,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     marginBottom: spacing['2xl'],
   },
-  successIcon: { alignItems: 'center' },
+  successIcon: {
+    alignSelf: 'center',
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#25BF68',
+  },
   title: { ...typography.heading, color: '#171026', textAlign: 'center', fontSize: 27 },
   subtitle: { ...typography.body, color: '#77718B', textAlign: 'center' },
   amount: {

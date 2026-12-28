@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { DirectoryUser } from '@/shared/social/api/socialApi';
-import { getUserDisplayName, getUserInitials } from '@/shared/social/utils/publicProfile';
+import { ContactPortrait } from '@/shared/social/components/ContactPortrait';
+import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
 export function PersonCard({
@@ -11,24 +12,18 @@ export function PersonCard({
   status,
   onPress,
   accessibilityLabel,
-  avatar,
 }: {
   user: DirectoryUser;
   actions?: ReactNode;
   status?: string;
   onPress?: () => void;
   accessibilityLabel?: string;
-  avatar?: ReactNode;
 }) {
   const displayName = getUserDisplayName(user);
 
   return (
     <View style={styles.card}>
-      {avatar ?? (
-        <View style={styles.avatar}>
-          <Text style={styles.initials}>{getUserInitials(displayName)}</Text>
-        </View>
-      )}
+      <ContactPortrait user={user} compact />
       {onPress ? (
         <Pressable
           accessibilityRole="button"
@@ -112,18 +107,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: radius.xl,
     backgroundColor: colors.surface,
-  },
-  avatar: {
-    width: 48,
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.full,
-    backgroundColor: colors.secondaryLight,
-  },
-  initials: {
-    ...typography.label,
-    color: colors.secondary,
   },
   details: {
     flex: 1,

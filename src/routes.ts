@@ -7,7 +7,6 @@ export const APP_ROUTES = {
   gender: '/gender',
   interests: '/interests' as Href,
   wallet: '/wallet' as Href,
-  transactions: '/transactions' as Href,
   coinPackages: '/coin-packages' as Href,
   purchaseHistory: '/purchase-history' as Href,
   coinActivity: '/coin-activity' as Href,
@@ -19,6 +18,7 @@ export const APP_ROUTES = {
     ({ pathname: '/payment-success', params: { orderId } }) as const,
   client: '/client',
   creator: '/creator',
+  creatorEarnings: '/creator/earnings' as Href,
   recent: '/client/recent',
   creatorRecent: '/creator/recent',
   friends: '/client/friends',
@@ -32,10 +32,8 @@ export const APP_ROUTES = {
     role === 'client'
       ? ({ pathname: '/client/user/[userId]', params: { userId } } as const)
       : ({ pathname: '/creator/user/[userId]', params: { userId } } as const),
-  chat: (role: 'client' | 'creator', userId: string) =>
-    role === 'client'
-      ? ({ pathname: '/client/chat/[userId]', params: { userId } } as const)
-      : ({ pathname: '/creator/chat/[userId]', params: { userId } } as const),
+  clientChat: (userId: string) =>
+    ({ pathname: '/client/chat/[userId]', params: { userId } }) as const,
   conversation: (conversationId: string, participantId: string, name: string) =>
     ({
       pathname: '/conversation/[conversationId]',

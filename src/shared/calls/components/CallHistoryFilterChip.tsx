@@ -10,7 +10,7 @@ export function CallHistoryFilterChip({
   onPress,
 }: {
   label: string;
-  icon: Extract<CallGlyphName, 'people' | 'phone' | 'filter'>;
+  icon: Extract<CallGlyphName, 'people' | 'phone' | 'filter' | 'sort'>;
   selected: boolean;
   onPress: () => void;
 }) {

@@ -6,7 +6,6 @@ import { CallGlyph } from '@/shared/calls/components/CallGlyph';
 import { i18n } from '@/shared/i18n';
 import type { DirectoryRole, DirectoryUser } from '@/shared/social/api/socialApi';
 import { DirectoryPortrait } from '@/shared/social/components/DirectoryPortrait';
-import { discoveryContent as content } from '@/shared/social/content/discovery';
 import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
@@ -14,31 +13,23 @@ type DiscoveryPersonCardProps = {
   user: DirectoryUser;
   role: DirectoryRole;
   isFriend: boolean;
-  requestSent: boolean;
-  requestDisabled: boolean;
-  onAddFriend: () => void;
+  actionLabel: string;
+  disabled: boolean;
+  onAction: () => void;
 };
 
 export function DiscoveryPersonCard({
   user,
   role,
   isFriend,
-  requestSent,
-  requestDisabled,
-  onAddFriend,
+  actionLabel,
+  disabled,
+  onAction,
 }: DiscoveryPersonCardProps) {
   const router = useRouter();
   const routeRole = role === 'creators' ? 'client' : 'creator';
   const name = getUserDisplayName(user);
-  const openChat = () => router.push(APP_ROUTES.chat(routeRole, user.id));
   const openProfile = () => router.push(APP_ROUTES.publicProfile(routeRole, user.id));
-
-  const actionLabel = isFriend
-    ? content.chat
-    : requestSent
-      ? content.requestSent
-      : content.addFriend;
-  const disabled = !isFriend && (requestSent || requestDisabled);
 
   return (
     <View style={styles.card}>
@@ -59,7 +50,7 @@ export function DiscoveryPersonCard({
           accessibilityLabel={`${actionLabel}, ${name}`}
           accessibilityState={{ disabled }}
           disabled={disabled}
-          onPress={isFriend ? openChat : onAddFriend}
+          onPress={onAction}
           style={[styles.action, isFriend && styles.chatAction, disabled && styles.disabled]}
         >
           {isFriend ? <CallGlyph name="chat" size={16} color={colors.surface} /> : null}

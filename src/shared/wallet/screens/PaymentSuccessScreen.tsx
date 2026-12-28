@@ -6,6 +6,8 @@ import * as Sharing from 'expo-sharing';
 import { captureRef } from 'react-native-view-shot';
 
 import { useAppAlert } from '@/shared/AlertProvider';
+import { useCurrentUser } from '@/auth/hooks/useCurrentUser';
+import { getAccountDestination } from '@/auth/utils/accountDestination';
 import { APP_ROUTES } from '@/routes';
 import { Button } from '@/shared/components/Button';
 import { AppBackIcon } from '@/shared/components/AppBackIcon';
@@ -18,6 +20,8 @@ import { usePurchaseHistory } from '@/shared/wallet/hooks/useWalletData';
 export function PaymentSuccessScreen() {
   const showAlert = useAppAlert();
   const router = useRouter();
+  const { currentUser } = useCurrentUser();
+  const isCreator = getAccountDestination(currentUser.data?.roleCodes ?? []) === APP_ROUTES.creator;
   const { orderId } = useLocalSearchParams<{ orderId?: string }>();
   const purchases = usePurchaseHistory();
   const receiptRef = useRef<ComponentRef<typeof View>>(null);
@@ -25,8 +29,9 @@ export function PaymentSuccessScreen() {
   const purchase = purchases.data?.find((item) => item.orderId === orderId);
 
   const goToWallet = useCallback(() => {
-    router.replace(APP_ROUTES.clientPaymentsWallet);
-  }, [router]);
+    if (isCreator) router.dismissTo(APP_ROUTES.wallet);
+    else router.replace(APP_ROUTES.clientPaymentsWallet);
+  }, [isCreator, router]);
 
   useFocusEffect(
     useCallback(() => {

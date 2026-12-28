@@ -1,28 +1,28 @@
+import { CallGlyph } from '@/shared/calls/components/CallGlyph';
+import BanIcon from '@hugeicons/core-free-icons/BanIcon';
+import CancelCircleIcon from '@hugeicons/core-free-icons/CancelCircleIcon';
+import Delete02Icon from '@hugeicons/core-free-icons/Delete02Icon';
+import MoreVerticalIcon from '@hugeicons/core-free-icons/MoreVerticalIcon';
+import { AppIcon } from '@/shared/components/AppIcon';
 import { useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useMutation } from '@tanstack/react-query';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { AlertContent } from '@/shared/ConfirmationModal';
-import { useAlertDialog, useAppAlert } from '@/shared/AlertProvider';
+import { useAlertDialog } from '@/shared/AlertProvider';
 import { APP_ROUTES } from '@/routes';
 import { Button } from '@/shared/components/Button';
 import { AppHeader } from '@/shared/components/AppHeader';
 import { useStartCall } from '@/shared/calls/hooks/useStartCall';
 import { i18n } from '@/shared/i18n';
-import { getOrCreateConversation } from '@/shared/social/api/chatApi';
+import { useConfirmFriendRequest } from '@/shared/social/hooks/useConfirmFriendRequest';
 import { useChatEntryData } from '@/shared/social/hooks/useChatEntryData';
+import { useOpenFriendChat } from '@/shared/social/hooks/useOpenFriendChat';
 import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
-type AppRole = 'client' | 'creator';
-type ChatMenuAction = 'addFriend' | 'block' | 'clear' | 'delete';
-
 const content = {
-  menuAddFriend: i18n.t('chat.menu.addFriend'),
-  menuCancelRequest: i18n.t('chat.menu.cancelRequest'),
   menuBlock: i18n.t('chat.menu.block'),
   menuClear: i18n.t('chat.menu.clear'),
   menuDelete: i18n.t('chat.menu.delete'),
@@ -32,12 +32,8 @@ const content = {
   pendingSubtitle: (name: string) => i18n.t('chat.pending.subtitle', { name }),
   emptyTitle: (name: string) => i18n.t('chat.empty.title', { name }),
   emptySubtitle: i18n.t('chat.empty.subtitle'),
-  incomingTitle: i18n.t('chat.incoming.title'),
   incomingSubtitle: i18n.t('chat.incoming.subtitle'),
   friendSubtitle: i18n.t('chat.friend.subtitle'),
-  requestSent: i18n.t('chat.requestSent'),
-  sendRequest: i18n.t('chat.sendRequest'),
-  acceptRequest: i18n.t('chat.acceptRequest'),
   viewProfile: i18n.t('chat.viewProfile'),
   loadFailed: i18n.t('chat.loadFailed'),
   statusLoadFailed: i18n.t('chat.statusLoadFailed'),
@@ -45,70 +41,7 @@ const content = {
   retry: i18n.t('chat.retry'),
 } as const;
 
-function ChatGlyph({
-  name,
-  color = colors.textSecondary,
-  size = 21,
-}: {
-  name: 'back' | 'phone' | 'video' | 'more' | 'friend' | 'block' | 'clear' | 'delete';
-  color?: string;
-  size?: number;
-}) {
-  return (
-    <Svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke={color}
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      accessible={false}
-    >
-      {name === 'back' && <Path d="m15 18-6-6 6-6M9 12h12" />}
-      {name === 'phone' && (
-        <Path d="M7.1 3.8 9.5 7a1.5 1.5 0 0 1-.2 1.9L8 10.2a13.6 13.6 0 0 0 5.8 5.8l1.3-1.3a1.5 1.5 0 0 1 1.9-.2l3.2 2.4a1.5 1.5 0 0 1 .5 1.8l-.7 1.6a2 2 0 0 1-2.1 1.2C9.4 20.2 3.8 14.6 2.5 6.1a2 2 0 0 1 1.2-2.1l1.6-.7a1.5 1.5 0 0 1 1.8.5Z" />
-      )}
-      {name === 'video' && (
-        <>
-          <Rect x={3} y={6} width={13} height={12} rx={2} />
-          <Path d="m16 10 5-3v10l-5-3" />
-        </>
-      )}
-      {name === 'more' && (
-        <>
-          <Circle cx={12} cy={5} r={1} fill={color} />
-          <Circle cx={12} cy={12} r={1} fill={color} />
-          <Circle cx={12} cy={19} r={1} fill={color} />
-        </>
-      )}
-      {name === 'friend' && (
-        <>
-          <Circle cx={9} cy={8} r={3} />
-          <Path d="M3.5 20c.4-3.5 2.3-5.5 5.5-5.5s5.1 2 5.5 5.5M18 8v6m-3-3h6" />
-        </>
-      )}
-      {name === 'block' && (
-        <>
-          <Circle cx={12} cy={12} r={9} />
-          <Path d="m5.6 5.6 12.8 12.8" />
-        </>
-      )}
-      {name === 'clear' && (
-        <>
-          <Circle cx={12} cy={12} r={9} />
-          <Path d="m9 9 6 6m0-6-6 6" />
-        </>
-      )}
-      {name === 'delete' && (
-        <>
-          <Path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3" />
-        </>
-      )}
-    </Svg>
-  );
-}
+const menuIcons = { block: BanIcon, clear: CancelCircleIcon, delete: Delete02Icon };
 
 function MenuRow({
   label,
@@ -117,34 +50,28 @@ function MenuRow({
   onPress,
 }: {
   label: string;
-  icon: 'friend' | 'block' | 'clear' | 'delete';
+  icon: 'block' | 'clear' | 'delete';
   destructive?: boolean;
   onPress: () => void;
 }) {
   const color = destructive ? colors.error : colors.textSecondary;
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={styles.menuRow}>
-      <ChatGlyph name={icon} color={color} size={19} />
+      <AppIcon icon={menuIcons[icon]} color={color} size={19} />
       <Text style={[styles.menuLabel, destructive && styles.destructiveLabel]}>{label}</Text>
     </Pressable>
   );
 }
 
-export function ChatEntryScreen({ userId, appRole }: { userId: string; appRole: AppRole }) {
-  const showAlert = useAppAlert();
+export function ChatEntryScreen({ userId }: { userId: string }) {
+  const confirmRequest = useConfirmFriendRequest();
   const menuAlert = useAlertDialog();
   const router = useRouter();
+  const openChat = useOpenFriendChat();
   const { startCall, isStarting } = useStartCall();
   const [menuVisible, setMenuVisible] = useState(false);
-  const {
-    session,
-    updateSession,
-    profileQuery,
-    friendsQuery,
-    outgoingQuery,
-    incomingQuery,
-    requestMutation,
-  } = useChatEntryData(userId, () => setMenuVisible(false));
+  const { profileQuery, friendsQuery, outgoingQuery, incomingQuery, requestMutation } =
+    useChatEntryData(userId);
 
   const profile = profileQuery.data;
   const name = getUserDisplayName(profile);
@@ -154,17 +81,6 @@ export function ChatEntryScreen({ userId, appRole }: { userId: string; appRole: 
   const statusQueryFailed = friendsQuery.isError || outgoingQuery.isError || incomingQuery.isError;
   const statusQueryPending =
     friendsQuery.isPending || outgoingQuery.isPending || incomingQuery.isPending;
-  const conversationMutation = useMutation({
-    mutationFn: async () => {
-      if (!session) throw new Error('An authenticated session is required.');
-      return getOrCreateConversation(session, userId, updateSession);
-    },
-    onSuccess: (conversation) => {
-      router.push(APP_ROUTES.conversation(conversation.id, userId, name));
-    },
-    onError: () => showAlert(content.unavailableTitle, i18n.t('chat.threadFailed')),
-  });
-
   if (!userId || profileQuery.isPending) {
     return (
       <SafeAreaView style={styles.loadingScreen}>
@@ -183,18 +99,7 @@ export function ChatEntryScreen({ userId, appRole }: { userId: string; appRole: 
     );
   }
 
-  const handleMenuAction = (action: ChatMenuAction) => {
-    if (action === 'addFriend') {
-      setMenuVisible(false);
-      if (outgoingRequest) {
-        requestMutation.mutate({ action: 'cancel', requestId: outgoingRequest.id });
-      } else if (incomingRequest) {
-        requestMutation.mutate({ action: 'accept', requestId: incomingRequest.id });
-      } else if (!isFriend) {
-        requestMutation.mutate({ action: 'send' });
-      }
-      return;
-    }
+  const handleMenuAction = () => {
     menuAlert.showAlert(content.unavailableTitle, content.unavailable);
   };
   const closeMenu = () => {
@@ -208,7 +113,7 @@ export function ChatEntryScreen({ userId, appRole }: { userId: string; appRole: 
       : outgoingRequest
         ? 'pending'
         : 'new';
-  const showProfile = () => router.push(APP_ROUTES.publicProfile(appRole, userId));
+  const showProfile = () => router.push(APP_ROUTES.publicProfile('client', userId));
 
   return (
     <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={styles.safeArea}>
@@ -227,7 +132,7 @@ export function ChatEntryScreen({ userId, appRole }: { userId: string; appRole: 
               onPress={() => startCall(userId, 'audio', name)}
               style={styles.headerAction}
             >
-              <ChatGlyph
+              <CallGlyph
                 name="phone"
                 color={isFriend ? colors.textSecondary : colors.border}
                 size={18}
@@ -240,7 +145,7 @@ export function ChatEntryScreen({ userId, appRole }: { userId: string; appRole: 
               onPress={() => startCall(userId, 'video', name)}
               style={styles.headerAction}
             >
-              <ChatGlyph name="video" color={isFriend ? colors.primary : colors.border} size={18} />
+              <CallGlyph name="video" color={isFriend ? colors.primary : colors.border} size={18} />
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -248,7 +153,7 @@ export function ChatEntryScreen({ userId, appRole }: { userId: string; appRole: 
               onPress={() => setMenuVisible(true)}
               style={styles.headerAction}
             >
-              <ChatGlyph name="more" />
+              <AppIcon icon={MoreVerticalIcon} color={colors.textSecondary} size={21} />
             </Pressable>
           </>
         }
@@ -305,22 +210,22 @@ export function ChatEntryScreen({ userId, appRole }: { userId: string; appRole: 
           ) : null}
           {chatStatus === 'friend' ? (
             <Button
-              disabled={conversationMutation.isPending}
-              isLoading={conversationMutation.isPending}
-              label={i18n.t('chat.openConversation')}
-              onPress={() => conversationMutation.mutate()}
+              disabled={openChat.isPending}
+              isLoading={openChat.isPending}
+              label={i18n.t('calls.chat')}
+              onPress={() => openChat.mutate({ userId, name })}
               style={styles.primaryButton}
             />
           ) : (
             <Button
-              disabled={chatStatus === 'pending' || requestMutation.isPending}
+              disabled={requestMutation.isPending}
               isLoading={requestMutation.isPending}
               label={
                 chatStatus === 'pending'
-                  ? content.requestSent
+                  ? i18n.t('social.request.withdraw')
                   : chatStatus === 'incoming'
-                    ? content.acceptRequest
-                    : content.sendRequest
+                    ? i18n.t('social.friends.accept')
+                    : i18n.t('social.request.send')
               }
               onPress={() => {
                 if (incomingRequest) {
@@ -328,11 +233,26 @@ export function ChatEntryScreen({ userId, appRole }: { userId: string; appRole: 
                     action: 'accept',
                     requestId: incomingRequest.id,
                   });
+                } else if (outgoingRequest) {
+                  requestMutation.mutate({ action: 'cancel', requestId: outgoingRequest.id });
                 } else {
-                  requestMutation.mutate({ action: 'send' });
+                  confirmRequest(name, () =>
+                    requestMutation.mutate({ action: 'send', targetUserId: userId }),
+                  );
                 }
               }}
               style={styles.primaryButton}
+            />
+          )}
+          {chatStatus === 'incoming' && incomingRequest && (
+            <Button
+              disabled={requestMutation.isPending}
+              label={i18n.t('social.friends.reject')}
+              onPress={() =>
+                requestMutation.mutate({ action: 'reject', requestId: incomingRequest.id })
+              }
+              style={styles.secondaryButton}
+              variant="outline"
             />
           )}
           <Button
@@ -355,26 +275,13 @@ export function ChatEntryScreen({ userId, appRole }: { userId: string; appRole: 
               style={StyleSheet.absoluteFill}
             />
             <View style={styles.menuPanel}>
-              <MenuRow
-                label={outgoingRequest ? content.menuCancelRequest : content.menuAddFriend}
-                icon="friend"
-                onPress={() => handleMenuAction('addFriend')}
-              />
-              <MenuRow
-                label={content.menuBlock}
-                icon="block"
-                onPress={() => handleMenuAction('block')}
-              />
-              <MenuRow
-                label={content.menuClear}
-                icon="clear"
-                onPress={() => handleMenuAction('clear')}
-              />
+              <MenuRow label={content.menuBlock} icon="block" onPress={handleMenuAction} />
+              <MenuRow label={content.menuClear} icon="clear" onPress={handleMenuAction} />
               <MenuRow
                 label={content.menuDelete}
                 icon="delete"
                 destructive
-                onPress={() => handleMenuAction('delete')}
+                onPress={handleMenuAction}
               />
             </View>
           </View>

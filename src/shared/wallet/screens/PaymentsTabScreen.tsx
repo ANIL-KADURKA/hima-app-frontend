@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { APP_ROUTES } from '@/routes';
+import { AppHeader } from '@/shared/components/AppHeader';
 import { Button } from '@/shared/components/Button';
 import { LoadingIndicator } from '@/shared/components/LoadingIndicator';
 import { Screen } from '@/shared/components/Screen';
@@ -10,7 +11,7 @@ import { colors, radius, spacing, typography } from '@/shared/theme';
 
 type PaymentsTab = 'wallet' | 'transactions';
 
-export function PaymentsTabScreen() {
+export function PaymentsTabScreen({ standalone = false }: { standalone?: boolean } = {}) {
   const router = useRouter();
   const params = useLocalSearchParams<{ tab?: string }>();
   const activeTab: PaymentsTab = params.tab === 'transactions' ? 'transactions' : 'wallet';
@@ -22,30 +23,42 @@ export function PaymentsTabScreen() {
       backgroundColor={colors.background}
       contentContainerStyle={styles.content}
     >
-      <View style={styles.header}>
-        <View style={styles.headerIcon}>
-          <Text style={styles.headerIconText}>₹</Text>
+      {standalone ? (
+        <AppHeader
+          icon="back"
+          title="Payments"
+          onBack={() => {
+            if (router.canGoBack()) router.back();
+            else router.replace(APP_ROUTES.home);
+          }}
+          style={styles.appHeader}
+        />
+      ) : (
+        <View style={styles.header}>
+          <View style={styles.headerIcon}>
+            <Text style={styles.headerIconText}>₹</Text>
+          </View>
+          <View style={styles.headerText}>
+            <Text
+              accessibilityRole="header"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+              style={styles.title}
+            >
+              Payments
+            </Text>
+            <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+              style={styles.subtitle}
+            >
+              Manage your KANYA coins and payment activity
+            </Text>
+          </View>
         </View>
-        <View style={styles.headerText}>
-          <Text
-            accessibilityRole="header"
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.8}
-            style={styles.title}
-          >
-            Payments
-          </Text>
-          <Text
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.8}
-            style={styles.subtitle}
-          >
-            Manage your KANYA coins and payment activity
-          </Text>
-        </View>
-      </View>
+      )}
       <View accessibilityRole="tablist" style={styles.tabs}>
         <TabButton
           label="Wallet"
@@ -106,7 +119,7 @@ function WalletTab() {
     <View style={styles.tabContent}>
       <View style={styles.balanceCard}>
         <View style={styles.coinBadge}>
-          <Text style={styles.coinBadgeText}>H</Text>
+          <Text style={styles.coinBadgeText}>K</Text>
         </View>
         <Text style={styles.balanceLabel}>Available balance</Text>
         <Text style={styles.balance}>{wallet.data?.balance ?? 0} coins</Text>
@@ -180,6 +193,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
     paddingBottom: spacing['2xl'],
   },
+  appHeader: { marginHorizontal: -spacing.lg, marginTop: -spacing.sm, marginBottom: 0 },
   header: { minHeight: 68, flexDirection: 'row', alignItems: 'center' },
   headerIcon: {
     width: 42,
@@ -261,14 +275,6 @@ const styles = StyleSheet.create({
   actionTitle: { ...typography.label, color: colors.secondary, fontSize: 17 },
   actionDescription: { ...typography.body, color: colors.textSecondary, lineHeight: 21 },
   chevron: { color: colors.primary, fontSize: 30 },
-  tip: {
-    gap: spacing.sm,
-    padding: spacing.xl,
-    borderRadius: radius.xl,
-    backgroundColor: colors.secondaryLight,
-  },
-  tipTitle: { ...typography.label, color: colors.secondary, fontSize: 16 },
-  tipText: { ...typography.body, color: colors.textSecondary, lineHeight: 22 },
   messageCard: {
     gap: spacing.lg,
     padding: spacing.xl,

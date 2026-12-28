@@ -12,11 +12,6 @@ export function getCounterpartyName(entry: CallHistoryEntry): string {
   );
 }
 
-export function getInitials(name: string): string {
-  const words = name.trim().split(/\s+/).slice(0, 2);
-  return words.map((word) => word[0]?.toLocaleUpperCase() ?? '').join('');
-}
-
 export function formatCallDate(createdAt: string): string {
   return new Intl.DateTimeFormat('en-GB', {
     day: '2-digit',

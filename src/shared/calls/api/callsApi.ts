@@ -1,4 +1,5 @@
 import type { AuthSession } from '@/auth/types/session';
+import { readDirectoryUser, type DirectoryUser } from '@/shared/social/api/socialApi';
 import {
   ApiRequestError,
   getAuthenticatedJson,
@@ -16,33 +17,13 @@ export type CallHistoryEntry = {
   direction: 'incoming' | 'outgoing' | 'group';
   durationSeconds: number;
   createdAt: string;
-  counterparty: {
-    id: string;
-    fullName: string | null;
-    username: string | null;
-  } | null;
+  counterparty: DirectoryUser | null;
 };
 
 function readCallHistoryEntry(value: JsonValue): CallHistoryEntry | null {
   if (!isJsonRecord(value)) return null;
-  const counterparty = value.counterparty;
-
-  let parsedCounterparty: CallHistoryEntry['counterparty'] = null;
-  if (counterparty !== null) {
-    if (!isJsonRecord(counterparty)) return null;
-    if (
-      typeof counterparty.id !== 'string' ||
-      (typeof counterparty.full_name !== 'string' && counterparty.full_name !== null) ||
-      (typeof counterparty.user_name !== 'string' && counterparty.user_name !== null)
-    ) {
-      return null;
-    }
-    parsedCounterparty = {
-      id: counterparty.id,
-      fullName: counterparty.full_name,
-      username: counterparty.user_name,
-    };
-  }
+  const parsedCounterparty = readDirectoryUser(value.counterparty);
+  if (value.counterparty !== null && !parsedCounterparty) return null;
 
   if (
     typeof value.id !== 'string' ||

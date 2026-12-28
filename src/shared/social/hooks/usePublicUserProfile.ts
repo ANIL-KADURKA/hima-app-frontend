@@ -6,22 +6,15 @@ import { AUTH_QUERY_KEYS } from '@/auth/constants/query';
 import { useAuthSession } from '@/auth/hooks/useAuthSession';
 import type { AuthSession } from '@/auth/types/session';
 import {
-  cancelFriendRequest,
   followUser,
-  getFriendRequests,
-  getFriends,
   getFollowing,
   getPublicUserProfile,
-  respondToFriendRequest,
-  sendFriendRequest,
   unfollowUser,
-  type FriendRequest,
 } from '@/shared/social/api/socialApi';
+import { useFriendConnections } from '@/shared/social/hooks/useFriendConnections';
 import { SOCIAL_QUERY_KEYS } from '@/shared/social/queryKeys';
 import { getPrivateNoteKey } from '@/shared/social/utils/publicProfile';
 import type { AuthSessionUpdateHandler } from '@/shared/api/apiClient';
-
-type RequestAction = 'send' | 'cancel' | 'accept';
 
 export function usePublicUserProfile(targetUserId: string) {
   const queryClient = useQueryClient();
@@ -44,31 +37,13 @@ export function usePublicUserProfile(targetUserId: string) {
     queryFn: () => getPublicUserProfile(requireSession(), targetUserId, updateSession),
     enabled: Boolean(session && targetUserId),
   });
-  const friendsQuery = useQuery({
-    queryKey: SOCIAL_QUERY_KEYS.friends(viewerId),
-    queryFn: () => getFriends(requireSession(), updateSession),
-    enabled: Boolean(session && targetUserId),
-    staleTime: 30_000,
-  });
+  const { friendsQuery, incomingQuery, outgoingQuery, requestMutation } = useFriendConnections();
   const followingQuery = useQuery({
     queryKey: SOCIAL_QUERY_KEYS.following(viewerId),
     queryFn: () => getFollowing(requireSession(), updateSession),
     enabled: Boolean(session && targetUserId),
     staleTime: 30_000,
   });
-  const outgoingQuery = useQuery({
-    queryKey: SOCIAL_QUERY_KEYS.requests(viewerId, 'outgoing'),
-    queryFn: () => getFriendRequests(requireSession(), 'outgoing', updateSession),
-    enabled: Boolean(session && targetUserId),
-    staleTime: 30_000,
-  });
-  const incomingQuery = useQuery({
-    queryKey: SOCIAL_QUERY_KEYS.requests(viewerId, 'incoming'),
-    queryFn: () => getFriendRequests(requireSession(), 'incoming', updateSession),
-    enabled: Boolean(session && targetUserId),
-    staleTime: 30_000,
-  });
-
   const noteQuery = useQuery({
     queryKey: SOCIAL_QUERY_KEYS.privateNote(viewerId, targetUserId),
     queryFn: () => {
@@ -86,41 +61,6 @@ export function usePublicUserProfile(targetUserId: string) {
     },
     onSuccess: (note) => {
       queryClient.setQueryData(SOCIAL_QUERY_KEYS.privateNote(viewerId, targetUserId), note);
-    },
-  });
-  const requestMutation = useMutation({
-    mutationFn: async ({
-      action,
-      requestId,
-    }: {
-      action: RequestAction;
-      requestId?: string;
-    }): Promise<FriendRequest | null> => {
-      const activeSession = requireSession();
-      if (action === 'send') {
-        return sendFriendRequest(activeSession, targetUserId, updateSession);
-      }
-      if (!requestId) throw new Error('A friend request ID is required.');
-      if (action === 'cancel') {
-        await cancelFriendRequest(activeSession, requestId, updateSession);
-        return null;
-      }
-      return respondToFriendRequest(activeSession, requestId, 'accept', updateSession);
-    },
-    onSuccess: (request, variables) => {
-      if (variables.action === 'send' && request) {
-        queryClient.setQueryData<FriendRequest[]>(
-          SOCIAL_QUERY_KEYS.requests(viewerId, 'outgoing'),
-          (existing) => [request, ...(existing ?? [])],
-        );
-      }
-      void queryClient.invalidateQueries({
-        queryKey: SOCIAL_QUERY_KEYS.requests(viewerId, 'outgoing'),
-      });
-      void queryClient.invalidateQueries({
-        queryKey: SOCIAL_QUERY_KEYS.requests(viewerId, 'incoming'),
-      });
-      void queryClient.invalidateQueries({ queryKey: SOCIAL_QUERY_KEYS.friends(viewerId) });
     },
   });
   const followMutation = useMutation({

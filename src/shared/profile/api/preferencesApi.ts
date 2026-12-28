@@ -12,6 +12,8 @@ export type UserPreferences = {
   notificationEnabled: boolean;
   soundEnabled: boolean;
   dndEnabled: boolean;
+  audioCallsEnabled: boolean | null;
+  videoCallsEnabled: boolean | null;
   dndUntil: string | null;
 };
 
@@ -29,6 +31,10 @@ function readUserPreferences(value: JsonValue): UserPreferences {
     notificationEnabled: value.notification_enabled,
     soundEnabled: value.sound_enabled,
     dndEnabled: value.dnd_enabled,
+    audioCallsEnabled:
+      typeof value.audio_calls_enabled === 'boolean' ? value.audio_calls_enabled : null,
+    videoCallsEnabled:
+      typeof value.video_calls_enabled === 'boolean' ? value.video_calls_enabled : null,
     dndUntil: value.dnd_until,
   };
 }
@@ -51,6 +57,21 @@ export async function updateDoNotDisturb(
     '/users/me/preferences/',
     onSessionUpdate,
     { method: 'PATCH', body: { dnd_enabled: enabled } },
+  );
+  return readUserPreferences(response);
+}
+
+export async function updateCallAvailability(
+  session: AuthSession,
+  availability: { type: 'audio' | 'video'; enabled: boolean },
+  onSessionUpdate: AuthSessionUpdateHandler,
+): Promise<UserPreferences> {
+  const field = availability.type === 'audio' ? 'audio_calls_enabled' : 'video_calls_enabled';
+  const response = await requestAuthenticatedJson(
+    session,
+    '/users/me/preferences/',
+    onSessionUpdate,
+    { method: 'PATCH', body: { [field]: availability.enabled } },
   );
   return readUserPreferences(response);
 }

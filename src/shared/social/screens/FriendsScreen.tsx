@@ -18,8 +18,10 @@ import { Button } from '@/shared/components/Button';
 import { i18n } from '@/shared/i18n';
 import type { DirectoryUser, FriendRequest } from '@/shared/social/api/socialApi';
 import { PersonCard, socialPersonActionStyles } from '@/shared/social/components/PersonCard';
+import { useOpenFriendChat } from '@/shared/social/hooks/useOpenFriendChat';
 import { useFriendsData } from '@/shared/social/hooks/useFriendsData';
 import { getDirectorySearchText } from '@/shared/social/utils/discovery';
+import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
 import type { FriendsTab } from '@/shared/social/utils/friends';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
@@ -44,7 +46,6 @@ const content = {
   accept: i18n.t('social.friends.accept'),
   reject: i18n.t('social.friends.reject'),
   unfollow: i18n.t('social.friends.unfollow'),
-  pending: i18n.t('social.friends.pending'),
   actionFailed: i18n.t('social.actionFailed'),
 } as const;
 
@@ -78,6 +79,7 @@ function FilterTab({
 
 export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
   const router = useRouter();
+  const openChat = useOpenFriendChat();
   const [activeTab, setActiveTab] = useState<FriendsTab>('friends');
   const [searchText, setSearchText] = useState('');
   const {
@@ -85,10 +87,15 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
     followingQuery,
     incomingRequestsQuery,
     sentRequestsQuery,
-    respondMutation,
+    requestMutation,
     unfollowMutation,
     activeQuery,
   } = useFriendsData(activeTab);
+  const tabCounts: Partial<Record<FriendsTab, number>> = {
+    friends: friendsQuery.data?.length,
+    requests: incomingRequestsQuery.data?.length,
+    sent: sentRequestsQuery.data?.length,
+  };
 
   const people = useMemo(() => {
     if (activeTab === 'requests') {
@@ -132,16 +139,16 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
         <View style={styles.requestActions}>
           <Pressable
             accessibilityRole="button"
-            disabled={respondMutation.isPending}
-            onPress={() => respondMutation.mutate({ requestId: request.id, action: 'accept' })}
+            disabled={requestMutation.isPending}
+            onPress={() => requestMutation.mutate({ requestId: request.id, action: 'accept' })}
             style={socialPersonActionStyles.button}
           >
             <Text style={socialPersonActionStyles.buttonLabel}>{content.accept}</Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            disabled={respondMutation.isPending}
-            onPress={() => respondMutation.mutate({ requestId: request.id, action: 'reject' })}
+            disabled={requestMutation.isPending}
+            onPress={() => requestMutation.mutate({ requestId: request.id, action: 'reject' })}
             style={[socialPersonActionStyles.button, socialPersonActionStyles.secondaryButton]}
           >
             <Text
@@ -154,6 +161,19 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
             </Text>
           </Pressable>
         </View>
+      ) : activeTab === 'sent' && request ? (
+        <Pressable
+          accessibilityRole="button"
+          disabled={requestMutation.isPending}
+          onPress={() => requestMutation.mutate({ action: 'cancel', requestId: request.id })}
+          style={[socialPersonActionStyles.button, socialPersonActionStyles.secondaryButton]}
+        >
+          <Text
+            style={[socialPersonActionStyles.buttonLabel, socialPersonActionStyles.secondaryLabel]}
+          >
+            {i18n.t('social.request.withdraw')}
+          </Text>
+        </Pressable>
       ) : activeTab === 'favourites' ? (
         <Pressable
           accessibilityRole="button"
@@ -170,11 +190,13 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
       ) : activeTab === 'friends' ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={i18n.t('chat.openConversation')}
-          onPress={() => router.push(APP_ROUTES.chat(appRole, item.user.id))}
-          style={styles.chatAction}
+          disabled={openChat.isPending}
+          onPress={() =>
+            openChat.mutate({ userId: item.user.id, name: getUserDisplayName(item.user) })
+          }
+          style={socialPersonActionStyles.button}
         >
-          <CallGlyph name="chat" />
+          <Text style={socialPersonActionStyles.buttonLabel}>{i18n.t('calls.chat')}</Text>
         </Pressable>
       ) : null;
 
@@ -182,7 +204,6 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
       <PersonCard
         actions={actions}
         onPress={() => router.push(APP_ROUTES.publicProfile(appRole, item.user.id))}
-        status={activeTab === 'sent' ? content.pending : undefined}
         user={item.user}
       />
     );
@@ -196,7 +217,7 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
         : activeTab === 'requests'
           ? content.emptyRequests
           : content.emptySent;
-  const actionFailed = respondMutation.isError || unfollowMutation.isError;
+  const actionFailed = requestMutation.isError || unfollowMutation.isError;
   const showEmpty = activeQuery.isPending || activeQuery.isError || visiblePeople.length === 0;
 
   return (
@@ -232,17 +253,20 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
         style={styles.tabRow}
         contentContainerStyle={styles.tabs}
       >
-        {tabs.map((tab) => (
-          <FilterTab
-            key={tab.id}
-            label={tab.label}
-            selected={activeTab === tab.id}
-            onPress={() => {
-              setActiveTab(tab.id);
-              setSearchText('');
-            }}
-          />
-        ))}
+        {tabs.map((tab) => {
+          const count = tabCounts[tab.id];
+          return (
+            <FilterTab
+              key={tab.id}
+              label={count === undefined ? tab.label : `${tab.label} (${count})`}
+              selected={activeTab === tab.id}
+              onPress={() => {
+                setActiveTab(tab.id);
+                setSearchText('');
+              }}
+            />
+          );
+        })}
       </ScrollView>
       <View style={styles.searchContainer}>
         <TextInput
@@ -291,14 +315,6 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
 }
 
 const styles = StyleSheet.create({
-  chatAction: {
-    width: 48,
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.full,
-    backgroundColor: colors.primaryLight,
-  },
   safeArea: {
     flex: 1,
     backgroundColor: colors.surface,
