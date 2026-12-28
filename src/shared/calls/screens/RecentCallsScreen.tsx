@@ -9,9 +9,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
 
-import { APP_ROUTES } from '@/routes';
 import { useOpenFriendChat } from '@/shared/social/hooks/useOpenFriendChat';
 import { Button } from '@/shared/components/Button';
 import { useStartCall } from '@/shared/calls/hooks/useStartCall';
@@ -26,8 +24,7 @@ import { filterCallHistory, getCounterpartyName } from '@/shared/calls/utils/cal
 import type { CallHistoryCategory } from '@/shared/calls/api/callsApi';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
-export function RecentCallsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
-  const router = useRouter();
+export function RecentCallsScreen() {
   const openChat = useOpenFriendChat();
   const { startCall, isStarting } = useStartCall();
   const [activeFilter, setActiveFilter] = useState<CallFilter>('all');
@@ -170,11 +167,7 @@ export function RecentCallsScreen({ appRole }: { appRole: 'client' | 'creator' }
             onChat={() => {
               const counterpartyId = item.counterparty?.id;
               if (!counterpartyId) return;
-              if (appRole === 'creator') {
-                openChat.mutate({ userId: counterpartyId, name: getCounterpartyName(item) });
-              } else {
-                router.push(APP_ROUTES.clientChat(counterpartyId));
-              }
+              openChat.mutate({ userId: counterpartyId, name: getCounterpartyName(item) });
             }}
           />
         )}

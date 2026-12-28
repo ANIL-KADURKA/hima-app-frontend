@@ -26,14 +26,13 @@ export const APP_ROUTES = {
   editProfile: '/client/edit-profile',
   creatorEditProfile: '/creator/edit-profile',
   appLanguage: '/app-language' as Href,
+  blocklist: '/blocklist' as Href,
   accountManagement: '/account-management' as Href,
   editInterests: '/interests?mode=edit' as Href,
   publicProfile: (role: 'client' | 'creator', userId: string) =>
     role === 'client'
       ? ({ pathname: '/client/user/[userId]', params: { userId } } as const)
       : ({ pathname: '/creator/user/[userId]', params: { userId } } as const),
-  clientChat: (userId: string) =>
-    ({ pathname: '/client/chat/[userId]', params: { userId } }) as const,
   conversation: (conversationId: string, participantId: string, name: string) =>
     ({
       pathname: '/conversation/[conversationId]',

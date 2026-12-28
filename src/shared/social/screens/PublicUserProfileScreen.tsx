@@ -105,7 +105,7 @@ export function PublicUserProfileScreen({ userId }: PublicUserProfileScreenProps
             }
             onCancelRequest={(requestId) => requestMutation.mutate({ action: 'cancel', requestId })}
           />
-          <PublicProfileSettings />
+          <PublicProfileSettings userId={userId} name={name} />
         </View>
       </ScrollView>
     </SafeAreaView>

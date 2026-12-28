@@ -7,18 +7,15 @@ import {
   Text,
   View,
 } from 'react-native';
-import { useIsFocused, useRouter } from 'expo-router';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'expo-router';
 
-import { AUTH_QUERY_KEYS } from '@/auth/constants/query';
-import { useAuthSession } from '@/auth/hooks/useAuthSession';
 import { APP_ROUTES } from '@/routes';
 import { CallGlyph } from '@/shared/calls/components/CallGlyph';
 import { Button } from '@/shared/components/Button';
 import { i18n } from '@/shared/i18n';
-import { getConversationInbox, type InboxConversation } from '@/shared/social/api/chatApi';
+import { useConversationInbox } from '@/shared/social/hooks/useConversationInbox';
+import type { InboxConversation } from '@/shared/social/api/chatApi';
 import { DirectoryPortrait } from '@/shared/social/components/DirectoryPortrait';
-import { SOCIAL_QUERY_KEYS } from '@/shared/social/queryKeys';
 import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
@@ -38,20 +35,7 @@ function conversationTitle(item: InboxConversation) {
 
 export function ConversationInbox({ search }: { search: string }) {
   const router = useRouter();
-  const focused = useIsFocused();
-  const queryClient = useQueryClient();
-  const { data: session } = useAuthSession();
-  const query = useQuery({
-    queryKey: SOCIAL_QUERY_KEYS.inbox(session?.user.id),
-    queryFn: () => {
-      if (!session) throw new Error('An authenticated session is required.');
-      return getConversationInbox(session, (next) =>
-        queryClient.setQueryData(AUTH_QUERY_KEYS.session, next),
-      );
-    },
-    enabled: Boolean(session && focused),
-    refetchInterval: 6000,
-  });
+  const { query, viewerId } = useConversationInbox();
   const needle = search.trim().toLocaleLowerCase();
   const conversations = (query.data ?? []).filter((item) => {
     const searchable = [
@@ -108,7 +92,7 @@ export function ConversationInbox({ search }: { search: string }) {
           ? message.text?.trim() || i18n.t('chat.inbox.media')
           : i18n.t('chat.inbox.preview');
         const preview =
-          message && message.senderId === session?.user.id
+          message && message.senderId === viewerId
             ? i18n.t('chat.inbox.you', { message: summary })
             : summary;
         const unreadLabel = item.unreadCount

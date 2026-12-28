@@ -1,4 +1,7 @@
 import type { ReactNode } from 'react';
+import { useRouter } from 'expo-router';
+
+import { APP_ROUTES } from '@/routes';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { useAppAlert } from '@/shared/AlertProvider';
@@ -83,6 +86,7 @@ export function ProfileHomeScreen({
   onManageAppLanguage?: () => void;
   onManageAccount?: () => void;
 }) {
+  const router = useRouter();
   const showAlert = useAppAlert();
   const { user, preferencesQuery, dndMutation, dndSaveError, dndEnabled, toggleDnd } =
     useProfilePreferences();
@@ -225,7 +229,13 @@ export function ProfileHomeScreen({
           {settings.map((item) => (
             <View key={item.icon}>
               <View style={styles.separator} />
-              <SettingRow item={item} onPress={() => showUnavailable(item.title)} />
+              <SettingRow
+                item={item}
+                onPress={() => {
+                  if (item.icon === 'block') router.push(APP_ROUTES.blocklist);
+                  else showUnavailable(item.title);
+                }}
+              />
             </View>
           ))}
           {onManageAccount ? (

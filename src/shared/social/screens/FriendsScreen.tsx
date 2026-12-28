@@ -18,10 +18,11 @@ import { Button } from '@/shared/components/Button';
 import { i18n } from '@/shared/i18n';
 import type { DirectoryUser, FriendRequest } from '@/shared/social/api/socialApi';
 import { PersonCard, socialPersonActionStyles } from '@/shared/social/components/PersonCard';
+import { useConversationInbox } from '@/shared/social/hooks/useConversationInbox';
 import { useOpenFriendChat } from '@/shared/social/hooks/useOpenFriendChat';
 import { useFriendsData } from '@/shared/social/hooks/useFriendsData';
 import { getDirectorySearchText } from '@/shared/social/utils/discovery';
-import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
+import { getContactDisplayName } from '@/shared/social/utils/publicProfile';
 import type { FriendsTab } from '@/shared/social/utils/friends';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
@@ -82,6 +83,19 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
   const openChat = useOpenFriendChat();
   const [activeTab, setActiveTab] = useState<FriendsTab>('friends');
   const [searchText, setSearchText] = useState('');
+  const { query: inbox } = useConversationInbox(activeTab === 'friends');
+  const directChats = useMemo(
+    () =>
+      new Map(
+        (inbox.data ?? []).flatMap((chat) => {
+          const participant = chat.participants[0];
+          return chat.conversationType === 'one_to_one' && participant
+            ? [[participant.id, chat] as const]
+            : [];
+        }),
+      ),
+    [inbox.data],
+  );
   const {
     friendsQuery,
     followingQuery,
@@ -124,6 +138,7 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
     return people.filter(
       (person) =>
         !query ||
+        getContactDisplayName(person.user).toLocaleLowerCase().includes(query) ||
         getDirectorySearchText(person.user.fullName, person.user.username).includes(query),
     );
   }, [people, searchText]);
@@ -134,6 +149,10 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
     item: { user: DirectoryUser; request: FriendRequest | null };
   }) {
     const request = item.request;
+    const name = getContactDisplayName(item.user);
+    const conversation = directChats.get(item.user.id);
+    const unreadCount = conversation?.unreadCount ?? 0;
+    const chatLabel = `${i18n.t('calls.chat')}, ${name}`;
     const actions =
       activeTab === 'requests' && request !== null ? (
         <View style={styles.requestActions}>
@@ -190,13 +209,26 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
       ) : activeTab === 'friends' ? (
         <Pressable
           accessibilityRole="button"
-          disabled={openChat.isPending}
-          onPress={() =>
-            openChat.mutate({ userId: item.user.id, name: getUserDisplayName(item.user) })
+          accessibilityLabel={
+            unreadCount > 0
+              ? `${chatLabel}, ${i18n.t('chat.inbox.unread', { count: unreadCount })}`
+              : chatLabel
           }
-          style={socialPersonActionStyles.button}
+          disabled={openChat.isPending}
+          onPress={() => {
+            if (conversation) {
+              router.push(APP_ROUTES.conversation(conversation.id, item.user.id, name));
+            } else {
+              openChat.mutate({ userId: item.user.id, name });
+            }
+          }}
+          style={[socialPersonActionStyles.iconButton, unreadCount > 0 && styles.unreadBubble]}
         >
-          <Text style={socialPersonActionStyles.buttonLabel}>{i18n.t('calls.chat')}</Text>
+          {unreadCount > 0 ? (
+            <Text style={styles.unreadCount}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
+          ) : (
+            <CallGlyph name="chat" size={21} color={colors.primaryDark} />
+          )}
         </Pressable>
       ) : null;
 
@@ -315,6 +347,8 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
 }
 
 const styles = StyleSheet.create({
+  unreadBubble: { backgroundColor: colors.primaryDark },
+  unreadCount: { ...typography.label, color: colors.textOnPrimary, fontWeight: '800' },
   safeArea: {
     flex: 1,
     backgroundColor: colors.surface,
