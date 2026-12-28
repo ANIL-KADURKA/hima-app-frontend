@@ -10,6 +10,9 @@ type AppHeaderProps = {
   subtitle?: string;
   icon: 'back' | ReactNode;
   onBack?: () => void;
+  onTitlePress?: () => void;
+  titleAccessibilityLabel?: string;
+  titleLeading?: ReactNode;
   backDisabled?: boolean;
   right?: ReactNode;
   variant?: 'default' | 'primary';
@@ -21,6 +24,9 @@ export function AppHeader({
   subtitle,
   icon,
   onBack,
+  onTitlePress,
+  titleAccessibilityLabel,
+  titleLeading,
   backDisabled = false,
   right,
   variant = 'default',
@@ -30,6 +36,38 @@ export function AppHeader({
   const onPrimary = variant === 'primary';
   const iconColor = onPrimary ? colors.surface : colors.secondary;
   const iconContent = icon === 'back' ? <AppBackIcon color={iconColor} /> : icon;
+
+  const copy = (
+    <>
+      <Text
+        accessibilityRole={onTitlePress ? undefined : 'header'}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}
+        style={[styles.title, onPrimary && styles.primaryText]}
+      >
+        {title}
+      </Text>
+      {subtitle ? (
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          style={[styles.subtitle, onPrimary && styles.primarySubtitle]}
+        >
+          {subtitle}
+        </Text>
+      ) : null}
+    </>
+  );
+  const titleContent = titleLeading ? (
+    <View style={styles.titleRow}>
+      {titleLeading}
+      <View style={styles.titleCopy}>{copy}</View>
+    </View>
+  ) : (
+    copy
+  );
 
   return (
     <View style={[styles.header, onPrimary && styles.primaryHeader, style]}>
@@ -54,27 +92,18 @@ export function AppHeader({
           {iconContent}
         </View>
       )}
-      <View style={styles.copy}>
-        <Text
-          accessibilityRole="header"
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.8}
-          style={[styles.title, onPrimary && styles.primaryText]}
+      {onTitlePress ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={titleAccessibilityLabel ?? title}
+          onPress={onTitlePress}
+          style={({ pressed }) => [styles.copy, styles.titleButton, pressed && styles.pressed]}
         >
-          {title}
-        </Text>
-        {subtitle ? (
-          <Text
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.8}
-            style={[styles.subtitle, onPrimary && styles.primarySubtitle]}
-          >
-            {subtitle}
-          </Text>
-        ) : null}
-      </View>
+          {titleContent}
+        </Pressable>
+      ) : (
+        <View style={styles.copy}>{titleContent}</View>
+      )}
       {right ? <View style={styles.right}>{right}</View> : null}
     </View>
   );
@@ -96,13 +125,16 @@ const styles = StyleSheet.create({
     height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.lg,
+    borderRadius: radius.full,
   },
   backIcon: { backgroundColor: colors.secondaryLight },
   normalIcon: { backgroundColor: colors.secondary },
   primaryIcon: { backgroundColor: 'rgba(255, 255, 255, 0.16)' },
   pressed: { opacity: 0.55 },
   copy: { flex: 1, gap: 1, marginLeft: spacing.md },
+  titleButton: { minHeight: 44, justifyContent: 'center' },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  titleCopy: { flex: 1, minWidth: 0 },
   title: { ...typography.heading, color: colors.text, fontSize: 20, lineHeight: 26 },
   subtitle: { ...typography.caption, color: colors.textSecondary, fontSize: 13 },
   primaryText: { color: colors.surface },

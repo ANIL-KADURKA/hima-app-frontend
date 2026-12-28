@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { i18n } from '@/shared/i18n';
 import { Button } from '@/shared/components/Button';
 import type { FriendRequest } from '@/shared/social/api/socialApi';
 import { publicProfileContent as content } from '@/shared/social/content/publicProfile';
@@ -18,6 +19,7 @@ type PublicProfileConnectionActionsProps = {
   onStartChat: () => void;
   onSendRequest: () => void;
   onAcceptRequest: (requestId: string) => void;
+  onDeclineRequest: (requestId: string) => void;
   onCancelRequest: (requestId: string) => void;
 };
 
@@ -34,22 +36,25 @@ export function PublicProfileConnectionActions({
   onStartChat,
   onSendRequest,
   onAcceptRequest,
+  onDeclineRequest,
   onCancelRequest,
 }: PublicProfileConnectionActionsProps) {
   const primaryLabel = isFriend
-    ? content.startChat
+    ? i18n.t('calls.chat')
     : incomingRequest
-      ? content.acceptRequest
+      ? i18n.t('social.friends.accept')
       : outgoingRequest
-        ? content.requestSent
-        : content.sendRequest;
+        ? i18n.t('social.request.withdraw')
+        : i18n.t('social.request.send');
 
   function handlePrimaryAction() {
     if (isFriend) {
       onStartChat();
     } else if (incomingRequest) {
       onAcceptRequest(incomingRequest.id);
-    } else if (!outgoingRequest) {
+    } else if (outgoingRequest) {
+      onCancelRequest(outgoingRequest.id);
+    } else {
       onSendRequest();
     }
   }
@@ -76,20 +81,18 @@ export function PublicProfileConnectionActions({
       ) : null}
 
       <Button
-        disabled={isLoading || hasLoadError || isRequestPending || Boolean(outgoingRequest)}
+        disabled={isLoading || hasLoadError || isRequestPending}
         isLoading={isRequestPending}
         label={primaryLabel}
-        loadingLabel={content.sendRequest}
         onPress={handlePrimaryAction}
         style={styles.primaryAction}
         variant={outgoingRequest ? 'outline' : 'primary'}
       />
-      {outgoingRequest ? (
+      {!isFriend && incomingRequest ? (
         <Button
-          disabled={isRequestPending}
-          isLoading={isRequestPending}
-          label={content.cancelRequest}
-          onPress={() => onCancelRequest(outgoingRequest.id)}
+          disabled={isLoading || hasLoadError || isRequestPending}
+          label={i18n.t('social.friends.reject')}
+          onPress={() => onDeclineRequest(incomingRequest.id)}
           style={styles.secondaryAction}
           variant="outline"
         />

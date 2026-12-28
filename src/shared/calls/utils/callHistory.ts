@@ -1,5 +1,6 @@
 import type { CallHistoryEntry } from '@/shared/calls/api/callsApi';
 import { recentCallsContent } from '@/shared/calls/content/recentCalls';
+import { getContactDisplayName } from '@/shared/social/utils/publicProfile';
 
 export type CallFilter = 'all' | 'missed' | 'talkTime';
 export type TalkTimeRange = 7 | 15 | 30;
@@ -7,14 +8,7 @@ export type TalkTimeRange = 7 | 15 | 30;
 export const talkTimeRanges: TalkTimeRange[] = [7, 15, 30];
 
 export function getCounterpartyName(entry: CallHistoryEntry): string {
-  return (
-    entry.counterparty?.username || entry.counterparty?.fullName || recentCallsContent.unknownCaller
-  );
-}
-
-export function getInitials(name: string): string {
-  const words = name.trim().split(/\s+/).slice(0, 2);
-  return words.map((word) => word[0]?.toLocaleUpperCase() ?? '').join('');
+  return getContactDisplayName(entry.counterparty, recentCallsContent.unknownCaller);
 }
 
 export function formatCallDate(createdAt: string): string {

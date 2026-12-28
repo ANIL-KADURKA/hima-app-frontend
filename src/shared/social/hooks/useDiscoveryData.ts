@@ -1,19 +1,16 @@
 import { useCallback } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { AUTH_QUERY_KEYS } from '@/auth/constants/query';
 import { useAuthSession } from '@/auth/hooks/useAuthSession';
 import type { AuthSession } from '@/auth/types/session';
 import {
   getDirectoryUsers,
-  getFriendRequests,
-  getFriends,
   getInterestCategories,
   getMyInterestCategories,
-  sendFriendRequest,
   type DirectoryRole,
-  type FriendRequest,
 } from '@/shared/social/api/socialApi';
+import { useFriendConnections } from '@/shared/social/hooks/useFriendConnections';
 import { SOCIAL_QUERY_KEYS } from '@/shared/social/queryKeys';
 import { getDiscoveryFilterKey, type DiscoveryFilter } from '@/shared/social/utils/discovery';
 import type { AuthSessionUpdateHandler } from '@/shared/api/apiClient';
@@ -47,18 +44,12 @@ export function useDiscoveryData(role: DirectoryRole, activeFilter: DiscoveryFil
     staleTime: 0,
     refetchOnMount: 'always',
   });
-  const friendsQuery = useQuery({
-    queryKey: SOCIAL_QUERY_KEYS.friends(userId),
-    queryFn: () => getFriends(requireSession(), updateSession),
-    enabled: Boolean(session),
-    staleTime: 30_000,
-  });
-  const outgoingRequestsQuery = useQuery({
-    queryKey: SOCIAL_QUERY_KEYS.requests(userId, 'outgoing'),
-    queryFn: () => getFriendRequests(requireSession(), 'outgoing', updateSession),
-    enabled: Boolean(session),
-    staleTime: 30_000,
-  });
+  const {
+    friendsQuery,
+    incomingQuery,
+    outgoingQuery: outgoingRequestsQuery,
+    requestMutation,
+  } = useFriendConnections();
   const filterKey = getDiscoveryFilterKey(activeFilter);
   const directoryQuery = useQuery({
     queryKey: SOCIAL_QUERY_KEYS.directory(userId, role, filterKey),
@@ -77,25 +68,12 @@ export function useDiscoveryData(role: DirectoryRole, activeFilter: DiscoveryFil
     staleTime: 30_000,
   });
 
-  const requestMutation = useMutation({
-    mutationFn: (targetUserId: string) =>
-      sendFriendRequest(requireSession(), targetUserId, updateSession),
-    onSuccess: (request) => {
-      queryClient.setQueryData<FriendRequest[]>(
-        SOCIAL_QUERY_KEYS.requests(userId, 'outgoing'),
-        (currentRequests) => [request, ...(currentRequests ?? [])],
-      );
-      void queryClient.invalidateQueries({
-        queryKey: SOCIAL_QUERY_KEYS.requests(userId, 'outgoing'),
-      });
-    },
-  });
-
   return {
     session,
     categoriesQuery,
     selectedCategoriesQuery,
     friendsQuery,
+    incomingQuery,
     outgoingRequestsQuery,
     directoryQuery,
     requestMutation,

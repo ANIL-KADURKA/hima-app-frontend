@@ -14,43 +14,44 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { APP_ROUTES } from '@/routes';
 import { CallGlyph } from '@/shared/calls/components/CallGlyph';
+import { i18n } from '@/shared/i18n';
+import { useConfirmFriendRequest } from '@/shared/social/hooks/useConfirmFriendRequest';
+import { useOpenFriendChat } from '@/shared/social/hooks/useOpenFriendChat';
+import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
+import { IconBubble } from '@/shared/components/IconBubble';
+import { HomeBrandHeader } from '@/shared/components/HomeBrandHeader';
 import { Button } from '@/shared/components/Button';
 import { discoveryContent as content } from '@/shared/social/content/discovery';
 import { ConversationInbox } from '@/shared/social/components/ConversationInbox';
 import { DiscoveryFilterChip } from '@/shared/social/components/DiscoveryFilterChip';
 import { DiscoveryPersonCard } from '@/shared/social/components/DiscoveryPersonCard';
 import { useDiscoveryData } from '@/shared/social/hooks/useDiscoveryData';
-import type { DirectoryRole } from '@/shared/social/api/socialApi';
 import { getDirectorySearchText, type DiscoveryFilter } from '@/shared/social/utils/discovery';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
-export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
+export function DiscoveryScreen() {
   const router = useRouter();
+  const openChat = useOpenFriendChat();
+  const confirmRequest = useConfirmFriendRequest();
   const [activeFilter, setActiveFilter] = useState<DiscoveryFilter>('all');
   const [searchText, setSearchText] = useState('');
   const {
     categoriesQuery,
     selectedCategoriesQuery,
     friendsQuery,
+    incomingQuery,
     outgoingRequestsQuery,
     directoryQuery,
     requestMutation,
-  } = useDiscoveryData(role, activeFilter);
+  } = useDiscoveryData('creators', activeFilter);
 
   const isChatMode = activeFilter === 'chats';
-  const recentCallsRoute = role === 'creators' ? APP_ROUTES.recent : APP_ROUTES.creatorRecent;
 
   function selectFilter(filter: DiscoveryFilter) {
     setSearchText('');
     setActiveFilter(filter);
   }
 
-  const visibleUsers = useMemo(() => {
-    const query = searchText.trim().toLocaleLowerCase();
-    return (directoryQuery.data ?? []).filter(
-      (user) => !query || getDirectorySearchText(user.fullName, user.username).includes(query),
-    );
-  }, [directoryQuery.data, searchText]);
   const orderedCategories = useMemo(() => {
     const selectedIds = new Set(
       (selectedCategoriesQuery.data ?? []).map((category) => category.id),
@@ -65,31 +66,32 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
     () => new Set((friendsQuery.data ?? []).map((user) => user.id)),
     [friendsQuery.data],
   );
-  const requestSentIds = useMemo(
-    () => new Set((outgoingRequestsQuery.data ?? []).map((request) => request.receiver.id)),
+  const outgoingByUser = useMemo(
+    () =>
+      new Map((outgoingRequestsQuery.data ?? []).map((request) => [request.receiver.id, request])),
     [outgoingRequestsQuery.data],
   );
+  const incomingIds = useMemo(
+    () => new Set((incomingQuery.data ?? []).map((request) => request.sender.id)),
+    [incomingQuery.data],
+  );
+  const visibleUsers = useMemo(() => {
+    const query = searchText.trim().toLocaleLowerCase();
+    return (directoryQuery.data ?? []).filter(
+      (user) => !query || getDirectorySearchText(user.fullName, user.username).includes(query),
+    );
+  }, [directoryQuery.data, searchText]);
 
-  const statusLoadFailed = friendsQuery.isError || outgoingRequestsQuery.isError;
-  const statusLoadPending = friendsQuery.isPending || outgoingRequestsQuery.isPending;
+  const statusLoadFailed =
+    friendsQuery.isError || outgoingRequestsQuery.isError || incomingQuery.isError;
+  const statusLoadPending =
+    friendsQuery.isPending || outgoingRequestsQuery.isPending || incomingQuery.isPending;
   const actionFailed = requestMutation.isError;
   const showEmpty = directoryQuery.isPending || directoryQuery.isError || visibleUsers.length === 0;
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
-      <View style={styles.header}>
-        <View style={styles.headerCopy}>
-          <Text
-            accessibilityRole="header"
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            minimumFontScale={0.8}
-            style={styles.title}
-          >
-            {content.home}
-          </Text>
-        </View>
-      </View>
+      <HomeBrandHeader />
 
       <View style={styles.shortcuts}>
         <Pressable
@@ -98,7 +100,9 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
           onPress={() => selectFilter('chats')}
           style={[styles.shortcut, isChatMode && styles.selectedShortcut]}
         >
-          <CallGlyph name="chat" size={22} color={isChatMode ? colors.surface : colors.secondary} />
+          <IconBubble size={34} color={isChatMode ? 'rgba(255, 255, 255, 0.18)' : '#FCE3EF'}>
+            <CallGlyph name="chat" size={20} color={isChatMode ? colors.surface : '#B51D63'} />
+          </IconBubble>
           <Text
             numberOfLines={1}
             adjustsFontSizeToFit
@@ -110,10 +114,12 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          onPress={() => router.navigate(recentCallsRoute)}
+          onPress={() => router.navigate(APP_ROUTES.recent)}
           style={styles.shortcut}
         >
-          <CallGlyph name="phone" size={22} color={colors.secondary} />
+          <IconBubble size={34} color="#E4EEFF">
+            <CallGlyph name="phone" size={20} color="#365EAC" />
+          </IconBubble>
           <Text
             numberOfLines={1}
             adjustsFontSizeToFit
@@ -129,11 +135,9 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
           onPress={() => selectFilter('all')}
           style={[styles.shortcut, !isChatMode && styles.selectedShortcut]}
         >
-          <CallGlyph
-            name="people"
-            size={22}
-            color={isChatMode ? colors.secondary : colors.surface}
-          />
+          <IconBubble size={34} color={isChatMode ? '#E1F3EB' : 'rgba(255, 255, 255, 0.18)'}>
+            <CallGlyph name="people" size={20} color={isChatMode ? '#1F7258' : colors.surface} />
+          </IconBubble>
           <Text
             numberOfLines={1}
             adjustsFontSizeToFit
@@ -213,6 +217,7 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
             onPress={() => {
               void friendsQuery.refetch();
               void outgoingRequestsQuery.refetch();
+              void incomingQuery.refetch();
             }}
             variant="outline"
           />
@@ -252,21 +257,39 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => {
             const isFriend = friendIds.has(item.id);
-            const requestSent = requestSentIds.has(item.id);
+            const outgoing = outgoingByUser.get(item.id);
+            const incoming = incomingIds.has(item.id);
+            const actionLabel = isFriend
+              ? content.chat
+              : outgoing
+                ? i18n.t('social.request.withdraw')
+                : incoming
+                  ? i18n.t('social.request.review')
+                  : i18n.t('social.request.send');
             return (
               <DiscoveryPersonCard
                 user={item}
-                role={role}
+                role="creators"
                 isFriend={isFriend}
-                requestSent={requestSent}
-                requestDisabled={
-                  requestMutation.isPending ||
-                  statusLoadFailed ||
-                  statusLoadPending ||
-                  isFriend ||
-                  requestSent
+                actionLabel={actionLabel}
+                disabled={
+                  isFriend
+                    ? openChat.isPending
+                    : requestMutation.isPending || statusLoadFailed || statusLoadPending
                 }
-                onAddFriend={() => requestMutation.mutate(item.id)}
+                onAction={() => {
+                  if (isFriend) {
+                    openChat.mutate({ userId: item.id, name: getUserDisplayName(item) });
+                  } else if (outgoing) {
+                    requestMutation.mutate({ action: 'cancel', requestId: outgoing.id });
+                  } else if (incoming) {
+                    router.push(APP_ROUTES.publicProfile('client', item.id));
+                  } else {
+                    confirmRequest(getUserDisplayName(item), () =>
+                      requestMutation.mutate({ action: 'send', targetUserId: item.id }),
+                    );
+                  }
+                }}
               />
             );
           }}
@@ -299,22 +322,6 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.surface,
-  },
-  header: {
-    minHeight: 68,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-  },
-  headerCopy: {
-    flex: 1,
-    minWidth: 0,
-  },
-  title: {
-    ...typography.heading,
-    color: colors.primary,
   },
   shortcuts: {
     flexDirection: 'row',

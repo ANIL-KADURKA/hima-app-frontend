@@ -1,7 +1,11 @@
+import ArrowDown01Icon from '@hugeicons/core-free-icons/ArrowDown01Icon';
+import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
+import CheckmarkCircle02Icon from '@hugeicons/core-free-icons/CheckmarkCircle02Icon';
+import Sorting01Icon from '@hugeicons/core-free-icons/Sorting01Icon';
+import { AppIcon } from '@/shared/components/AppIcon';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useMemo, useState, type ReactNode } from 'react';
-import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Button } from '@/shared/components/Button';
 import { AppHeader } from '@/shared/components/AppHeader';
@@ -211,43 +215,23 @@ function SortDropdown({
   );
 }
 
+const historyIcons = {
+  sort: Sorting01Icon,
+  down: ArrowDown01Icon,
+  right: ArrowRight01Icon,
+  check: CheckmarkCircle02Icon,
+};
+
 function HistoryIcon({
   name,
   color,
   size,
 }: {
-  name: 'sort' | 'down' | 'right' | 'check';
+  name: keyof typeof historyIcons;
   color: string;
   size: number;
 }) {
-  return (
-    <Svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke={color}
-      strokeWidth={2.2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      accessible={false}
-    >
-      {name === 'sort' ? (
-        <>
-          <Path d="M8 6h11M8 12h8M8 18h5" />
-          <Path d="m3 7 2-2 2 2M5 5v14" />
-        </>
-      ) : null}
-      {name === 'down' ? <Path d="m7 9 5 5 5-5" /> : null}
-      {name === 'right' ? <Path d="m9 6 6 6-6 6" /> : null}
-      {name === 'check' ? (
-        <>
-          <Circle cx={12} cy={12} r={9} />
-          <Path d="m8 12 2.6 2.6L16.5 9" />
-        </>
-      ) : null}
-    </Svg>
-  );
+  return <AppIcon icon={historyIcons[name]} color={color} size={size} />;
 }
 
 function FilterChip({

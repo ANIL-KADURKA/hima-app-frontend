@@ -1,14 +1,16 @@
-import { useRef, useState } from 'react';
+import Camera01Icon from '@hugeicons/core-free-icons/Camera01Icon';
+import Delete02Icon from '@hugeicons/core-free-icons/Delete02Icon';
+import Image01Icon from '@hugeicons/core-free-icons/Image01Icon';
+import { AppIcon } from '@/shared/components/AppIcon';
+import { useRef } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
-const paths = {
-  camera:
-    'M8 5l2-2h4l2 2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm7.5 8a3.5 3.5 0 1 0-7 0 3.5 3.5 0 0 0 7 0Z',
-  gallery: 'M4 4h16v16H4Zm0 13 5-5 3 3 3-3 5 5m-5-8h.01',
-  remove: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7',
+const icons = {
+  camera: Camera01Icon,
+  gallery: Image01Icon,
+  remove: Delete02Icon,
 };
 
 const choices = [
@@ -17,35 +19,27 @@ const choices = [
   { id: 'remove', label: 'Remove photo' },
 ] as const;
 
-type PhotoAction = keyof typeof paths;
+type PhotoAction = keyof typeof icons;
 
 function PhotoIcon({ name, color }: { name: PhotoAction; color: string }) {
-  return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" accessible={false}>
-      <Path
-        d={paths[name]}
-        fill="none"
-        stroke={color}
-        strokeWidth={1.7}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
-  );
+  return <AppIcon icon={icons[name]} size={20} color={color} />;
 }
 
 export function ProfilePhotoMenu({
+  visible,
+  onVisibilityChange,
   canRemove,
   disabled,
   onPick,
   onRemove,
 }: {
+  visible: boolean;
+  onVisibilityChange: (visible: boolean) => void;
   canRemove: boolean;
   disabled: boolean;
   onPick: (camera: boolean) => void;
   onRemove: () => void;
 }) {
-  const [visible, setVisible] = useState(false);
   const pendingPick = useRef<'gallery' | 'camera' | null>(null);
 
   function onDismiss() {
@@ -56,7 +50,7 @@ export function ProfilePhotoMenu({
 
   function select(action: PhotoAction) {
     if (action === 'remove') {
-      setVisible(false);
+      onVisibilityChange(false);
       onRemove();
       return;
     }
@@ -64,9 +58,9 @@ export function ProfilePhotoMenu({
     if (Platform.OS === 'ios') {
       // Wait for the modal to close before presenting the system picker.
       pendingPick.current = action;
-      setVisible(false);
+      onVisibilityChange(false);
     } else {
-      setVisible(false);
+      onVisibilityChange(false);
       onPick(action === 'camera');
     }
   }
@@ -78,7 +72,7 @@ export function ProfilePhotoMenu({
         accessibilityLabel="Photo options"
         accessibilityState={{ disabled, expanded: visible }}
         disabled={disabled}
-        onPress={() => setVisible(true)}
+        onPress={() => onVisibilityChange(true)}
         style={({ pressed }) => [styles.trigger, (pressed || disabled) && styles.triggerPressed]}
       >
         <PhotoIcon name="camera" color={colors.textOnPrimary} />
@@ -88,13 +82,13 @@ export function ProfilePhotoMenu({
         visible={visible}
         animationType="fade"
         onDismiss={onDismiss}
-        onRequestClose={() => setVisible(false)}
+        onRequestClose={() => onVisibilityChange(false)}
       >
         <View style={styles.overlay}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Dismiss photo options"
-            onPress={() => setVisible(false)}
+            onPress={() => onVisibilityChange(false)}
             style={[StyleSheet.absoluteFill, styles.backdrop]}
           />
           <View accessibilityViewIsModal style={styles.menu}>

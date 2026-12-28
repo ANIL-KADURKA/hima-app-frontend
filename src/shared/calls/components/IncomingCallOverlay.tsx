@@ -11,7 +11,7 @@ import { APP_ROUTES } from '@/routes';
 import { joinCall, rejectCall } from '@/shared/calls/api/callSessionApi';
 import { getCallHistory, type CallHistoryEntry } from '@/shared/calls/api/callsApi';
 import { CallGlyph } from '@/shared/calls/components/CallGlyph';
-import { getInitials } from '@/shared/calls/utils/callHistory';
+import { DirectoryPortrait } from '@/shared/social/components/DirectoryPortrait';
 import { setActiveCallCredentials } from '@/shared/calls/callSessionStore';
 import { i18n } from '@/shared/i18n';
 import { colors, radius, spacing, typography } from '@/shared/theme';
@@ -114,9 +114,12 @@ export function IncomingCallOverlay() {
             <Text accessibilityRole="header" style={styles.title}>
               {text.incoming}
             </Text>
-            <View style={styles.avatar} accessible={false}>
-              <Text style={styles.initials}>{getInitials(callerName)}</Text>
-            </View>
+            <DirectoryPortrait
+              size={74}
+              user={
+                call?.counterparty ?? { id: call?.id ?? '', fullName: callerName, username: null }
+              }
+            />
             <Text numberOfLines={2} style={styles.caller}>
               {callerName}
             </Text>
@@ -196,19 +199,7 @@ const styles = StyleSheet.create({
   title: {
     ...typography.heading,
     color: colors.text,
-  },
-  avatar: {
-    width: 76,
-    height: 76,
-    marginTop: spacing.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.full,
-    backgroundColor: colors.secondaryLight,
-  },
-  initials: {
-    ...typography.heading,
-    color: colors.secondary,
+    marginBottom: spacing.md,
   },
   caller: {
     ...typography.heading,

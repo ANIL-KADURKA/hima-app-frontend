@@ -3,24 +3,10 @@ import { Image, StyleSheet, View } from 'react-native';
 
 import { SvgXml } from 'react-native-svg';
 
+import { KanyaDefaultPortrait } from '@/shared/profile/components/KanyaDefaultPortrait';
 import { renderAvatar } from '@/shared/profile/avatar';
 import type { DirectoryUser } from '@/shared/social/api/socialApi';
 import { colors, radius } from '@/shared/theme';
-
-const portraits = [
-  require('../../../../assets/discover/portrait-1.jpg'),
-  require('../../../../assets/discover/portrait-2.jpg'),
-  require('../../../../assets/discover/portrait-3.jpg'),
-  require('../../../../assets/discover/portrait-4.jpg'),
-] as const;
-
-function getPortraitIndex(userId: string) {
-  let hash = 0;
-  for (const character of userId) {
-    hash = (Math.imul(hash, 31) + character.charCodeAt(0)) >>> 0;
-  }
-  return hash % portraits.length;
-}
 
 export function DirectoryPortrait({
   user,
@@ -55,10 +41,14 @@ export function DirectoryPortrait({
     },
   ];
 
-  if (!usePhoto && xml) {
+  if (!usePhoto) {
     return (
       <View style={style} accessible={false}>
-        <SvgXml xml={xml} width={dimensions} height={dimensions} />
+        {xml ? (
+          <SvgXml xml={xml} width={dimensions} height={dimensions} />
+        ) : (
+          <KanyaDefaultPortrait variant={user.defaultPortrait ?? 'neutral'} size={dimensions} />
+        )}
       </View>
     );
   }
@@ -66,9 +56,9 @@ export function DirectoryPortrait({
   return (
     <Image
       accessible={false}
-      onError={usePhoto ? () => setFailedUrl(photoUrl ?? null) : undefined}
+      onError={() => setFailedUrl(photoUrl ?? null)}
       resizeMode={size || compact ? 'cover' : 'contain'}
-      source={usePhoto ? { uri: photoUrl } : portraits[getPortraitIndex(user.id)]}
+      source={{ uri: photoUrl }}
       style={style}
     />
   );

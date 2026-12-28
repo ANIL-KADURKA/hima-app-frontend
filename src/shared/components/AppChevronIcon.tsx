@@ -1,4 +1,6 @@
-import Svg, { Path } from 'react-native-svg';
+import ArrowLeft01Icon from '@hugeicons/core-free-icons/ArrowLeft01Icon';
+import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
+import { AppIcon } from '@/shared/components/AppIcon';
 
 export function AppChevronIcon({
   color,
@@ -9,16 +11,11 @@ export function AppChevronIcon({
   direction?: 'left' | 'right';
   size?: number;
 }) {
-  const path = direction === 'right' ? 'm9 6 6 6-6 6' : 'm15 6-6 6 6 6';
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" accessible={false}>
-      <Path
-        d={path}
-        stroke={color}
-        strokeWidth={2.2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
+    <AppIcon
+      icon={direction === 'right' ? ArrowRight01Icon : ArrowLeft01Icon}
+      size={size}
+      color={color}
+    />
   );
 }

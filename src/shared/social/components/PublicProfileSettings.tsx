@@ -1,13 +1,18 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
+import { useContactBlock } from '@/shared/social/hooks/useContactBlock';
+import { BlockUserContent } from '@/shared/social/components/BlockUserContent';
+import { i18n } from '@/shared/i18n';
 import { useAppAlert } from '@/shared/AlertProvider';
 import { publicProfileContent as content } from '@/shared/social/content/publicProfile';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
-export function PublicProfileSettings() {
+export function PublicProfileSettings({ userId, name }: { userId: string; name: string }) {
   const showAlert = useAppAlert();
   const [notifyOnline, setNotifyOnline] = useState(false);
+  const [showBlock, setShowBlock] = useState(false);
+  const blockState = useContactBlock(userId);
 
   function showUnavailableMessage() {
     showAlert(content.unavailableTitle, content.unavailable);
@@ -40,18 +45,32 @@ export function PublicProfileSettings() {
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        onPress={showUnavailableMessage}
+        onPress={() => setShowBlock(true)}
         style={styles.actionRow}
       >
         <View style={styles.blockIcon}>
           <Text style={styles.blockGlyph}>×</Text>
         </View>
         <View style={styles.settingCopy}>
-          <Text style={styles.actionText}>{content.block}</Text>
+          <Text style={styles.actionText}>
+            {blockState.blockQuery.data?.scope ? i18n.t('contactBlock.edit') : content.block}
+          </Text>
           <Text style={styles.noteHint}>{content.blockDescription}</Text>
         </View>
         <Text style={styles.chevron}>›</Text>
       </Pressable>
+      <Modal
+        transparent
+        animationType="fade"
+        visible={showBlock}
+        onRequestClose={() => {
+          if (!blockState.changeBlock.isPending) setShowBlock(false);
+        }}
+      >
+        {showBlock && (
+          <BlockUserContent name={name} state={blockState} onDismiss={() => setShowBlock(false)} />
+        )}
+      </Modal>
     </>
   );
 }

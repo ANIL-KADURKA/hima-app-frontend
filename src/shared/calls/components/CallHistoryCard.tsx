@@ -3,7 +3,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { CallHistoryEntry } from '@/shared/calls/api/callsApi';
 import { CallGlyph } from '@/shared/calls/components/CallGlyph';
 import { recentCallsContent as content } from '@/shared/calls/content/recentCalls';
-import { formatCallDate, getCounterpartyName, getInitials } from '@/shared/calls/utils/callHistory';
+import { ContactPortrait } from '@/shared/social/components/ContactPortrait';
+import { DirectoryPortrait } from '@/shared/social/components/DirectoryPortrait';
+import { formatCallDate, getCounterpartyName } from '@/shared/calls/utils/callHistory';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
 export function CallHistoryCard({
@@ -11,11 +13,13 @@ export function CallHistoryCard({
   onCall,
   onChat,
   isStarting,
+  isOpeningChat,
 }: {
   entry: CallHistoryEntry;
   onCall: () => void;
   onChat: () => void;
   isStarting: boolean;
+  isOpeningChat: boolean;
 }) {
   const canContact = Boolean(entry.counterparty?.id);
   const name = getCounterpartyName(entry);
@@ -27,9 +31,11 @@ export function CallHistoryCard({
     <View style={styles.callCard}>
       <View style={styles.personDetails}>
         <View style={styles.avatarRing}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarInitials}>{getInitials(name)}</Text>
-          </View>
+          {entry.counterparty ? (
+            <ContactPortrait user={entry.counterparty} size={46} />
+          ) : (
+            <DirectoryPortrait user={{ id: entry.id, fullName: name, username: null }} size={46} />
+          )}
         </View>
         <View style={styles.callSummary}>
           <Text numberOfLines={1} style={styles.personName}>
@@ -64,9 +70,9 @@ export function CallHistoryCard({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`${content.chat} ${name}`}
-            disabled={!canContact}
+            disabled={!canContact || isOpeningChat}
             onPress={onChat}
-            style={[styles.actionButton, !canContact && styles.disabled]}
+            style={[styles.actionButton, (!canContact || isOpeningChat) && styles.disabled]}
           >
             <CallGlyph name="chat" size={19} />
           </Pressable>
@@ -105,18 +111,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.secondaryLight,
     padding: 2,
-  },
-  avatar: {
-    flex: 1,
-    borderRadius: radius.full,
-    backgroundColor: colors.secondaryLight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarInitials: {
-    ...typography.label,
-    fontSize: 14,
-    color: colors.secondary,
   },
   callSummary: {
     flex: 1,

@@ -1,6 +1,13 @@
+import CallIcon from '@hugeicons/core-free-icons/CallIcon';
+import FavouriteIcon from '@hugeicons/core-free-icons/FavouriteIcon';
+import Infinity01Icon from '@hugeicons/core-free-icons/Infinity01Icon';
+import Message02Icon from '@hugeicons/core-free-icons/Message02Icon';
+import StarIcon from '@hugeicons/core-free-icons/StarIcon';
+import Video01Icon from '@hugeicons/core-free-icons/Video01Icon';
+import { AppIcon } from '@/shared/components/AppIcon';
 import { useId } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import {
   heroFeatures,
   heroDecorations,
@@ -12,50 +19,17 @@ import { brandContent, symbols } from '@/shared/content/common';
 import { KanyaMark } from '@/shared/components/KanyaMark';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
+const featureIcons: Record<HeroIconName, typeof Message02Icon> = {
+  chat: Message02Icon,
+  video: Video01Icon,
+  voice: CallIcon,
+  heart: FavouriteIcon,
+  star: StarIcon,
+  infinity: Infinity01Icon,
+};
+
 function FeatureIcon({ name, color, size }: { name: HeroIconName; color: string; size: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 64 64" accessible={false}>
-      {name === 'chat' && (
-        <>
-          <Path d="M9 9h46v35H27L9 57V9Z" fill={color} />
-          <Path
-            d="M19 22h26M19 30h26"
-            stroke={color === colors.surface ? colors.primary : colors.surface}
-            strokeWidth={4}
-            strokeLinecap="round"
-          />
-        </>
-      )}
-      {name === 'video' && (
-        <>
-          <Rect x={5} y={16} width={37} height={34} rx={8} fill={color} />
-          <Path d="m41 26 17-9v31l-17-9Z" fill={color} />
-          <Circle cx={16} cy={26} r={3} fill={colors.accent} />
-        </>
-      )}
-      {name === 'voice' && (
-        <Path
-          d="M17 5c-5 0-10 7-10 14 0 20 19 40 39 40 7 0 13-5 13-10 0-3-10-10-13-10-3 0-5 6-8 6-6 0-17-11-17-17 0-3 6-5 6-8 0-4-7-15-10-15Z"
-          fill={color}
-        />
-      )}
-      {name === 'heart' && (
-        <Path d="M32 55 10 34C-8 16 17-3 32 14 47-3 72 16 54 34Z" fill={color} />
-      )}
-      {name === 'star' && (
-        <Path d="m32 4 8 18 20 2-15 14 4 21-17-10-17 10 4-21L4 24l20-2Z" fill={color} />
-      )}
-      {name === 'infinity' && (
-        <Path
-          d="M32 32c-8-12-12-15-18-15-16 0-16 30 0 30 6 0 12-7 18-15s12-15 18-15c16 0 16 30 0 30-6 0-10-3-18-15Z"
-          stroke={color}
-          strokeWidth={5}
-          fill="none"
-          strokeLinecap="round"
-        />
-      )}
-    </Svg>
-  );
+  return <AppIcon icon={featureIcons[name]} color={color} size={size} />;
 }
 
 function FeatureTile({ feature, size }: { feature: HeroFeature; size: number }) {

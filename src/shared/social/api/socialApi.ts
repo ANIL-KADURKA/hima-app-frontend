@@ -1,3 +1,4 @@
+import type { DefaultPortraitVariant } from '@/shared/profile/components/KanyaDefaultPortrait';
 import { readAvatarConfig, type ProfileAvatarConfig } from '@/shared/profile/avatar';
 import type { AuthSession } from '@/auth/types/session';
 import {
@@ -13,8 +14,10 @@ export type DirectoryUser = {
   id: string;
   fullName: string | null;
   username: string | null;
+  displayName?: string | null;
   photoUrl?: string | null;
   avatar?: ProfileAvatarConfig | null;
+  defaultPortrait?: DefaultPortraitVariant;
 };
 
 export type PublicUserProfile = DirectoryUser & {
@@ -60,8 +63,20 @@ export function readDirectoryUser(value: JsonValue): DirectoryUser | null {
     id: value.id,
     fullName: value.full_name,
     username: value.user_name,
-    photoUrl: typeof value.profile_photo_url === 'string' ? value.profile_photo_url : null,
-    avatar: readAvatarConfig(value.avatar_config),
+    displayName: typeof value.display_name === 'string' ? value.display_name : null,
+    photoUrl:
+      typeof value.profile_photo_url === 'string'
+        ? value.profile_photo_url
+        : value.profile_photo_url === null
+          ? null
+          : undefined,
+    avatar: value.avatar_config === undefined ? undefined : readAvatarConfig(value.avatar_config),
+    defaultPortrait:
+      value.default_portrait === 'female' ||
+      value.default_portrait === 'male' ||
+      value.default_portrait === 'neutral'
+        ? value.default_portrait
+        : undefined,
   };
 }
 
@@ -255,6 +270,26 @@ export async function getPublicUserProfile(
   const profile = readPublicUserProfile(response);
   if (!profile) throw new ApiRequestError(200, 'invalid_response');
   return profile;
+}
+
+export async function getRecentCreators(
+  session: AuthSession,
+  update: AuthSessionUpdateHandler,
+): Promise<(DirectoryUser & { joinedAt: string })[]> {
+  const response = await getAuthenticatedJson(session, '/users/creators/recent/', update);
+  if (!Array.isArray(response)) throw new ApiRequestError(200, 'invalid_response');
+  return response.map((value) => {
+    const user = readDirectoryUser(value);
+    if (
+      !user ||
+      !isJsonRecord(value) ||
+      typeof value.joined_at !== 'string' ||
+      !Number.isFinite(Date.parse(value.joined_at))
+    ) {
+      throw new ApiRequestError(200, 'invalid_response');
+    }
+    return { ...user, joinedAt: value.joined_at };
+  });
 }
 
 export async function getFriendRequests(

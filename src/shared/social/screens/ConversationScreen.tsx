@@ -13,11 +13,17 @@ import {
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useCurrentUser } from '@/auth/hooks/useCurrentUser';
+import { getAccountDestination } from '@/auth/utils/accountDestination';
+import { APP_ROUTES } from '@/routes';
 import { CallGlyph } from '@/shared/calls/components/CallGlyph';
 
 import { Button } from '@/shared/components/Button';
 import { AppHeader } from '@/shared/components/AppHeader';
+import { ConversationMenu } from '@/shared/social/components/ConversationMenu';
+import { ContactPortrait } from '@/shared/social/components/ContactPortrait';
 import type { ChatMessage } from '@/shared/social/api/chatApi';
+import { useContactBlock } from '@/shared/social/hooks/useContactBlock';
 import { useConversationData } from '@/shared/social/hooks/useConversationData';
 import { i18n } from '@/shared/i18n';
 import { colors, radius, spacing, typography } from '@/shared/theme';
@@ -41,16 +47,35 @@ export function ConversationScreen({
   name: string;
 }) {
   const router = useRouter();
+  const { currentUser } = useCurrentUser();
+  const destination = getAccountDestination(currentUser.data?.roleCodes ?? []);
   const listRef = useRef<FlatList<ChatMessage>>(null);
   const followLatest = useRef(true);
   const [atLatest, setAtLatest] = useState(true);
   const { session, messagesQuery, rtmError, draft, setDraft, sendMutation, isStarting, startCall } =
     useConversationData(conversationId, participantId, atLatest);
 
+  const blockState = useContactBlock(participantId);
+  const scope = blockState.blockQuery.data?.scope;
+  const callsBlocked = scope === 'both' || scope === 'calls';
+  const messagesBlocked = scope === 'both' || scope === 'messages';
+  const callDisabled = isStarting || !participantId || callsBlocked;
   const messages = messagesQuery.data;
   const title = name.trim() || i18n.t('calls.unknownCaller');
+  const profileRoute =
+    participantId && destination
+      ? APP_ROUTES.publicProfile(
+          destination === APP_ROUTES.creator ? 'creator' : 'client',
+          participantId,
+        )
+      : null;
   const canSend = Boolean(
-    session && conversationId && messages && draft.trim() && !sendMutation.isPending,
+    session &&
+    conversationId &&
+    messages &&
+    draft.trim() &&
+    !sendMutation.isPending &&
+    !messagesBlocked,
   );
 
   function sendMessage() {
@@ -90,6 +115,16 @@ export function ConversationScreen({
         <AppHeader
           icon="back"
           title={title}
+          onTitlePress={profileRoute ? () => router.push(profileRoute) : undefined}
+          titleAccessibilityLabel={i18n.t('social.home.viewProfile', { name: title })}
+          titleLeading={
+            participantId ? (
+              <ContactPortrait
+                user={{ id: participantId, fullName: title, username: null }}
+                size={34}
+              />
+            ) : undefined
+          }
           onBack={() => router.back()}
           style={styles.header}
           right={
@@ -97,21 +132,28 @@ export function ConversationScreen({
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={i18n.t('calls.audio')}
-                disabled={isStarting || !participantId}
+                disabled={callDisabled}
                 onPress={() => startCall(participantId, 'audio', title)}
-                style={[styles.headerAction, (isStarting || !participantId) && styles.disabled]}
+                style={[styles.headerAction, callDisabled && styles.disabled]}
               >
                 <CallGlyph name="phone" />
               </Pressable>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={i18n.t('calls.video')}
-                disabled={isStarting || !participantId}
+                disabled={callDisabled}
                 onPress={() => startCall(participantId, 'video', title)}
-                style={[styles.headerAction, (isStarting || !participantId) && styles.disabled]}
+                style={[styles.headerAction, callDisabled && styles.disabled]}
               >
                 <CallGlyph name="video" />
               </Pressable>
+              <ConversationMenu
+                canBlock={Boolean(participantId)}
+                participantId={participantId}
+                participantName={title}
+                blockState={blockState}
+                onChatDeleted={() => router.back()}
+              />
             </>
           }
         />
@@ -160,10 +202,13 @@ export function ConversationScreen({
           />
         )}
 
+        {messagesBlocked && (
+          <Text style={styles.blockedNotice}>{i18n.t('contactBlock.messagesBlocked')}</Text>
+        )}
         <View style={styles.composer}>
           <TextInput
             accessibilityLabel={i18n.t('chat.typeMessage')}
-            editable={Boolean(session && messages && !sendMutation.isPending)}
+            editable={Boolean(session && messages && !sendMutation.isPending && !messagesBlocked)}
             multiline
             onChangeText={setDraft}
             placeholder={i18n.t('chat.typeMessage')}
@@ -204,16 +249,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
+    paddingHorizontal: spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
   headerAction: {
-    width: 44,
-    height: 44,
+    width: 38,
+    height: 38,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.full,
-    backgroundColor: colors.background,
+    backgroundColor: colors.secondaryLight,
   },
   liveError: {
     ...typography.caption,
@@ -318,11 +364,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
-    borderRadius: radius.xl,
+    borderRadius: radius.full,
     backgroundColor: colors.primary,
   },
   disabled: {
     opacity: 0.45,
+  },
+  blockedNotice: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm,
   },
   sendError: {
     ...typography.caption,

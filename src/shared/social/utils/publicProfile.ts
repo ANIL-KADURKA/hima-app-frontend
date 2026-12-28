@@ -8,6 +8,13 @@ export function getUserDisplayName(user: DisplayableUser | null | undefined): st
   return user?.username || user?.displayName || user?.fullName || 'KANYA member';
 }
 
+export function getContactDisplayName(
+  user: DisplayableUser | null | undefined,
+  fallback = 'KANYA member',
+): string {
+  return user?.displayName?.trim() || user?.fullName?.trim() || fallback;
+}
+
 export function getUserInitials(name: string): string {
   return name
     .trim()

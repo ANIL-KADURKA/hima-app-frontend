@@ -6,6 +6,7 @@ export const recentCallsContent = {
   all: i18n.t('calls.filter.all'),
   missed: i18n.t('calls.filter.missed'),
   talkTime: i18n.t('calls.filter.talkTime'),
+  alphabetical: i18n.t('calls.filter.alphabetical'),
   search: i18n.t('calls.search'),
   chooseRange: i18n.t('calls.range.title'),
   dismiss: i18n.t('calls.range.dismiss'),

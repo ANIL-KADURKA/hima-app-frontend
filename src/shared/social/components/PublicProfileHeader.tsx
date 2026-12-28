@@ -1,9 +1,10 @@
+import FavouriteIcon from '@hugeicons/core-free-icons/FavouriteIcon';
+import { AppIcon } from '@/shared/components/AppIcon';
 import { Pressable, StyleSheet } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 
 import { publicProfileContent } from '@/shared/social/content/publicProfile';
 import { AppHeader } from '@/shared/components/AppHeader';
-import { colors } from '@/shared/theme';
+import { colors, radius } from '@/shared/theme';
 
 type PublicProfileHeaderProps = {
   name: string;
@@ -46,15 +47,7 @@ export function PublicProfileHeader({
 
 function HeartIcon({ filled }: { filled: boolean }) {
   return (
-    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" accessible={false}>
-      <Path
-        d="M20.8 8.7c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11a4.7 4.7 0 0 1 8.8-2.2 4.7 4.7 0 0 1 8.8 2.2Z"
-        stroke={colors.surface}
-        strokeWidth={1.8}
-        fill={filled ? colors.surface : 'none'}
-        strokeLinejoin="round"
-      />
-    </Svg>
+    <AppIcon icon={FavouriteIcon} color={colors.surface} fill={filled ? colors.surface : 'none'} />
   );
 }
 
@@ -62,6 +55,8 @@ const styles = StyleSheet.create({
   headerButton: {
     width: 40,
     height: 40,
+    borderRadius: radius.full,
+    backgroundColor: 'rgba(255, 255, 255, 0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },

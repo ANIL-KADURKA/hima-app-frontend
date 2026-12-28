@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { DirectoryUser } from '@/shared/social/api/socialApi';
-import { getUserDisplayName, getUserInitials } from '@/shared/social/utils/publicProfile';
+import { ContactPortrait } from '@/shared/social/components/ContactPortrait';
+import { getContactDisplayName } from '@/shared/social/utils/publicProfile';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
 export function PersonCard({
@@ -11,24 +12,25 @@ export function PersonCard({
   status,
   onPress,
   accessibilityLabel,
-  avatar,
 }: {
   user: DirectoryUser;
   actions?: ReactNode;
   status?: string;
   onPress?: () => void;
   accessibilityLabel?: string;
-  avatar?: ReactNode;
 }) {
-  const displayName = getUserDisplayName(user);
+  const displayName = getContactDisplayName(user);
+  const identity = (
+    <>
+      <ContactPortrait user={user} compact />
+      <Text numberOfLines={1} style={styles.name}>
+        {displayName}
+      </Text>
+    </>
+  );
 
   return (
     <View style={styles.card}>
-      {avatar ?? (
-        <View style={styles.avatar}>
-          <Text style={styles.initials}>{getUserInitials(displayName)}</Text>
-        </View>
-      )}
       {onPress ? (
         <Pressable
           accessibilityRole="button"
@@ -40,26 +42,10 @@ export function PersonCard({
           onPress={onPress}
           style={styles.details}
         >
-          <Text numberOfLines={1} style={styles.name}>
-            {displayName}
-          </Text>
-          {user.username ? (
-            <Text numberOfLines={1} style={styles.username}>
-              @{user.username}
-            </Text>
-          ) : null}
+          {identity}
         </Pressable>
       ) : (
-        <View style={styles.details}>
-          <Text numberOfLines={1} style={styles.name}>
-            {displayName}
-          </Text>
-          {user.username ? (
-            <Text numberOfLines={1} style={styles.username}>
-              @{user.username}
-            </Text>
-          ) : null}
-        </View>
+        <View style={styles.details}>{identity}</View>
       )}
       {status ? <Text style={styles.status}>{status}</Text> : null}
       {actions ? <View style={styles.actions}>{actions}</View> : null}
@@ -113,30 +99,18 @@ const styles = StyleSheet.create({
     borderRadius: radius.xl,
     backgroundColor: colors.surface,
   },
-  avatar: {
-    width: 48,
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.full,
-    backgroundColor: colors.secondaryLight,
-  },
-  initials: {
-    ...typography.label,
-    color: colors.secondary,
-  },
   details: {
     flex: 1,
     minWidth: 0,
-    gap: spacing.xs,
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
   },
   name: {
     ...typography.label,
+    flex: 1,
     color: colors.text,
-  },
-  username: {
-    ...typography.caption,
-    color: colors.textSecondary,
   },
   status: {
     ...typography.caption,

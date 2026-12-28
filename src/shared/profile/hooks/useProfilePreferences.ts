@@ -3,7 +3,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { AUTH_QUERY_KEYS } from '@/auth/constants/query';
 import { useAuthSession } from '@/auth/hooks/useAuthSession';
-import { getUserPreferences, updateDoNotDisturb } from '@/shared/profile/api/preferencesApi';
+import {
+  getUserPreferences,
+  updateCallAvailability,
+  updateDoNotDisturb,
+} from '@/shared/profile/api/preferencesApi';
 import type { UserPreferences } from '@/shared/profile/api/preferencesApi';
 
 const preferencesQueryKey = (userId: string | undefined) =>
@@ -40,9 +44,18 @@ export function useProfilePreferences() {
     onError: () => setDndSaveError(true),
   });
 
+  const availabilityMutation = useMutation({
+    mutationFn: (availability: { type: 'audio' | 'video'; enabled: boolean }) => {
+      if (!session) throw new Error('An authenticated session is required.');
+      return updateCallAvailability(session, availability, sessionUpdate);
+    },
+    onSuccess: (preferences) => queryClient.setQueryData(queryKey, preferences),
+  });
+
   return {
     user: session?.user,
     preferencesQuery,
+    availabilityMutation,
     dndMutation,
     dndSaveError,
     dndEnabled: dndMutation.isPending

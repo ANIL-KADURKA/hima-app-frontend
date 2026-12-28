@@ -1,1 +1,5 @@
-export { WalletScreen as default } from '@/shared/wallet/screens/WalletScreen';
+import { PaymentsTabScreen } from '@/shared/wallet/screens/PaymentsTabScreen';
+
+export default function WalletRoute() {
+  return <PaymentsTabScreen standalone />;
+}

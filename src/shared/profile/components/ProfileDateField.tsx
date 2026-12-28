@@ -1,6 +1,7 @@
+import Calendar03Icon from '@hugeicons/core-free-icons/Calendar03Icon';
+import { AppIcon } from '@/shared/components/AppIcon';
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Path, Rect } from 'react-native-svg';
 
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
@@ -214,23 +215,7 @@ function CalendarArrow({
 }
 
 function CalendarIcon() {
-  return (
-    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" accessible={false}>
-      <Rect x={3} y={5} width={18} height={16} rx={3} stroke={colors.primary} strokeWidth={1.8} />
-      <Path
-        d="M3 10h18M8 3v4M16 3v4"
-        stroke={colors.primary}
-        strokeWidth={1.8}
-        strokeLinecap="round"
-      />
-      <Path
-        d="M8 14h2M14 14h2M8 18h2M14 18h2"
-        stroke={colors.primary}
-        strokeWidth={2}
-        strokeLinecap="round"
-      />
-    </Svg>
-  );
+  return <AppIcon icon={Calendar03Icon} size={22} color={colors.primary} />;
 }
 
 const styles = StyleSheet.create({

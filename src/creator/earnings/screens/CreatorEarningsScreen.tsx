@@ -1,0 +1,130 @@
+import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import {
+  formatCreatorEarnings,
+  useCreatorEarnings,
+} from '@/creator/earnings/hooks/useCreatorEarnings';
+import { AppHeader } from '@/shared/components/AppHeader';
+import { useAppAlert } from '@/shared/AlertProvider';
+import { Button } from '@/shared/components/Button';
+import { colors, radius, spacing, typography } from '@/shared/theme';
+
+const transactionDate = new Intl.DateTimeFormat('en-IN', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+
+export function CreatorEarningsScreen() {
+  const earnings = useCreatorEarnings();
+  const showAlert = useAppAlert();
+  const balance = earnings.data?.balancePaise;
+  const minimum = earnings.data?.minimumWithdrawalPaise;
+  const meetsMinimum =
+    !earnings.isError && balance !== undefined && minimum != null && balance >= minimum;
+
+  return (
+    <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={styles.screen}>
+      <AppHeader icon="back" title="Earnings" />
+      <FlatList
+        data={earnings.data?.transactions ?? []}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.content}
+        refreshing={earnings.isRefetching}
+        onRefresh={() => void earnings.refetch()}
+        ListHeaderComponent={
+          <>
+            <View style={styles.balanceCard}>
+              <Text style={styles.balanceLabel}>Earnings balance</Text>
+              <Text style={styles.balance}>
+                {balance === undefined ? '—' : formatCreatorEarnings(balance)}
+              </Text>
+              <Button
+                label="Withdraw"
+                disabled={!meetsMinimum}
+                onPress={() => showAlert('Withdraw', 'Payouts are not available yet.')}
+                style={styles.withdrawButton}
+              />
+              {minimum != null ? (
+                <Text style={styles.balanceLabel}>
+                  Minimum withdrawal {formatCreatorEarnings(minimum)}
+                </Text>
+              ) : earnings.data ? (
+                <Text style={styles.balanceLabel}>Withdrawal minimum unavailable</Text>
+              ) : null}
+            </View>
+            <Text accessibilityRole="header" style={styles.heading}>
+              Transactions
+            </Text>
+          </>
+        }
+        ListEmptyComponent={
+          earnings.isPending ? (
+            <ActivityIndicator color={colors.primary} />
+          ) : earnings.isError ? (
+            <View style={styles.message}>
+              <Text accessibilityRole="alert" style={styles.secondary}>
+                Could not load earnings.
+              </Text>
+              <Button label="Try again" variant="outline" onPress={() => void earnings.refetch()} />
+            </View>
+          ) : (
+            <View style={styles.message}>
+              <Text style={styles.secondary}>Your earnings transactions will appear here.</Text>
+            </View>
+          )
+        }
+        renderItem={({ item }) => (
+          <View style={styles.transaction}>
+            <View style={styles.transactionDetails}>
+              <Text style={styles.description}>{item.description}</Text>
+              <Text style={styles.secondary}>
+                {transactionDate.format(new Date(item.createdAt))}
+              </Text>
+            </View>
+            <Text style={[styles.amount, item.amountPaise > 0 && styles.credit]}>
+              {item.amountPaise > 0 ? '+' : ''}
+              {formatCreatorEarnings(item.amountPaise)}
+            </Text>
+          </View>
+        )}
+      />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
+  content: { gap: spacing.sm, paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },
+  balanceCard: {
+    gap: spacing.xs,
+    padding: spacing.xl,
+    borderRadius: radius.xl,
+    backgroundColor: colors.secondary,
+  },
+  balanceLabel: { ...typography.label, color: colors.secondaryLight },
+  balance: { ...typography.heading, color: colors.surface, fontSize: 32, lineHeight: 40 },
+  withdrawButton: { marginTop: spacing.sm },
+  heading: { ...typography.heading, fontSize: 20, color: colors.text, marginTop: spacing.xl },
+  message: {
+    padding: spacing.lg,
+    gap: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+  },
+  transaction: {
+    minHeight: 64,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+  },
+  transactionDetails: { flex: 1, gap: spacing.xs },
+  description: { ...typography.label, color: colors.text },
+  secondary: { ...typography.caption, color: colors.textSecondary },
+  amount: { ...typography.label, color: colors.text },
+  credit: { color: '#087650' },
+});

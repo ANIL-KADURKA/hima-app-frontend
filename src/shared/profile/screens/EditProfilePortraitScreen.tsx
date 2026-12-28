@@ -33,7 +33,7 @@ import { DirectoryPortrait } from '@/shared/social/components/DirectoryPortrait'
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
 const modes = [
-  { id: 'photo', label: 'Photo' },
+  { id: 'photo', label: 'Custom photo' },
   { id: 'avatar', label: 'Custom avatar' },
   { id: 'default', label: 'KANYA default' },
 ] as const;
@@ -143,6 +143,7 @@ function PortraitForm({
   });
   const [avatarChanged, setAvatarChanged] = useState(false);
   const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [photoMenuVisible, setPhotoMenuVisible] = useState(false);
   const [removed, setRemoved] = useState(false);
   const [picking, setPicking] = useState(false);
   const [pickError, setPickError] = useState(false);
@@ -256,6 +257,8 @@ function PortraitForm({
               />
             )}
             <ProfilePhotoMenu
+              visible={photoMenuVisible}
+              onVisibilityChange={setPhotoMenuVisible}
               canRemove={Boolean(photoUri || savedPhoto)}
               disabled={picking || isSaving}
               onPick={(camera) => void choosePhoto(camera)}
@@ -269,17 +272,21 @@ function PortraitForm({
           </View>
         </View>
         <View style={styles.options}>
-          {modes
-            .filter(({ id }) => id !== 'photo' || photoUri || savedPhoto)
-            .map((item) => (
-              <Choice
-                key={item.id}
-                label={item.label}
-                selected={mode === item.id}
-                disabled={isSaving || picking}
-                onPress={() => setMode(item.id)}
-              />
-            ))}
+          {modes.map((item) => (
+            <Choice
+              key={item.id}
+              label={item.label}
+              selected={mode === item.id}
+              disabled={isSaving || picking}
+              onPress={() => {
+                if (item.id === 'photo' && !photoUri && !savedPhoto) {
+                  setPhotoMenuVisible(true);
+                  return;
+                }
+                setMode(item.id);
+              }}
+            />
+          ))}
         </View>
         {mode === 'avatar' &&
           (parts.style === 'jonna' ? (

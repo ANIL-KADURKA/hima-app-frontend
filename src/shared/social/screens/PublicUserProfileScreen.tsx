@@ -2,7 +2,6 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { APP_ROUTES } from '@/routes';
 import { Button } from '@/shared/components/Button';
 import { publicProfileContent as content } from '@/shared/social/content/publicProfile';
 import { PublicProfileConnectionActions } from '@/shared/social/components/PublicProfileConnectionActions';
@@ -10,19 +9,20 @@ import { PublicProfileDetails } from '@/shared/social/components/PublicProfileDe
 import { PublicProfileHeader } from '@/shared/social/components/PublicProfileHeader';
 import { PublicProfilePrivateNote } from '@/shared/social/components/PublicProfilePrivateNote';
 import { PublicProfileSettings } from '@/shared/social/components/PublicProfileSettings';
+import { useConfirmFriendRequest } from '@/shared/social/hooks/useConfirmFriendRequest';
 import { usePublicUserProfile } from '@/shared/social/hooks/usePublicUserProfile';
+import { useOpenFriendChat } from '@/shared/social/hooks/useOpenFriendChat';
 import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
 import { colors, spacing, typography } from '@/shared/theme';
 
-type AppRole = 'client' | 'creator';
-
 type PublicUserProfileScreenProps = {
   userId: string;
-  appRole: AppRole;
 };
 
-export function PublicUserProfileScreen({ userId, appRole }: PublicUserProfileScreenProps) {
+export function PublicUserProfileScreen({ userId }: PublicUserProfileScreenProps) {
   const router = useRouter();
+  const openChat = useOpenFriendChat();
+  const confirmRequest = useConfirmFriendRequest();
   const profileState = usePublicUserProfile(userId);
   const {
     profileQuery,
@@ -58,7 +58,7 @@ export function PublicUserProfileScreen({ userId, appRole }: PublicUserProfileSc
   const name = getUserDisplayName(profile);
 
   function startChat() {
-    router.push(APP_ROUTES.chat(appRole, userId));
+    openChat.mutate({ userId, name });
   }
 
   return (
@@ -89,16 +89,23 @@ export function PublicUserProfileScreen({ userId, appRole }: PublicUserProfileSc
             outgoingRequest={outgoingRequest}
             isLoading={statusQueryPending}
             hasLoadError={statusQueryFailed}
-            isRequestPending={requestMutation.isPending}
+            isRequestPending={requestMutation.isPending || openChat.isPending}
             hasRequestError={requestMutation.isError}
             hasFollowError={followMutation.isError}
             onRetry={retryStatusQueries}
             onStartChat={startChat}
-            onSendRequest={() => requestMutation.mutate({ action: 'send' })}
+            onSendRequest={() =>
+              confirmRequest(name, () =>
+                requestMutation.mutate({ action: 'send', targetUserId: userId }),
+              )
+            }
             onAcceptRequest={(requestId) => requestMutation.mutate({ action: 'accept', requestId })}
+            onDeclineRequest={(requestId) =>
+              requestMutation.mutate({ action: 'reject', requestId })
+            }
             onCancelRequest={(requestId) => requestMutation.mutate({ action: 'cancel', requestId })}
           />
-          <PublicProfileSettings />
+          <PublicProfileSettings userId={userId} name={name} />
         </View>
       </ScrollView>
     </SafeAreaView>
