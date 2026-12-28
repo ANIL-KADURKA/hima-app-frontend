@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query';
 
 import { APP_ROUTES } from '@/routes';
 import { Button } from '@/shared/components/Button';
+import { AppHeader } from '@/shared/components/AppHeader';
 import { LoadingIndicator } from '@/shared/components/LoadingIndicator';
 import { Screen } from '@/shared/components/Screen';
 import { useMyInterestCategories } from '@/shared/social/hooks/useMyInterestCategories';
@@ -92,19 +93,13 @@ export function InterestSelectionScreen() {
         </View>
       }
     >
-      <View style={styles.header}>
-        {editing ? (
-          <Pressable accessibilityRole="button" onPress={() => router.back()}>
-            <Text style={styles.back}>‹ Back</Text>
-          </Pressable>
-        ) : null}
-        <Text accessibilityRole="header" style={styles.title}>
-          {editing ? 'Edit your interests' : 'What are you interested in?'}
-        </Text>
-        <Text style={styles.subtitle}>
-          Choose at least one. We’ll use these to personalise your Home categories.
-        </Text>
-      </View>
+      <AppHeader
+        icon={editing ? 'back' : <Text style={styles.interestIcon}>✦</Text>}
+        title={editing ? 'Edit your interests' : 'What are you interested in?'}
+        subtitle="Choose at least one. We’ll use these to personalise your Home categories."
+        onBack={() => router.back()}
+        style={styles.header}
+      />
 
       {loadFailed ? (
         <View style={styles.errorCard}>
@@ -159,10 +154,8 @@ export function InterestSelectionScreen() {
 
 const styles = StyleSheet.create({
   content: { flexGrow: 1, alignItems: 'stretch', padding: spacing.lg },
-  header: { gap: spacing.sm, marginBottom: spacing.xl },
-  back: { ...typography.label, color: colors.primary },
-  title: { ...typography.heading, color: colors.secondary, fontSize: 28 },
-  subtitle: { ...typography.body, color: colors.textSecondary, lineHeight: 22 },
+  header: { marginHorizontal: -spacing.lg, marginTop: -spacing.lg, marginBottom: spacing.xl },
+  interestIcon: { color: colors.surface, fontSize: 24 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   category: {
     minWidth: '47%',

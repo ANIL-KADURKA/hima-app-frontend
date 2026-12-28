@@ -12,8 +12,6 @@ import {
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useLogoutMutation } from '@/auth/hooks/useLogoutMutation';
-import { getAuthErrorMessage } from '@/auth/utils/authErrorMessage';
 import { APP_ROUTES } from '@/routes';
 import { CallGlyph } from '@/shared/calls/components/CallGlyph';
 import { Button } from '@/shared/components/Button';
@@ -28,11 +26,9 @@ import { colors, radius, spacing, typography } from '@/shared/theme';
 
 export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
   const router = useRouter();
-  const logout = useLogoutMutation();
   const [activeFilter, setActiveFilter] = useState<DiscoveryFilter>('all');
   const [searchText, setSearchText] = useState('');
   const {
-    session,
     categoriesQuery,
     selectedCategoriesQuery,
     friendsQuery,
@@ -83,29 +79,17 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
       <View style={styles.header}>
         <View style={styles.headerCopy}>
-          <Text accessibilityRole="header" style={styles.title}>
+          <Text
+            accessibilityRole="header"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            style={styles.title}
+          >
             {content.home}
           </Text>
         </View>
-        {session ? (
-          <Button
-            label={content.logout}
-            disabled={logout.isPending}
-            onPress={() =>
-              logout.mutate(session, {
-                onSuccess: () => router.replace(APP_ROUTES.register),
-              })
-            }
-            style={styles.logoutButton}
-            variant="outline"
-          />
-        ) : null}
       </View>
-      {logout.error ? (
-        <Text accessibilityRole="alert" style={styles.errorText}>
-          {getAuthErrorMessage(logout.error)}
-        </Text>
-      ) : null}
 
       <View style={styles.shortcuts}>
         <Pressable
@@ -115,7 +99,12 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
           style={[styles.shortcut, isChatMode && styles.selectedShortcut]}
         >
           <CallGlyph name="chat" size={22} color={isChatMode ? colors.surface : colors.secondary} />
-          <Text style={[styles.shortcutLabel, isChatMode && styles.selectedShortcutLabel]}>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            style={[styles.shortcutLabel, isChatMode && styles.selectedShortcutLabel]}
+          >
             {content.chats}
           </Text>
         </Pressable>
@@ -125,7 +114,14 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
           style={styles.shortcut}
         >
           <CallGlyph name="phone" size={22} color={colors.secondary} />
-          <Text style={styles.shortcutLabel}>{content.calls}</Text>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            style={styles.shortcutLabel}
+          >
+            {content.calls}
+          </Text>
         </Pressable>
         <Pressable
           accessibilityRole="tab"
@@ -138,17 +134,30 @@ export function DiscoveryScreen({ role }: { role: DirectoryRole }) {
             size={22}
             color={isChatMode ? colors.secondary : colors.surface}
           />
-          <Text style={[styles.shortcutLabel, !isChatMode && styles.selectedShortcutLabel]}>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            style={[styles.shortcutLabel, !isChatMode && styles.selectedShortcutLabel]}
+          >
             {content.title}
           </Text>
         </Pressable>
       </View>
 
       <View style={styles.sectionHeading}>
-        <Text accessibilityRole="header" style={styles.sectionTitle}>
+        <Text
+          accessibilityRole="header"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          style={styles.sectionTitle}
+        >
           {isChatMode ? content.chats : content.title}
         </Text>
-        <Text style={styles.subtitle}>{isChatMode ? content.chatsSubtitle : content.subtitle}</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.subtitle}>
+          {isChatMode ? content.chatsSubtitle : content.subtitle}
+        </Text>
       </View>
 
       {!isChatMode && (
@@ -301,6 +310,7 @@ const styles = StyleSheet.create({
   },
   headerCopy: {
     flex: 1,
+    minWidth: 0,
   },
   title: {
     ...typography.heading,
@@ -347,11 +357,6 @@ const styles = StyleSheet.create({
   subtitle: {
     ...typography.caption,
     color: colors.textSecondary,
-  },
-  logoutButton: {
-    minHeight: 40,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
   },
   filterRow: { flexGrow: 0 },
   filters: {

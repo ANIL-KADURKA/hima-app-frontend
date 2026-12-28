@@ -3,10 +3,10 @@ import { useRouter } from 'expo-router';
 import { Alert, Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
-import Svg, { Path } from 'react-native-svg';
 
 import { ApiRequestError, isJsonRecord } from '@/shared/api/apiClient';
 import { Button } from '@/shared/components/Button';
+import { AppHeader } from '@/shared/components/AppHeader';
 import { LoadingIndicator } from '@/shared/components/LoadingIndicator';
 import { Screen } from '@/shared/components/Screen';
 import { TextField } from '@/shared/components/TextField';
@@ -18,6 +18,9 @@ import {
 import { defaultJonnaAvatar } from '@/shared/profile/jonnaAvatar';
 import { JonnaOptionGrid } from '@/shared/profile/components/JonnaOptionGrid';
 import { AvatarOptionGrid } from '@/shared/profile/components/AvatarOptionGrid';
+import { ProfileDateField } from '@/shared/profile/components/ProfileDateField';
+import { ProfileLanguageField } from '@/shared/profile/components/ProfileLanguageField';
+import { HimaDefaultPortrait } from '@/shared/profile/components/HimaDefaultPortrait';
 import { ProfilePhotoMenu } from '@/shared/profile/components/ProfilePhotoMenu';
 import type {
   PortraitMode,
@@ -80,7 +83,7 @@ export function EditProfilePortraitScreen() {
             : 'Could not load your profile.'}
         </Text>
         <Button label="Try again" onPress={() => void profile.refetch()} />
-        <Button label="Back" variant="outline" onPress={() => router.back()} />
+        <AppHeader icon="back" title="Edit profile" onBack={() => router.back()} />
       </Screen>
     );
   }
@@ -117,6 +120,14 @@ function PortraitForm({
 }) {
   const [mode, setMode] = useState<PortraitMode>(initial.mode);
   const [username, setUsername] = useState(initial.username ?? '');
+  const [fullName, setFullName] = useState(initial.fullName ?? '');
+  const [displayName, setDisplayName] = useState(initial.displayName ?? '');
+  const [phoneNumber, setPhoneNumber] = useState(initial.phoneNumber ?? '');
+  const [dateOfBirth, setDateOfBirth] = useState(initial.dateOfBirth ?? '');
+  const [bio, setBio] = useState(initial.bio ?? '');
+  const [spokenLanguageIds, setSpokenLanguageIds] = useState(() =>
+    initial.spokenLanguages.map((language) => language.id),
+  );
   const [parts, setParts] = useState<SavedAvatarParts>(() => {
     if (useOpenPeepsAvatars) {
       return initial.avatar && !initial.avatar.style && initial.avatar.catalog === initial.catalog
@@ -133,8 +144,14 @@ function PortraitForm({
   const savedPhoto = removed ? null : initial.photoUrl;
   const usernameChanged = username.trim() !== (initial.username ?? '');
   const usernameValid = !usernameChanged || /^[A-Za-z0-9_]{4,10}$/.test(username.trim());
+  const phoneChanged = !initial.phoneNumber && phoneNumber.trim().length > 0;
+  const phoneValid = !phoneChanged || /^\+[1-9]\d{7,14}$/.test(phoneNumber.trim());
   const canSave =
-    usernameValid && !isSaving && !picking && (mode !== 'photo' || Boolean(photoUri || savedPhoto));
+    usernameValid &&
+    phoneValid &&
+    !isSaving &&
+    !picking &&
+    (mode !== 'photo' || Boolean(photoUri || savedPhoto));
   const preview = {
     id: userId,
     fullName: null,
@@ -142,7 +159,6 @@ function PortraitForm({
     photoUrl: mode === 'photo' ? savedPhoto : null,
     avatar: mode === 'avatar' ? { ...parts, catalog: initial.catalog } : null,
   };
-
   async function choosePhoto(camera: boolean) {
     setPickError(false);
     setPicking(true);
@@ -167,14 +183,30 @@ function PortraitForm({
 
   function submit() {
     if (!canSave) return;
-    onSave(
-      {
-        portrait_mode: mode,
-        ...(usernameChanged ? { user_name: username.trim() } : {}),
-        ...(mode === 'avatar' || avatarChanged ? { avatar_config: parts } : {}),
-        ...(removed ? { remove_photo: true } : {}),
-      },
-      mode === 'photo' ? photoUri : null,
+    const update: ProfilePortraitUpdate = {
+      portrait_mode: mode,
+      ...(usernameChanged ? { user_name: username.trim() } : {}),
+      full_name: fullName.trim(),
+      display_name: displayName.trim(),
+      ...(phoneChanged ? { phone_number: phoneNumber.trim() } : {}),
+      date_of_birth: dateOfBirth.trim() || null,
+      bio: bio.trim(),
+      spoken_language_ids: spokenLanguageIds,
+      ...(mode === 'avatar' || avatarChanged ? { avatar_config: parts } : {}),
+      ...(removed ? { remove_photo: true } : {}),
+    };
+    const save = () => onSave(update, mode === 'photo' ? photoUri : null);
+    if (!phoneChanged) {
+      save();
+      return;
+    }
+    Alert.alert(
+      'Confirm phone number',
+      `You entered ${phoneNumber.trim()}. This phone number cannot be changed after you save it.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Okay', onPress: save },
+      ],
     );
   }
 
@@ -198,36 +230,18 @@ function PortraitForm({
       }
     >
       <View style={styles.content}>
-        <View style={styles.header}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Back"
-            accessibilityState={{ disabled: isSaving }}
-            disabled={isSaving}
-            onPress={onBack}
-            style={({ pressed }) => [
-              styles.backButton,
-              (pressed || isSaving) && styles.backPressed,
-            ]}
-          >
-            <Svg width={24} height={24} viewBox="0 0 24 24" accessible={false}>
-              <Path
-                d="M19 12H5m7 7-7-7 7-7"
-                fill="none"
-                stroke={colors.secondary}
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </Svg>
-          </Pressable>
-          <Text accessibilityRole="header" style={styles.heading}>
-            Edit profile
-          </Text>
-        </View>
+        <AppHeader
+          icon="back"
+          title="Edit profile"
+          backDisabled={isSaving}
+          onBack={onBack}
+          style={styles.header}
+        />
         <View style={styles.preview}>
           <View style={styles.portraitFrame}>
-            {mode === 'photo' && photoUri ? (
+            {mode === 'default' ? (
+              <HimaDefaultPortrait gender={initial.gender} size={120} />
+            ) : mode === 'photo' && photoUri ? (
               <Image source={{ uri: photoUri }} style={styles.previewImage} />
             ) : (
               <DirectoryPortrait
@@ -287,6 +301,88 @@ function PortraitForm({
             Use 4–10 letters, numbers, or underscores.
           </Text>
         )}
+        <TextField
+          label="Display name"
+          value={displayName}
+          maxLength={100}
+          editable={!isSaving}
+          onChangeText={setDisplayName}
+          helper="Shown on your public profile when a username is unavailable."
+        />
+        <TextField
+          label="Full name"
+          value={fullName}
+          maxLength={150}
+          autoCapitalize="words"
+          editable={!isSaving}
+          onChangeText={setFullName}
+        />
+        {!initial.phoneNumber ? (
+          <TextField
+            label="Phone number"
+            value={phoneNumber}
+            keyboardType="phone-pad"
+            autoCapitalize="none"
+            editable={!isSaving}
+            onChangeText={setPhoneNumber}
+            helper="Optional. Include country code, for example +919876543210. It cannot be edited later."
+          />
+        ) : null}
+        {!phoneValid && (
+          <Text accessibilityRole="alert" style={styles.error}>
+            Enter a valid phone number with its country code.
+          </Text>
+        )}
+        <ProfileDateField value={dateOfBirth} disabled={isSaving} onChange={setDateOfBirth} />
+        <TextField
+          label="Bio"
+          value={bio}
+          maxLength={500}
+          multiline
+          editable={!isSaving}
+          onChangeText={setBio}
+        />
+        <ProfileLanguageField
+          title="Languages spoken"
+          helper="Choose every language you can use for conversations."
+          languages={initial.availableLanguages}
+          selectedIds={spokenLanguageIds}
+          multiple
+          disabled={isSaving}
+          onToggle={(languageId) =>
+            setSpokenLanguageIds((current) =>
+              current.includes(languageId)
+                ? current.filter((id) => id !== languageId)
+                : [...current, languageId],
+            )
+          }
+        />
+        <View style={styles.lockedFields}>
+          <Text style={styles.lockedFieldsTitle}>Account details</Text>
+          <TextField
+            label="Email"
+            value={initial.email ?? 'Not provided'}
+            editable={false}
+            locked
+            helper="Email cannot be changed."
+          />
+          <TextField
+            label="Gender"
+            value={initial.gender ?? 'Not provided'}
+            editable={false}
+            locked
+            helper="Gender cannot be changed."
+          />
+          {initial.phoneNumber ? (
+            <TextField
+              label="Phone number"
+              value={initial.phoneNumber}
+              editable={false}
+              locked
+              helper="Phone number cannot be changed after it is added."
+            />
+          ) : null}
+        </View>
         {pickError && (
           <Text accessibilityRole="alert" style={styles.error}>
             Could not open that photo. Try another image.
@@ -308,6 +404,12 @@ function profileSaveError(error: Error): string {
       const details = error.details;
       if (details !== undefined && isJsonRecord(details) && 'user_name' in details) {
         return 'This username is already taken.';
+      }
+      if (details !== undefined && isJsonRecord(details) && 'phone_number' in details) {
+        return 'This phone number is invalid, already in use, or cannot be changed.';
+      }
+      if (details !== undefined && isJsonRecord(details) && 'date_of_birth' in details) {
+        return 'Enter a valid date of birth.';
       }
       if (details !== undefined && isJsonRecord(details)) {
         const photoErrors = details.photo;
@@ -353,19 +455,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  heading: { ...typography.heading, color: colors.text },
-  backButton: {
-    width: 48,
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
-  },
-  backPressed: { backgroundColor: colors.secondaryLight },
+  header: { marginHorizontal: -spacing.xl, marginTop: -spacing.lg },
   preview: {
     alignItems: 'center',
     padding: spacing.lg,
@@ -389,5 +479,13 @@ const styles = StyleSheet.create({
   selectedChoice: { backgroundColor: colors.secondary, borderColor: colors.secondary },
   choiceText: { ...typography.label, color: colors.secondary },
   selectedText: { color: colors.surface },
+  lockedFields: {
+    gap: spacing.lg,
+    marginTop: spacing.md,
+    paddingTop: spacing.xl,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  lockedFieldsTitle: { ...typography.heading, color: colors.secondary, fontSize: 18 },
   error: { ...typography.body, color: colors.error },
 });

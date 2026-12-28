@@ -11,6 +11,7 @@ import {
 import { PROFILE_AVATARS, type AvatarId } from '@/client/profile/profileStorage';
 import { ProfileAvatar } from '@/client/profile/components/ProfileAvatar';
 import { clientProfileContent } from '@/client/content/profile';
+import { AppChevronIcon } from '@/shared/components/AppChevronIcon';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
 type AvatarCarouselProps = {
@@ -47,7 +48,7 @@ export function AvatarCarousel({ avatarId, onChange }: AvatarCarouselProps) {
           onPress={() => move(-1)}
           style={styles.arrowButton}
         >
-          <Text style={styles.arrow}>‹</Text>
+          <AppChevronIcon color={colors.secondary} direction="left" size={26} />
         </Pressable>
         <ScrollView
           ref={scrollRef}
@@ -82,7 +83,7 @@ export function AvatarCarousel({ avatarId, onChange }: AvatarCarouselProps) {
           onPress={() => move(1)}
           style={styles.arrowButton}
         >
-          <Text style={styles.arrow}>›</Text>
+          <AppChevronIcon color={colors.secondary} size={26} />
         </Pressable>
       </View>
       <Text style={styles.hint}>{clientProfileContent.profile.avatarHint}</Text>
@@ -107,6 +108,5 @@ const styles = StyleSheet.create({
   carousel: { flex: 1 },
   carouselItem: { alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.sm },
   arrowButton: { width: 28, alignItems: 'center', justifyContent: 'center' },
-  arrow: { color: colors.primary, fontSize: 34, lineHeight: 40 },
   hint: { ...typography.caption, color: colors.textMuted },
 });

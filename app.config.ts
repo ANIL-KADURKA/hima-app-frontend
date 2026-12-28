@@ -42,16 +42,26 @@ const config: ExpoConfig = {
   plugins: [
     './plugins/withAndroidUniquePackageNames.js',
     './plugins/withAndroidDynamicFeaturePoc',
+    './plugins/withCashfreeAndroidCompileSdk.js',
     [
       'expo-build-properties',
       {
         android: {
+          compileSdkVersion: 37,
           kotlinVersion: '2.4.0',
           extraMavenRepos: ['https://download.agora.io/maven/'],
         },
       },
     ],
     'expo-router',
+    [
+      'expo-media-library',
+      {
+        photosPermission: 'Allow HIMA to save payment receipts to your device.',
+        savePhotosPermission: 'Allow HIMA to save payment receipts to your device.',
+      },
+    ],
+    'expo-sharing',
     'expo-status-bar',
     [
       'expo-splash-screen',

@@ -7,11 +7,11 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { APP_ROUTES } from '@/routes';
 import { Button } from '@/shared/components/Button';
+import { AppHeader } from '@/shared/components/AppHeader';
 import { useStartCall } from '@/shared/calls/hooks/useStartCall';
 import { i18n } from '@/shared/i18n';
 import { getOrCreateConversation } from '@/shared/social/api/chatApi';
 import { useChatEntryData } from '@/shared/social/hooks/useChatEntryData';
-import { DirectoryPortrait } from '@/shared/social/components/DirectoryPortrait';
 import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
@@ -204,66 +204,47 @@ export function ChatEntryScreen({ userId, appRole }: { userId: string; appRole: 
 
   return (
     <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={styles.safeArea}>
-      <View style={styles.header}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={i18n.t('publicProfile.back')}
-          onPress={() => router.back()}
-          style={styles.backButton}
-        >
-          <ChatGlyph name="back" color={colors.primary} />
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={content.viewProfile}
-          onPress={showProfile}
-          style={styles.identity}
-        >
-          <View style={styles.avatarRing}>
-            <DirectoryPortrait user={profile} size={38} />
-          </View>
-          <View style={styles.identityText}>
-            <Text numberOfLines={1} style={styles.name}>
-              {name}
-            </Text>
-            {profile.username ? (
-              <Text numberOfLines={1} style={styles.username}>
-                @{profile.username}
-              </Text>
-            ) : null}
-          </View>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={i18n.t('calls.audio')}
-          disabled={!isFriend || isStarting}
-          onPress={() => startCall(userId, 'audio', name)}
-          style={styles.headerAction}
-        >
-          <ChatGlyph
-            name="phone"
-            color={isFriend ? colors.textSecondary : colors.border}
-            size={18}
-          />
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={i18n.t('calls.video')}
-          disabled={!isFriend || isStarting}
-          onPress={() => startCall(userId, 'video', name)}
-          style={styles.headerAction}
-        >
-          <ChatGlyph name="video" color={isFriend ? colors.primary : colors.border} size={18} />
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={i18n.t('chat.openMenu')}
-          onPress={() => setMenuVisible(true)}
-          style={styles.headerAction}
-        >
-          <ChatGlyph name="more" />
-        </Pressable>
-      </View>
+      <AppHeader
+        icon="back"
+        title={name}
+        subtitle={profile.username ? `@${profile.username}` : undefined}
+        onBack={() => router.back()}
+        style={styles.header}
+        right={
+          <>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={i18n.t('calls.audio')}
+              disabled={!isFriend || isStarting}
+              onPress={() => startCall(userId, 'audio', name)}
+              style={styles.headerAction}
+            >
+              <ChatGlyph
+                name="phone"
+                color={isFriend ? colors.textSecondary : colors.border}
+                size={18}
+              />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={i18n.t('calls.video')}
+              disabled={!isFriend || isStarting}
+              onPress={() => startCall(userId, 'video', name)}
+              style={styles.headerAction}
+            >
+              <ChatGlyph name="video" color={isFriend ? colors.primary : colors.border} size={18} />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={i18n.t('chat.openMenu')}
+              onPress={() => setMenuVisible(true)}
+              style={styles.headerAction}
+            >
+              <ChatGlyph name="more" />
+            </Pressable>
+          </>
+        }
+      />
 
       <View style={styles.chatBody}>
         {statusQueryFailed ? (
@@ -416,52 +397,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   header: {
-    minHeight: 68,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingHorizontal: spacing.sm,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
-  },
-  backButton: {
-    width: 38,
-    height: 42,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  identity: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  avatarRing: {
-    width: 42,
-    height: 42,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: colors.primary,
-    borderRadius: radius.full,
-    backgroundColor: colors.primaryLight,
-  },
-  identityText: {
-    flex: 1,
-    minWidth: 0,
-    gap: 2,
-  },
-  name: {
-    ...typography.label,
-    color: colors.text,
-    fontSize: 15,
-  },
-  username: {
-    ...typography.caption,
-    color: colors.textSecondary,
-    fontSize: 11,
   },
   headerAction: {
     width: 32,

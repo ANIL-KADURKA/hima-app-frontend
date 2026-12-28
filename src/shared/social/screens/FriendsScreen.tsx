@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   FlatList,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -31,6 +32,7 @@ const tabs: { id: FriendsTab; label: string }[] = [
 
 const content = {
   title: i18n.t('social.friends.title'),
+  subtitle: 'Manage the people you connect with',
   search: i18n.t('social.friends.search'),
   empty: i18n.t('social.friends.empty'),
   emptyFavourites: i18n.t('social.friends.emptyFavourites'),
@@ -62,7 +64,14 @@ function FilterTab({
       onPress={onPress}
       style={[styles.tab, selected && styles.selectedTab]}
     >
-      <Text style={[styles.tabLabel, selected && styles.selectedTabLabel]}>{label}</Text>
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}
+        style={[styles.tabLabel, selected && styles.selectedTabLabel]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -193,11 +202,36 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
       <View style={styles.header}>
-        <Text accessibilityRole="header" style={styles.title}>
-          {content.title}
-        </Text>
+        <View style={styles.headerIcon}>
+          <CallGlyph name="people" size={23} color={colors.surface} />
+        </View>
+        <View style={styles.headerText}>
+          <Text
+            accessibilityRole="header"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            style={styles.title}
+          >
+            {content.title}
+          </Text>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            style={styles.subtitle}
+          >
+            {content.subtitle}
+          </Text>
+        </View>
       </View>
-      <View accessibilityRole="tablist" style={styles.tabs}>
+      <ScrollView
+        horizontal
+        accessibilityRole="tablist"
+        showsHorizontalScrollIndicator={false}
+        style={styles.tabRow}
+        contentContainerStyle={styles.tabs}
+      >
         {tabs.map((tab) => (
           <FilterTab
             key={tab.id}
@@ -209,7 +243,7 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
             }}
           />
         ))}
-      </View>
+      </ScrollView>
       <View style={styles.searchContainer}>
         <TextInput
           accessibilityLabel={content.search}
@@ -270,33 +304,59 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   header: {
-    minHeight: 66,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.lg,
-  },
-  title: {
-    ...typography.heading,
-    color: colors.text,
-  },
-  tabs: {
+    minHeight: 76,
     flexDirection: 'row',
-    gap: spacing.xs,
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.md,
+    alignItems: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xs,
   },
-  tab: {
-    flex: 1,
-    minHeight: 42,
+  headerIcon: {
+    width: 42,
+    height: 42,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.md,
-    backgroundColor: colors.surfaceSecondary,
+    backgroundColor: colors.secondary,
+  },
+  headerText: {
+    flex: 1,
+    marginLeft: spacing.md,
+  },
+  title: {
+    ...typography.heading,
+    fontSize: 20,
+    lineHeight: 26,
+    letterSpacing: -0.3,
+    color: colors.text,
+  },
+  subtitle: { ...typography.caption, fontSize: 13, color: colors.textSecondary },
+  tabRow: { flexGrow: 0 },
+  tabs: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.md,
+  },
+  tab: {
+    minHeight: 38,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.full,
+    backgroundColor: colors.surface,
   },
   selectedTab: {
+    borderColor: colors.primary,
     backgroundColor: colors.primary,
   },
   tabLabel: {
-    ...typography.caption,
+    ...typography.label,
+    fontSize: 13,
     color: colors.textSecondary,
   },
   selectedTabLabel: {

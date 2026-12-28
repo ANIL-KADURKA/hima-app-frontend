@@ -48,9 +48,9 @@ export function Screen({
   ];
 
   return (
-    <SafeAreaView style={[styles.fill, { backgroundColor }]} edges={edges}>
+    <SafeAreaView style={[styles.fill, styles.safeArea]} edges={edges}>
       <KeyboardAvoidingView
-        style={styles.fill}
+        style={[styles.fill, { backgroundColor }]}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         {scrollable ? (
@@ -80,6 +80,9 @@ export function Screen({
 const styles = StyleSheet.create({
   fill: {
     flex: 1,
+  },
+  safeArea: {
+    backgroundColor: theme.colors.surface,
   },
   content: {
     flexGrow: 1,

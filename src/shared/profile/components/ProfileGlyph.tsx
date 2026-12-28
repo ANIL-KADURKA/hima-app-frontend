@@ -29,21 +29,6 @@ export function ProfileGlyph({
           <Path d="M4.5 21c.5-4.1 3-6.2 7.5-6.2s7 2.1 7.5 6.2" />
         </>
       )}
-      {name === 'wallet' && (
-        <>
-          <Path d="M4 6.5h15a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h13" />
-          <Path d="M16 13h5M5 7h12" />
-          <Circle cx={16} cy={13} r={0.7} fill={color} />
-        </>
-      )}
-      {name === 'transactions' && (
-        <>
-          <Path d="M4 5h2l2.2 10.1a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 1.9-1.4L22 9H7" />
-          <Circle cx={10} cy={20} r={1.2} fill={color} />
-          <Circle cx={18} cy={20} r={1.2} fill={color} />
-          <Path d="M11 3v6m-2-2 2 2 2-2" />
-        </>
-      )}
       {name === 'refer' && (
         <>
           <Circle cx={9} cy={8} r={3} />
@@ -58,6 +43,18 @@ export function ProfileGlyph({
         <>
           <Path d="M6 3h8l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
           <Path d="M14 3v5h5M8 12h7M8 16h7" />
+        </>
+      )}
+      {name === 'language' && (
+        <>
+          <Circle cx={12} cy={12} r={9} />
+          <Path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9S14.5 18.5 12 21M12 3C9.5 5.5 8.2 8.5 8.2 12S9.5 18.5 12 21" />
+        </>
+      )}
+      {name === 'account' && (
+        <>
+          <Circle cx={9} cy={8} r={3} />
+          <Path d="M3.5 20c.4-3.5 2.3-5.5 5.5-5.5 1.2 0 2.2.2 3 .7M16 13l5 5M21 13l-5 5" />
         </>
       )}
       {name === 'refund' && (
