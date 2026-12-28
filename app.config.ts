@@ -5,12 +5,12 @@ const APP_IDENTITY = {
 } as const;
 
 const config: ExpoConfig = {
-  name: 'hima-app-frontend',
+  name: 'KANYA',
   slug: 'hima-app-frontend',
   owner: 'anil_kadurka_07',
   version: '1.0.0',
   orientation: 'portrait',
-  icon: './assets/icon.png',
+  icon: './assets/kanya-icon.png',
   userInterfaceStyle: 'light',
   ios: {
     supportsTablet: true,
@@ -30,14 +30,14 @@ const config: ExpoConfig = {
       'android.permission.MODIFY_AUDIO_SETTINGS',
     ],
     adaptiveIcon: {
-      backgroundColor: '#F00087',
-      foregroundImage: './assets/android-icon-foreground.png',
-      monochromeImage: './assets/android-icon-monochrome.png',
+      backgroundColor: '#EA0755',
+      foregroundImage: './assets/kanya-adaptive-icon.png',
+      monochromeImage: './assets/kanya-adaptive-icon.png',
     },
     predictiveBackGestureEnabled: false,
   },
   web: {
-    favicon: './assets/favicon.png',
+    favicon: './assets/kanya-favicon.png',
   },
   plugins: [
     './plugins/withAndroidUniquePackageNames.js',
@@ -57,8 +57,8 @@ const config: ExpoConfig = {
     [
       'expo-media-library',
       {
-        photosPermission: 'Allow HIMA to save payment receipts to your device.',
-        savePhotosPermission: 'Allow HIMA to save payment receipts to your device.',
+        photosPermission: 'Allow KANYA to save payment receipts to your device.',
+        savePhotosPermission: 'Allow KANYA to save payment receipts to your device.',
       },
     ],
     'expo-sharing',
@@ -66,22 +66,23 @@ const config: ExpoConfig = {
     [
       'expo-splash-screen',
       {
-        backgroundColor: '#F00087',
-        image: './assets/hima-splash-logo.png',
-        imageWidth: 160,
+        backgroundColor: '#EA0755',
+        image: './assets/kanya-native-splash.png',
+        imageWidth: 256,
         resizeMode: 'contain',
         dark: {
-          backgroundColor: '#F00087',
-          image: './assets/hima-splash-logo.png',
+          backgroundColor: '#EA0755',
+          image: './assets/kanya-native-splash.png',
         },
       },
     ],
+    './plugins/withKanyaAndroidSplash.js',
     [
       'expo-image-picker',
       {
-        photosPermission: 'Allow HIMA to choose a photo for your profile.',
-        cameraPermission: 'Allow HIMA to use your camera for video calls and profile photos.',
-        microphonePermission: 'Allow HIMA to use your microphone for audio and video calls.',
+        photosPermission: 'Allow KANYA to choose a photo for your profile.',
+        cameraPermission: 'Allow KANYA to use your camera for video calls and profile photos.',
+        microphonePermission: 'Allow KANYA to use your microphone for audio and video calls.',
       },
     ],
     'expo-secure-store',

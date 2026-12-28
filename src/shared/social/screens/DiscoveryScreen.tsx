@@ -314,7 +314,7 @@ const styles = StyleSheet.create({
   },
   title: {
     ...typography.heading,
-    color: colors.text,
+    color: colors.primary,
   },
   shortcuts: {
     flexDirection: 'row',

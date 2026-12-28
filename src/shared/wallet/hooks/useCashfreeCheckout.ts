@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import * as Crypto from 'expo-crypto';
-import { CFErrorResponse, CFPaymentGatewayService } from 'react-native-cashfree-pg-sdk';
+import { CFPaymentGatewayService } from 'react-native-cashfree-pg-sdk';
 import {
   CFDropCheckoutPayment,
   CFEnvironment,
@@ -22,53 +22,58 @@ export function useCashfreeCheckout() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { data: session } = useAuthSession();
-  const activeOrderId = useRef<string | null>(null);
+  const activeOrder = useRef<{
+    id: string;
+    providerOrderId: string;
+    verifying: boolean;
+  } | null>(null);
   const sdkReady = useRef(false);
-  const handledOrderId = useRef<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const [isVerifying, setIsVerifying] = useState(false);
+  const [phase, setPhase] = useState<'idle' | 'checkout' | 'verifying'>('idle');
 
   const updateSession = useCallback(
     (next: AuthSession | null) => queryClient.setQueryData(AUTH_QUERY_KEYS.session, next),
     [queryClient],
   );
 
-  const verify = useCallback(async () => {
-    if (!session || !activeOrderId.current) return false;
-    const result = await verifyPaymentOrder(session, updateSession, activeOrderId.current);
-    if (result.status === 'paid') {
-      const completedOrderId = activeOrderId.current;
-      setMessage('Payment successful. Your call credits have been added.');
-      void queryClient.invalidateQueries({ queryKey: ['payments'] });
-      router.replace(APP_ROUTES.paymentSuccess(completedOrderId));
-      return true;
-    } else {
-      setMessage('Payment is still being confirmed. Check your payment history shortly.');
-      return false;
-    }
-  }, [queryClient, router, session, updateSession]);
-
-  const startVerification = useCallback(() => {
-    const orderId = activeOrderId.current;
-    if (!orderId || handledOrderId.current === orderId) return;
-    handledOrderId.current = orderId;
-    void verify()
-      .then((navigated) => {
-        if (!navigated) setIsVerifying(false);
-      })
-      .catch((error: unknown) => {
+  const startVerification = useCallback(
+    async (providerOrderId: string) => {
+      const order = activeOrder.current;
+      if (!order || order.providerOrderId !== providerOrderId || order.verifying) return;
+      order.verifying = true;
+      setPhase('verifying');
+      try {
+        if (!session) throw new Error('Sign in again to check the status of your payment.');
+        const result = await verifyPaymentOrder(session, updateSession, order.id);
+        if (result.status === 'paid') {
+          void queryClient.invalidateQueries({ queryKey: ['payments'] });
+          router.replace(APP_ROUTES.paymentSuccess(order.id));
+        } else if (result.status === 'failed' || result.status === 'cancelled') {
+          setMessage('Payment could not be completed. You can try again.');
+        } else {
+          setMessage('Payment is still being confirmed. Check your payment history shortly.');
+        }
+      } catch (error) {
         setMessage(error instanceof Error ? error.message : 'Could not confirm this payment yet.');
-        setIsVerifying(false);
-      });
-  }, [verify]);
+      } finally {
+        activeOrder.current = null;
+        setPhase('idle');
+      }
+    },
+    [queryClient, router, session, updateSession],
+  );
 
   useEffect(() => {
     try {
       CFPaymentGatewayService.setCallback({
-        onVerify: startVerification,
-        onError: (error: CFErrorResponse) => {
+        onVerify: (providerOrderId) => void startVerification(providerOrderId),
+        onError: (error, providerOrderId) => {
+          const order = activeOrder.current;
+          if (!order || order.verifying) return;
+          if (providerOrderId && providerOrderId !== order.providerOrderId) return;
+          activeOrder.current = null;
+          setPhase('idle');
           setMessage(error.getMessage() || 'Payment was cancelled or could not be completed.');
-          startVerification();
         },
       });
       sdkReady.current = true;
@@ -81,8 +86,9 @@ export function useCashfreeCheckout() {
 
   const checkout = useMutation({
     mutationFn: async (packageId: string) => {
+      if (activeOrder.current) return;
       if (!session) throw new Error('Sign in again to continue.');
-      if (!sdkReady.current) throw new Error('Install the latest HIMA development build to pay.');
+      if (!sdkReady.current) throw new Error('Install the latest KANYA development build to pay.');
       if (!session.user.phone_number) {
         throw new Error('Add your phone number in Edit Profile before purchasing call credits.');
       }
@@ -93,9 +99,6 @@ export function useCashfreeCheckout() {
         packageId,
         Crypto.randomUUID(),
       );
-      activeOrderId.current = order.id;
-      handledOrderId.current = null;
-      setIsVerifying(true);
       const environment =
         order.paymentEnvironment === 'production'
           ? CFEnvironment.PRODUCTION
@@ -119,17 +122,30 @@ export function useCashfreeCheckout() {
         .setSecondaryTextColor('#85838D')
         .setBackgroundColor('#FFFFFF')
         .build();
+      activeOrder.current = {
+        id: order.id,
+        providerOrderId: order.providerOrderId,
+        verifying: false,
+      };
+      setPhase('checkout');
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       try {
         CFPaymentGatewayService.doPayment(
           new CFDropCheckoutPayment(cashfreeSession, components, theme),
         );
       } catch (error) {
-        setIsVerifying(false);
+        activeOrder.current = null;
+        setPhase('idle');
         throw error;
       }
     },
   });
 
-  return { checkout, isVerifying, message, clearMessage: () => setMessage(null) };
+  return {
+    checkout,
+    isCheckoutActive: phase !== 'idle',
+    isVerifying: phase === 'verifying',
+    message,
+    clearMessage: () => setMessage(null),
+  };
 }

@@ -9,7 +9,7 @@ import {
   type HeroFeature,
 } from '@/auth/content/hero';
 import { brandContent, symbols } from '@/shared/content/common';
-import { HimaMark } from '@/shared/components/HimaMark';
+import { KanyaMark } from '@/shared/components/KanyaMark';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
 function FeatureIcon({ name, color, size }: { name: HeroIconName; color: string; size: number }) {
@@ -146,7 +146,7 @@ export function RegistrationHero({ width }: { width: number }) {
       <View
         style={[styles.logo, { width: 72 * scale, height: 72 * scale, borderRadius: 21 * scale }]}
       >
-        <HimaMark size={38 * scale} />
+        <KanyaMark size={38 * scale} />
       </View>
       <Text
         accessibilityRole="header"

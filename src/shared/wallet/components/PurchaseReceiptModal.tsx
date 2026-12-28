@@ -39,7 +39,7 @@ export function PurchaseReceiptModal({
       } else {
         if (!(await Sharing.isAvailableAsync())) throw new Error('Sharing is unavailable.');
         await Sharing.shareAsync(uri, {
-          dialogTitle: `Share HIMA receipt ${purchase!.receiptNumber}`,
+          dialogTitle: `Share KANYA receipt ${purchase!.receiptNumber}`,
           mimeType: 'image/png',
           UTI: 'public.png',
         });

@@ -20,7 +20,7 @@ import { JonnaOptionGrid } from '@/shared/profile/components/JonnaOptionGrid';
 import { AvatarOptionGrid } from '@/shared/profile/components/AvatarOptionGrid';
 import { ProfileDateField } from '@/shared/profile/components/ProfileDateField';
 import { ProfileLanguageField } from '@/shared/profile/components/ProfileLanguageField';
-import { HimaDefaultPortrait } from '@/shared/profile/components/HimaDefaultPortrait';
+import { KanyaDefaultPortrait } from '@/shared/profile/components/KanyaDefaultPortrait';
 import { ProfilePhotoMenu } from '@/shared/profile/components/ProfilePhotoMenu';
 import type {
   PortraitMode,
@@ -34,7 +34,7 @@ import { colors, radius, spacing, typography } from '@/shared/theme';
 const modes = [
   { id: 'photo', label: 'Photo' },
   { id: 'avatar', label: 'Custom avatar' },
-  { id: 'default', label: 'HIMA default' },
+  { id: 'default', label: 'KANYA default' },
 ] as const;
 
 async function pickPhoto(camera: boolean): Promise<string | null> {
@@ -240,7 +240,7 @@ function PortraitForm({
         <View style={styles.preview}>
           <View style={styles.portraitFrame}>
             {mode === 'default' ? (
-              <HimaDefaultPortrait gender={initial.gender} size={120} />
+              <KanyaDefaultPortrait gender={initial.gender} size={120} />
             ) : mode === 'photo' && photoUri ? (
               <Image source={{ uri: photoUri }} style={styles.previewImage} />
             ) : (

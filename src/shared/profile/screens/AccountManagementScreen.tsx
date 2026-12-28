@@ -36,18 +36,18 @@ export function AccountManagementScreen() {
       <AppHeader icon="back" title="Account management" onBack={() => router.back()} />
       <View style={styles.body}>
         <Text style={styles.description}>
-          Manage access to your HIMA account and account-level actions.
+          Manage access to your KANYA account and account-level actions.
         </Text>
         <View style={styles.card}>
           <AccountAction
             title="Logout"
-            description="Sign out of HIMA on this device"
+            description="Sign out of KANYA on this device"
             onPress={() => setConfirmation('logout')}
           />
           <View style={styles.separator} />
           <AccountAction
             title="Delete account"
-            description="Permanently remove your HIMA account"
+            description="Permanently remove your KANYA account"
             destructive
             onPress={() => setConfirmation('delete')}
           />

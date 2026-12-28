@@ -22,12 +22,16 @@ async function updateFile(
 function addStringResources(contents: string): string {
   let updated = contents;
   for (const [name, value] of [
-    ['feature_probe_title', 'HIMA feature delivery test'],
-    ['feature_agora_chat_title', 'HIMA Agora Chat'],
-    ['feature_daily_title', 'HIMA Daily Video and Chat'],
-    ['feature_agora_rtc_title', 'HIMA Agora Calling'],
+    ['feature_probe_title', 'KANYA feature delivery test'],
+    ['feature_agora_chat_title', 'KANYA Agora Chat'],
+    ['feature_daily_title', 'KANYA Daily Video and Chat'],
+    ['feature_agora_rtc_title', 'KANYA Agora Calling'],
   ]) {
-    if (updated.includes(`name="${name}"`)) continue;
+    const existing = new RegExp(`(<string\\s+name="${name}"[^>]*>)[^<]*(</string>)`);
+    if (existing.test(updated)) {
+      updated = updated.replace(existing, `$1${value}$2`);
+      continue;
+    }
     if (!updated.includes('</resources>')) {
       throw new Error('Could not find resources block in app strings.xml.');
     }

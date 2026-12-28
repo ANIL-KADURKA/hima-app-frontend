@@ -47,7 +47,7 @@ export function PurchaseHistoryScreen() {
       <AppHeader
         icon="back"
         title="Purchase history"
-        subtitle="Payments and receipts for your HIMA coin packages."
+        subtitle="Payments and receipts for your KANYA coin packages."
         onBack={() => router.back()}
         style={styles.appHeader}
       />

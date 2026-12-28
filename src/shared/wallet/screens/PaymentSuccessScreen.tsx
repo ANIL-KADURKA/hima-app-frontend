@@ -62,7 +62,7 @@ export function PaymentSuccessScreen() {
       if (!(await Sharing.isAvailableAsync())) throw new Error('Sharing is unavailable.');
       const uri = await captureReceipt();
       await Sharing.shareAsync(uri, {
-        dialogTitle: 'Share HIMA payment receipt',
+        dialogTitle: 'Share KANYA payment receipt',
         mimeType: 'image/png',
         UTI: 'public.png',
       });
@@ -92,7 +92,7 @@ export function PaymentSuccessScreen() {
         >
           <AppBackIcon color={colors.secondary} size={26} />
         </Pressable>
-        <Text style={styles.brand}>♡ HIMA</Text>
+        <Text style={styles.brand}>KANYA</Text>
         <View style={styles.headerSpacer} />
       </View>
       {!purchase ? (

@@ -76,7 +76,7 @@ export const profileHomeContent = {
   dnd: i18n.t('profile.setting.dnd'),
   dndDescription: i18n.t('profile.setting.dndDescription'),
   appLanguage: 'App language',
-  appLanguageDescription: 'Choose the language used by HIMA',
+  appLanguageDescription: 'Choose the language used by KANYA',
   accountManagement: 'Account management',
   accountManagementDescription: 'Logout or manage your account',
   loadFailed: i18n.t('profile.preferencesLoadFailed'),

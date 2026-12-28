@@ -35,7 +35,7 @@ export function TransactionsScreen() {
         <TransactionAction
           icon="₹"
           title="Purchase history"
-          description="Payments made with money to buy HIMA coin packages"
+          description="Payments made with money to buy KANYA coin packages"
           color={colors.success}
           onPress={() => router.push(APP_ROUTES.purchaseHistory)}
         />
@@ -52,7 +52,7 @@ export function TransactionsScreen() {
         <Text style={styles.tipTitle}>What’s the difference?</Text>
         <Text style={styles.tipText}>
           Purchase history tracks your real-money payments. Coin activity tracks changes to your
-          HIMA coin balance.
+          KANYA coin balance.
         </Text>
       </View>
     </Screen>

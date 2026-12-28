@@ -90,7 +90,7 @@ function AppLanguageForm({
       <AppHeader icon="back" title="App language" onBack={onBack} style={styles.header} />
       <View style={styles.body}>
         <Text style={styles.description}>
-          Choose the language you want HIMA to use for app content and controls.
+          Choose the language you want KANYA to use for app content and controls.
         </Text>
         <ProfileLanguageField
           title="Choose a language"

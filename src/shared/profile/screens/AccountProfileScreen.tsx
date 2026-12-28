@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 
 import { APP_ROUTES } from '@/routes';
 import { useProfilePortrait } from '@/shared/profile/hooks/useProfilePortrait';
-import { HimaDefaultPortrait } from '@/shared/profile/components/HimaDefaultPortrait';
+import { KanyaDefaultPortrait } from '@/shared/profile/components/KanyaDefaultPortrait';
 import { ProfileHomeScreen } from '@/shared/profile/screens/ProfileHomeScreen';
 import { DirectoryPortrait } from '@/shared/social/components/DirectoryPortrait';
 
@@ -18,7 +18,7 @@ export function AccountProfileScreen({ role }: { role: 'client' | 'creator' }) {
       username={portrait?.username}
       avatar={
         userId && portrait?.mode === 'default' ? (
-          <HimaDefaultPortrait
+          <KanyaDefaultPortrait
             key={`default:${portrait.gender}`}
             gender={portrait.gender}
             size={64}
