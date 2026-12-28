@@ -9,12 +9,13 @@ import { colors, radius, spacing, typography } from '@/shared/theme';
 import { useState } from 'react';
 import { ConfirmationModal } from '@/shared/ConfirmationModal';
 import { useCashfreeCheckout } from '@/shared/wallet/hooks/useCashfreeCheckout';
+import { APP_ROUTES } from '@/routes';
 
 export function CoinPackagesScreen() {
   const router = useRouter();
   const packages = useCoinPackages();
   const cashfree = useCashfreeCheckout();
-  const [showAlert, setShowAlert] = useState(false);
+  const [confirmation, setConfirmation] = useState<'addPhone' | 'buy' | null>(null);
   const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null);
 
   if (packages.isPending) return <LoadingIndicator />;
@@ -93,16 +94,24 @@ export function CoinPackagesScreen() {
             isLoading={cashfree.checkout.isPending}
             loadingLabel="Starting payment…"
             onPress={() => {
-              setShowAlert(true);
+              setConfirmation(cashfree.needsPhoneNumber ? 'addPhone' : 'buy');
             }}
           />
-          {showAlert && (
+          {confirmation && (
             <ConfirmationModal
-              action="buy"
+              action={confirmation}
               busy={cashfree.checkout.isPending}
-              onCancel={() => setShowAlert(false)}
+              onCancel={() => setConfirmation(null)}
               onConfirm={() => {
-                setShowAlert(false);
+                if (confirmation === 'buy' && cashfree.needsPhoneNumber) {
+                  setConfirmation('addPhone');
+                  return;
+                }
+                setConfirmation(null);
+                if (confirmation === 'addPhone') {
+                  router.push(APP_ROUTES.editProfile);
+                  return;
+                }
                 if (selectedPackageId) cashfree.checkout.mutate(selectedPackageId);
               }}
             />

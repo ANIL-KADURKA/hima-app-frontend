@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
-import { Alert } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { useAppAlert } from '@/shared/AlertProvider';
 import { AUTH_QUERY_KEYS } from '@/auth/constants/query';
 import { useAuthSession } from '@/auth/hooks/useAuthSession';
 import {
@@ -20,6 +20,7 @@ import { i18n } from '@/shared/i18n';
 const terminalStatuses = new Set(['ended', 'cancelled', 'rejected', 'missed', 'failed']);
 
 export function useActiveCallSession(callId: string) {
+  const showAlert = useAppAlert();
   const queryClient = useQueryClient();
   const { data: session } = useAuthSession();
   const callHandleRef = useRef<CallProviderHandle | null>(null);
@@ -82,11 +83,11 @@ export function useActiveCallSession(callId: string) {
       setLocallyFinished(true);
       void queryClient.invalidateQueries({ queryKey: ['communications', 'calls'] });
     } catch {
-      Alert.alert(i18n.t('calls.endFailedTitle'), i18n.t('calls.endFailed'));
+      showAlert(i18n.t('calls.endFailedTitle'), i18n.t('calls.endFailed'));
     } finally {
       setIsEnding(false);
     }
-  }, [callFinished, callId, isEnding, queryClient, session, sessionUpdate]);
+  }, [callFinished, callId, isEnding, queryClient, session, sessionUpdate, showAlert]);
   const finishCurrentCall = useEffectEvent(() => void finishCall());
 
   useEffect(() => {
@@ -160,7 +161,7 @@ export function useActiveCallSession(callId: string) {
       if ((await action()) < 0) throw new Error(i18n.t('calls.controlFailed'));
       onSuccess();
     } catch (error) {
-      Alert.alert(error instanceof Error ? error.message : i18n.t('calls.controlFailed'));
+      showAlert(error instanceof Error ? error.message : i18n.t('calls.controlFailed'));
     }
   };
   const toggleMute = () => {
