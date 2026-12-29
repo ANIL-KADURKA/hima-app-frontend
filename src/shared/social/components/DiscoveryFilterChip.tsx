@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, elevation, radius, spacing, typography } from '@/shared/theme';
 
 export function DiscoveryFilterChip({
   label,
@@ -16,7 +16,11 @@ export function DiscoveryFilterChip({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[styles.chip, selected && styles.selectedChip]}
+      style={({ pressed }) => [
+        styles.chip,
+        selected && styles.selectedChip,
+        pressed && styles.pressed,
+      ]}
     >
       <Text style={[styles.label, selected && styles.selectedLabel]}>{label}</Text>
     </Pressable>
@@ -25,23 +29,22 @@ export function DiscoveryFilterChip({
 
 const styles = StyleSheet.create({
   chip: {
-    minHeight: 38,
+    minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
+    boxShadow: elevation.low,
     borderRadius: radius.full,
     backgroundColor: colors.surface,
   },
   selectedChip: {
-    borderColor: colors.primary,
     backgroundColor: colors.primary,
   },
+  pressed: { transform: [{ scale: 0.98 }], opacity: 0.82 },
   label: {
     ...typography.label,
     fontSize: 13,
-    color: colors.textSecondary,
+    color: colors.secondary,
   },
   selectedLabel: {
     color: colors.surface,

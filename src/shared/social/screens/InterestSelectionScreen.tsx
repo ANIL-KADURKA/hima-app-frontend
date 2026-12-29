@@ -154,7 +154,7 @@ export function InterestSelectionScreen() {
 
 const styles = StyleSheet.create({
   content: { flexGrow: 1, alignItems: 'stretch', padding: spacing.lg },
-  header: { marginHorizontal: -spacing.lg, marginTop: -spacing.lg, marginBottom: spacing.xl },
+  header: { marginHorizontal: 0, marginTop: 0, marginBottom: spacing.xl },
   interestIcon: { color: colors.surface, fontSize: 24 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   category: {

@@ -467,7 +467,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },
-  header: { marginHorizontal: -spacing.xl, marginTop: -spacing.lg },
+  header: { marginHorizontal: 0, marginTop: 0 },
   preview: {
     alignItems: 'center',
     padding: spacing.lg,

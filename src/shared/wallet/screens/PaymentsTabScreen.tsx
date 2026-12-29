@@ -7,7 +7,7 @@ import { Button } from '@/shared/components/Button';
 import { LoadingIndicator } from '@/shared/components/LoadingIndicator';
 import { Screen } from '@/shared/components/Screen';
 import { useWalletOverview } from '@/shared/wallet/hooks/useWalletData';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 type PaymentsTab = 'wallet' | 'transactions';
 
@@ -90,7 +90,11 @@ function TabButton({
       accessibilityRole="tab"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[styles.tab, selected && styles.selectedTab]}
+      style={({ pressed }) => [
+        styles.tab,
+        selected && styles.selectedTab,
+        pressed && styles.pressed,
+      ]}
     >
       <Text
         numberOfLines={1}
@@ -172,7 +176,11 @@ function ActionCard({
   onPress: () => void;
 }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={styles.actionCard}>
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.actionCard, pressed && styles.pressed]}
+    >
       <View style={[styles.actionIcon, { backgroundColor: color }]}>
         <Text style={styles.actionIconText}>{icon}</Text>
       </View>
@@ -188,19 +196,27 @@ function ActionCard({
 const styles = StyleSheet.create({
   content: {
     alignItems: 'stretch',
-    gap: spacing.xl,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.sm,
     paddingBottom: spacing['2xl'],
   },
-  appHeader: { marginHorizontal: -spacing.lg, marginTop: -spacing.sm, marginBottom: 0 },
-  header: { minHeight: 68, flexDirection: 'row', alignItems: 'center' },
+  appHeader: { marginHorizontal: 0, marginTop: 0, marginBottom: 0 },
+  header: {
+    minHeight: 68,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderRadius: radius['2xl'],
+    backgroundColor: colors.surface,
+    boxShadow: elevation.raised,
+  },
   headerIcon: {
     width: 42,
     height: 42,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.md,
+    borderRadius: radius.full,
     backgroundColor: colors.secondary,
   },
   headerIconText: { ...typography.heading, color: colors.surface, fontSize: 22 },
@@ -217,28 +233,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
+    marginTop: spacing.sm,
     paddingTop: spacing.xs,
     paddingBottom: spacing.md,
   },
   tab: {
-    minHeight: 38,
+    minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
+    boxShadow: elevation.low,
     borderRadius: radius.full,
     backgroundColor: colors.surface,
   },
-  selectedTab: { borderColor: colors.primary, backgroundColor: colors.primary },
+  selectedTab: { backgroundColor: colors.primary },
+  pressed: { transform: [{ scale: 0.98 }], boxShadow: elevation.low },
   tabLabel: { ...typography.label, color: colors.textSecondary, fontSize: 13 },
   selectedTabLabel: { color: colors.surface },
   tabContent: { gap: spacing.xl },
   balanceCard: {
+    boxShadow: elevation.raised,
     alignItems: 'center',
     gap: spacing.sm,
     padding: spacing['2xl'],
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
     backgroundColor: colors.secondary,
   },
   coinBadge: {
@@ -255,12 +273,13 @@ const styles = StyleSheet.create({
   balance: { ...typography.heading, color: colors.surface, fontSize: 30 },
   balanceHint: { ...typography.caption, color: colors.secondaryLight, marginTop: spacing.xs },
   actionCard: {
+    boxShadow: elevation.raised,
     minHeight: 116,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.lg,
     padding: spacing.xl,
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
     backgroundColor: colors.surface,
   },
   actionIcon: {
@@ -276,9 +295,10 @@ const styles = StyleSheet.create({
   actionDescription: { ...typography.body, color: colors.textSecondary, lineHeight: 21 },
   chevron: { color: colors.primary, fontSize: 30 },
   messageCard: {
+    boxShadow: elevation.raised,
     gap: spacing.lg,
     padding: spacing.xl,
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
     backgroundColor: colors.surface,
   },
   error: { ...typography.body, color: colors.error },

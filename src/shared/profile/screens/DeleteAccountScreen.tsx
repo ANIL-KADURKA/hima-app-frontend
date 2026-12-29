@@ -12,7 +12,7 @@ import {
   type AccountDeletionSubmission,
 } from '@/shared/profile/api/accountDeletionApi';
 import { useAccountDeletion } from '@/shared/profile/hooks/useAccountDeletion';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
 
@@ -221,10 +221,11 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   card: {
+    boxShadow: elevation.raised,
     gap: spacing.sm,
     padding: spacing.lg,
     backgroundColor: colors.surface,
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
     marginBottom: spacing.md,
   },
   notice: {

@@ -10,7 +10,7 @@ import { AppHeader } from '@/shared/components/AppHeader';
 import { AppChevronIcon } from '@/shared/components/AppChevronIcon';
 import { ConfirmationModal } from '@/shared/ConfirmationModal';
 import { Screen } from '@/shared/components/Screen';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 type Confirmation = 'logout' | null;
 
@@ -99,7 +99,12 @@ const styles = StyleSheet.create({
   content: { alignItems: 'stretch' },
   body: { gap: spacing.xl, padding: spacing.xl },
   description: { ...typography.body, color: colors.textSecondary, lineHeight: 23 },
-  card: { overflow: 'hidden', borderRadius: radius.xl, backgroundColor: colors.surface },
+  card: {
+    boxShadow: elevation.raised,
+    overflow: 'hidden',
+    borderRadius: radius['2xl'],
+    backgroundColor: colors.surface,
+  },
   action: {
     minHeight: 82,
     flexDirection: 'row',
@@ -136,12 +141,13 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(29, 22, 35, 0.5)',
   },
   modalCard: {
+    boxShadow: elevation.floating,
     width: '100%',
     maxWidth: 380,
     alignItems: 'center',
     gap: spacing.lg,
     padding: spacing.xl,
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
     backgroundColor: colors.surface,
   },
   modalIcon: {

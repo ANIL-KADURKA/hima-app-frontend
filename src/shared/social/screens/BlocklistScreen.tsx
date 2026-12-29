@@ -1,20 +1,12 @@
-import Search01Icon from '@hugeicons/core-free-icons/Search01Icon';
 import SecurityCheckIcon from '@hugeicons/core-free-icons/SecurityCheckIcon';
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  Modal,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, FlatList, Modal, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppHeader } from '@/shared/components/AppHeader';
 import { AppIcon } from '@/shared/components/AppIcon';
 import { Button } from '@/shared/components/Button';
+import { SearchField } from '@/shared/components/SearchField';
 import { i18n } from '@/shared/i18n';
 import type { BlockedContact, BlockScope } from '@/shared/social/api/contactBlockApi';
 import { BlockUserContent } from '@/shared/social/components/BlockUserContent';
@@ -22,7 +14,7 @@ import { ContactPortrait } from '@/shared/social/components/ContactPortrait';
 import { useContactBlock } from '@/shared/social/hooks/useContactBlock';
 import { useContactBlockList } from '@/shared/social/hooks/useContactBlockList';
 import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 const scopeStyles = {
   both: {
@@ -87,19 +79,11 @@ export function BlocklistScreen() {
               <AppIcon icon={SecurityCheckIcon} color={colors.primaryDark} size={23} />
               <Text style={styles.noticeText}>{i18n.t('blocklist.hint')}</Text>
             </View>
-            <View style={styles.search}>
-              <AppIcon icon={Search01Icon} color={colors.textSecondary} size={22} />
-              <TextInput
-                accessibilityLabel={i18n.t('blocklist.search')}
-                placeholder={i18n.t('blocklist.search')}
-                placeholderTextColor={colors.textSecondary}
-                autoCapitalize="none"
-                returnKeyType="search"
-                style={styles.searchInput}
-                value={search}
-                onChangeText={setSearch}
-              />
-            </View>
+            <SearchField
+              label={i18n.t('blocklist.search')}
+              value={search}
+              onChangeText={setSearch}
+            />
             {blocklist.data && (
               <Text style={styles.count}>
                 {i18n.t('blocklist.count', { count: contacts.length })}
@@ -185,32 +169,15 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
   },
   noticeText: { ...typography.caption, flex: 1, color: colors.textSecondary },
-  search: {
-    minHeight: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.md,
-    gap: spacing.md,
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: radius.lg,
-  },
-  searchInput: {
-    ...typography.body,
-    flex: 1,
-    color: colors.text,
-    fontSize: 14,
-    paddingVertical: spacing.sm,
-  },
   count: { ...typography.caption, color: colors.textSecondary },
   row: {
+    boxShadow: elevation.raised,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     padding: spacing.md,
     backgroundColor: colors.surface,
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
   },
   portraitRing: {
     width: 54,

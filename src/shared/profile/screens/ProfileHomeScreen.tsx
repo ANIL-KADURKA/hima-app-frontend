@@ -16,7 +16,7 @@ import {
 } from '@/shared/profile/content/profileHome';
 import type { ProfileAction, Shortcut } from '@/shared/profile/content/profileHome';
 import { useProfilePreferences } from '@/shared/profile/hooks/useProfilePreferences';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 function ShortcutTile({ shortcut, onPress }: { shortcut: Shortcut; onPress: () => void }) {
   return (
@@ -96,7 +96,7 @@ export function ProfileHomeScreen({
 
   return (
     <Screen
-      backgroundColor={colors.background}
+      backgroundColor={colors.surface}
       variant="full"
       edges={['top', 'left', 'right']}
       contentContainerStyle={styles.content}
@@ -265,6 +265,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.lg,
   },
   intro: {
+    boxShadow: elevation.raised,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.sm,
     paddingBottom: spacing.lg,
@@ -285,13 +286,14 @@ const styles = StyleSheet.create({
   interestsTitle: { ...typography.label, color: colors.secondary },
   interestsSubtitle: { ...typography.caption, color: colors.textSecondary },
   header: {
+    boxShadow: elevation.raised,
     minHeight: 100,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     marginBottom: spacing.md,
     padding: spacing.md,
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
     backgroundColor: colors.secondary,
   },
   profileIcon: {
@@ -333,15 +335,14 @@ const styles = StyleSheet.create({
     color: colors.secondary,
   },
   shortcutsCard: {
+    boxShadow: elevation.raised,
     minHeight: 84,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
     gap: spacing.xs,
     padding: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
     backgroundColor: colors.surfaceSecondary,
   },
   shortcut: {
@@ -378,8 +379,9 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   settingsCard: {
+    boxShadow: elevation.raised,
     overflow: 'hidden',
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
     backgroundColor: colors.surface,
   },
   settingRow: {

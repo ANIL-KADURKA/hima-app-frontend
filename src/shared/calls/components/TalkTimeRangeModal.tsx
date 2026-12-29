@@ -2,7 +2,7 @@ import { Modal, Pressable, StyleSheet, Text } from 'react-native';
 
 import { recentCallsContent as content } from '@/shared/calls/content/recentCalls';
 import { talkTimeRanges, type TalkTimeRange } from '@/shared/calls/utils/callHistory';
-import { colors, spacing, typography } from '@/shared/theme';
+import { colors, elevation, radius, spacing, typography } from '@/shared/theme';
 
 export function TalkTimeRangeModal({
   visible,
@@ -30,7 +30,11 @@ export function TalkTimeRangeModal({
               accessibilityState={{ selected: selectedRange === range }}
               key={range}
               onPress={() => onSelect(range)}
-              style={styles.rangeOption}
+              style={({ pressed }) => [
+                styles.rangeOption,
+                selectedRange === range && styles.selectedOption,
+                pressed && styles.pressed,
+              ]}
             >
               <Text
                 style={[
@@ -59,35 +63,34 @@ const styles = StyleSheet.create({
   rangeDialog: {
     width: '100%',
     maxWidth: 320,
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.sm,
-    borderRadius: 4,
+    gap: spacing.sm,
+    padding: spacing.xl,
+    borderRadius: radius['2xl'],
     backgroundColor: colors.surface,
-    elevation: 12,
-    shadowColor: '#000000',
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.25,
-    shadowRadius: 10,
+    boxShadow: elevation.floating,
   },
   rangeTitle: {
-    ...typography.body,
+    ...typography.heading,
     marginBottom: spacing.xs,
     color: colors.text,
-    fontSize: 14,
-    fontWeight: '500',
+    fontSize: 18,
   },
   rangeOption: {
-    minHeight: 38,
+    minHeight: 44,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.full,
+    backgroundColor: colors.background,
     justifyContent: 'center',
   },
+  selectedOption: { backgroundColor: colors.primaryLight },
+  pressed: { transform: [{ scale: 0.98 }] },
   rangeOptionLabel: {
     ...typography.body,
     color: colors.textSecondary,
     fontSize: 13,
   },
   rangeOptionSelected: {
-    color: colors.primary,
+    color: colors.primaryDark,
     fontWeight: '600',
   },
 });

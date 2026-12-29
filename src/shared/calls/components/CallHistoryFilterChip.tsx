@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { CallGlyph, type CallGlyphName } from '@/shared/calls/components/CallGlyph';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, elevation, radius, spacing, typography } from '@/shared/theme';
 
 export function CallHistoryFilterChip({
   label,
@@ -19,9 +19,13 @@ export function CallHistoryFilterChip({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={[styles.filterChip, selected && styles.filterChipSelected]}
+      style={({ pressed }) => [
+        styles.filterChip,
+        selected && styles.filterChipSelected,
+        pressed && styles.pressed,
+      ]}
     >
-      <CallGlyph name={icon} size={16} color={selected ? colors.surface : colors.textSecondary} />
+      <CallGlyph name={icon} size={16} color={selected ? colors.surface : colors.secondary} />
       <Text
         numberOfLines={1}
         adjustsFontSizeToFit
@@ -36,25 +40,24 @@ export function CallHistoryFilterChip({
 
 const styles = StyleSheet.create({
   filterChip: {
-    height: 38,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xs,
     paddingHorizontal: spacing.md,
-    borderColor: colors.border,
-    borderWidth: 1,
+    boxShadow: elevation.low,
     borderRadius: radius.full,
     backgroundColor: colors.surface,
   },
   filterChipSelected: {
-    borderColor: colors.primary,
     backgroundColor: colors.primary,
   },
+  pressed: { transform: [{ scale: 0.98 }], opacity: 0.82 },
   filterLabel: {
     ...typography.label,
     fontSize: 13,
-    color: colors.textSecondary,
+    color: colors.secondary,
   },
   filterLabelSelected: {
     color: colors.surface,

@@ -12,12 +12,13 @@ import { useRouter } from 'expo-router';
 import { APP_ROUTES } from '@/routes';
 import { CallGlyph } from '@/shared/calls/components/CallGlyph';
 import { Button } from '@/shared/components/Button';
+import { IconBubble } from '@/shared/components/IconBubble';
 import { i18n } from '@/shared/i18n';
 import { useConversationInbox } from '@/shared/social/hooks/useConversationInbox';
 import type { InboxConversation } from '@/shared/social/api/chatApi';
 import { DirectoryPortrait } from '@/shared/social/components/DirectoryPortrait';
 import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 function activityLabel(value: string) {
   const date = new Date(value);
@@ -75,7 +76,9 @@ export function ConversationInbox({ search }: { search: string }) {
             </>
           ) : (
             <>
-              <CallGlyph name="chat" size={28} />
+              <IconBubble size={44} color={colors.primaryLight}>
+                <CallGlyph name="chat" size={24} color={colors.primaryDark} />
+              </IconBubble>
               <Text style={styles.notice}>
                 {i18n.t(needle ? 'chat.inbox.noResults' : 'social.home.emptyChats')}
               </Text>
@@ -150,22 +153,32 @@ export function ConversationInbox({ search }: { search: string }) {
 
 const styles = StyleSheet.create({
   list: { flex: 1, backgroundColor: colors.background },
-  content: { padding: spacing.lg, gap: spacing.sm },
+  content: { padding: spacing.lg, gap: spacing.md },
   emptyList: { flexGrow: 1, justifyContent: 'center' },
-  empty: { alignItems: 'center', gap: spacing.md, padding: spacing.md },
+  empty: {
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radius['2xl'],
+    backgroundColor: colors.surface,
+    boxShadow: elevation.low,
+  },
   notice: { ...typography.body, color: colors.text, textAlign: 'center' },
   row: {
+    boxShadow: elevation.raised,
     minHeight: 72,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderRadius: radius['2xl'],
     padding: spacing.md,
     backgroundColor: colors.surface,
   },
-  pressed: { backgroundColor: colors.primaryLight },
+  pressed: {
+    backgroundColor: colors.primaryLight,
+    boxShadow: elevation.low,
+    transform: [{ scale: 0.98 }],
+  },
   groupAvatar: {
     width: 48,
     height: 48,

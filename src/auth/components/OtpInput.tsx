@@ -4,7 +4,7 @@ import { Platform, StyleSheet, TextInput, View } from 'react-native';
 import { DIGIT_POSITIONS, OTP_LENGTH } from '@/auth/constants/auth';
 import { otpContent } from '@/auth/content/otp';
 import { editOtp } from '@/auth/utils/otp';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 type OtpInputProps = { value: string; onChange: (value: string) => void };
 
@@ -90,8 +90,9 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     textAlign: 'center',
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
+    borderColor: 'transparent',
+    boxShadow: elevation.low,
+    borderRadius: radius.lg,
     color: colors.text,
     backgroundColor: colors.surface,
   },

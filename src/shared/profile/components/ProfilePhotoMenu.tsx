@@ -5,7 +5,7 @@ import { AppIcon } from '@/shared/components/AppIcon';
 import { useRef } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 const icons = {
   camera: Camera01Icon,
@@ -120,6 +120,7 @@ export function ProfilePhotoMenu({
 
 const styles = StyleSheet.create({
   trigger: {
+    boxShadow: elevation.low,
     position: 'absolute',
     right: -spacing.xs,
     bottom: -spacing.xs,
@@ -141,12 +142,13 @@ const styles = StyleSheet.create({
   },
   backdrop: { backgroundColor: 'rgba(25, 12, 34, 0.38)' },
   menu: {
+    boxShadow: elevation.floating,
     width: '100%',
     maxWidth: 280,
     padding: spacing.md,
     backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    borderColor: colors.border,
+    borderRadius: radius['2xl'],
+    borderColor: 'transparent',
     borderWidth: 1,
   },
   heading: {

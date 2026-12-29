@@ -12,7 +12,7 @@ import { Button } from '@/shared/components/Button';
 import { i18n } from '@/shared/i18n';
 import type { BlockChange, BlockScope } from '@/shared/social/api/contactBlockApi';
 import type { useContactBlock } from '@/shared/social/hooks/useContactBlock';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 const options = [
   {
@@ -233,10 +233,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.58)',
   },
   card: {
+    boxShadow: elevation.floating,
     width: '100%',
     maxWidth: 392,
     maxHeight: '92%',
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
     backgroundColor: colors.surface,
   },
   content: { gap: spacing.md, padding: spacing.lg },
@@ -260,14 +261,15 @@ const styles = StyleSheet.create({
   subtitle: { ...typography.caption, textAlign: 'center', color: colors.textSecondary },
   options: { gap: spacing.sm },
   option: {
+    boxShadow: elevation.low,
     minHeight: 62,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     padding: spacing.sm,
-    borderRadius: radius.lg,
+    borderRadius: radius['2xl'],
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: 'transparent',
   },
   selectedOption: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
   radio: {

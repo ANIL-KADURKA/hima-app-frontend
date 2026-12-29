@@ -2,33 +2,13 @@ import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ClientTabBarIcon } from '@/client/profile/components/ClientTabBarIcon';
+import { floatingTabOptions } from '@/shared/navigation/floatingTabs';
 
 export default function CreatorTabsLayout() {
   const { bottom } = useSafeAreaInsets();
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: '#F80082',
-        tabBarInactiveTintColor: '#677487',
-        tabBarLabelStyle: { fontSize: 13, fontWeight: '600', marginBottom: 5 },
-        tabBarItemStyle: { paddingTop: 6 },
-        tabBarIconStyle: { width: 36, height: 36 },
-        tabBarStyle: {
-          height: 66 + bottom,
-          borderTopLeftRadius: 27,
-          borderTopRightRadius: 27,
-          borderTopWidth: 0,
-          backgroundColor: '#FFFFFF',
-          elevation: 5,
-          shadowColor: '#15151B',
-          shadowOpacity: 0.08,
-          shadowRadius: 12,
-          shadowOffset: { width: 0, height: -3 },
-        },
-      }}
-    >
+    <Tabs safeAreaInsets={{ bottom: 0 }} screenOptions={floatingTabOptions(bottom)}>
       <Tabs.Screen
         name="index"
         options={{

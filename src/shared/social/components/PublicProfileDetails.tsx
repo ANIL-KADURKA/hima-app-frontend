@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { PublicUserProfile } from '@/shared/social/api/socialApi';
 import { publicProfileContent } from '@/shared/social/content/publicProfile';
 import { DirectoryPortrait } from '@/shared/social/components/DirectoryPortrait';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 export function PublicProfileDetails({
   profile,
@@ -97,9 +97,10 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
   },
   infoCard: {
+    boxShadow: elevation.raised,
     gap: spacing.md,
     padding: spacing.lg,
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
     backgroundColor: colors.surface,
     elevation: 1,
   },

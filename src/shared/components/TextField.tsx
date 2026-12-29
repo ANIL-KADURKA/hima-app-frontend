@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 type TextFieldProps = TextInputProps & {
   label: string;
@@ -78,8 +78,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 58,
+    backgroundColor: colors.surface,
+    boxShadow: elevation.low,
     borderWidth: 1.5,
-    borderColor: colors.border,
+    borderColor: 'transparent',
     borderRadius: radius.lg,
     paddingHorizontal: spacing.lg,
     gap: spacing.sm,
