@@ -22,5 +22,5 @@ export function useConversationInbox(enabled = true) {
     enabled: Boolean(session && focused && enabled),
     refetchInterval: 6000,
   });
-  return { query, viewerId };
+  return { query, viewerId, session };
 }

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type PressableProps } from 'react-native';
 
 import type { DirectoryUser } from '@/shared/social/api/socialApi';
 import { ContactPortrait } from '@/shared/social/components/ContactPortrait';
@@ -10,36 +10,61 @@ export function PersonCard({
   user,
   actions,
   status,
+  subtitle,
+  emphasizeSubtitle = false,
   onPress,
+  onLongPress,
   accessibilityLabel,
+  previewed = false,
 }: {
   user: DirectoryUser;
   actions?: ReactNode;
   status?: string;
+  subtitle?: string;
+  emphasizeSubtitle?: boolean;
   onPress?: () => void;
+  onLongPress?: PressableProps['onLongPress'];
   accessibilityLabel?: string;
+  previewed?: boolean;
 }) {
   const displayName = getContactDisplayName(user);
+  const identityLabel = [
+    accessibilityLabel ? `${accessibilityLabel}, ${displayName}` : `View profile of ${displayName}`,
+    subtitle,
+  ]
+    .filter(Boolean)
+    .join(', ');
   const identity = (
     <>
       <ContactPortrait user={user} compact />
-      <Text numberOfLines={1} style={styles.name}>
-        {displayName}
-      </Text>
+      <View style={styles.copy}>
+        <Text numberOfLines={1} style={styles.name}>
+          {displayName}
+        </Text>
+        {subtitle ? (
+          <Text
+            numberOfLines={1}
+            style={[styles.subtitle, emphasizeSubtitle && styles.emphasizedSubtitle]}
+          >
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
     </>
   );
 
   return (
-    <View style={styles.card}>
+    <View
+      accessibilityElementsHidden={previewed}
+      importantForAccessibility={previewed ? 'no-hide-descendants' : 'auto'}
+      style={[styles.card, previewed && styles.previewedCard]}
+    >
       {onPress ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={
-            accessibilityLabel
-              ? `${accessibilityLabel}, ${displayName}`
-              : `View profile of ${displayName}`
-          }
+          accessibilityLabel={identityLabel}
           onPress={onPress}
+          onLongPress={onLongPress}
           style={styles.details}
         >
           {identity}
@@ -98,6 +123,7 @@ const styles = StyleSheet.create({
     borderRadius: radius['2xl'],
     backgroundColor: colors.surface,
   },
+  previewedCard: { opacity: 0 },
   details: {
     flex: 1,
     minWidth: 0,
@@ -106,11 +132,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
   },
+  copy: { flex: 1, minWidth: 0, gap: spacing.xs },
   name: {
     ...typography.label,
-    flex: 1,
     color: colors.text,
   },
+  subtitle: { ...typography.caption, color: colors.textSecondary },
+  emphasizedSubtitle: { color: colors.text, fontWeight: '600' },
   status: {
     ...typography.caption,
     color: colors.textSecondary,

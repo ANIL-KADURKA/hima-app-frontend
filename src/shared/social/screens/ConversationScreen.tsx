@@ -131,35 +131,39 @@ export function ConversationScreen({
           onBack={() => router.back()}
           style={styles.header}
           right={
-            readOnly ? undefined : (
-              <>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={i18n.t('calls.audio')}
-                  disabled={callDisabled}
-                  onPress={() => startCall(participantId, 'audio', title)}
-                  style={[styles.headerAction, callDisabled && styles.disabled]}
-                >
-                  <CallGlyph name="phone" />
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={i18n.t('calls.video')}
-                  disabled={callDisabled}
-                  onPress={() => startCall(participantId, 'video', title)}
-                  style={[styles.headerAction, callDisabled && styles.disabled]}
-                >
-                  <CallGlyph name="video" />
-                </Pressable>
-                <ConversationMenu
-                  canBlock={Boolean(participantId)}
-                  participantId={participantId}
-                  participantName={title}
-                  blockState={blockState}
-                  onChatDeleted={() => router.back()}
-                />
-              </>
-            )
+            <>
+              {!readOnly && (
+                <>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={i18n.t('calls.audio')}
+                    disabled={callDisabled}
+                    onPress={() => startCall(participantId, 'audio', title)}
+                    style={[styles.headerAction, callDisabled && styles.disabled]}
+                  >
+                    <CallGlyph name="phone" />
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={i18n.t('calls.video')}
+                    disabled={callDisabled}
+                    onPress={() => startCall(participantId, 'video', title)}
+                    style={[styles.headerAction, callDisabled && styles.disabled]}
+                  >
+                    <CallGlyph name="video" />
+                  </Pressable>
+                </>
+              )}
+              <ConversationMenu
+                conversationId={conversationId}
+                canBlock={Boolean(participantId)}
+                participantId={participantId}
+                participantName={title}
+                blockState={blockState}
+                onChatDeleted={() => router.back()}
+                pinOnly={readOnly}
+              />
+            </>
           }
         />
 
