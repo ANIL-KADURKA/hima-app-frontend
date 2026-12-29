@@ -3,7 +3,7 @@ import { AppIcon } from '@/shared/components/AppIcon';
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 const weekDays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 const months = [
@@ -222,13 +222,14 @@ const styles = StyleSheet.create({
   field: { gap: spacing.md },
   label: { ...typography.body, color: colors.text, fontWeight: '600' },
   input: {
+    boxShadow: elevation.low,
     minHeight: 58,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
     borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
+    borderColor: 'transparent',
+    borderRadius: radius['2xl'],
     backgroundColor: colors.surface,
   },
   pressed: { borderColor: colors.primary, backgroundColor: colors.primaryLight },
@@ -243,11 +244,12 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(29, 22, 35, 0.5)',
   },
   calendar: {
+    boxShadow: elevation.floating,
     width: '100%',
     maxWidth: 400,
     gap: spacing.md,
     padding: spacing.lg,
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
     backgroundColor: colors.surface,
   },
   yearRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

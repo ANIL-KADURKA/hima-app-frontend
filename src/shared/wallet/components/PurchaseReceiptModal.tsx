@@ -9,7 +9,7 @@ import { AlertModal } from '@/shared/ConfirmationModal';
 import { useAlertDialog } from '@/shared/AlertProvider';
 import { Button } from '@/shared/components/Button';
 import { AppBackIcon } from '@/shared/components/AppBackIcon';
-import { colors, spacing, typography } from '@/shared/theme';
+import { colors, spacing, typography, elevation } from '@/shared/theme';
 import type { CoinPurchase } from '@/shared/wallet/api/walletApi';
 import { PaymentSuccessReceipt } from '@/shared/wallet/components/PaymentSuccessReceipt';
 
@@ -117,8 +117,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.md,
     padding: spacing.lg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.sm,
+    borderRadius: 24,
+    boxShadow: elevation.floating,
     backgroundColor: colors.surface,
   },
   actionButton: { flex: 1, paddingHorizontal: spacing.md },

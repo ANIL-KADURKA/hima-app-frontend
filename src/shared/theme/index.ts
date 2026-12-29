@@ -4,6 +4,7 @@ import { spacing } from './spacing';
 import { typography } from './typography';
 
 export { colors, radius, spacing, typography };
+export { elevation } from './elevation';
 
 // A single light theme today; components consume these tokens directly.
 export const theme = {

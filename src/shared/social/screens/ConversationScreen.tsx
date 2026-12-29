@@ -26,7 +26,7 @@ import type { ChatMessage } from '@/shared/social/api/chatApi';
 import { useContactBlock } from '@/shared/social/hooks/useContactBlock';
 import { useConversationData } from '@/shared/social/hooks/useConversationData';
 import { i18n } from '@/shared/i18n';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 function messageTime(sentAt: string) {
   const date = new Date(sentAt);
@@ -250,15 +250,13 @@ export function ConversationScreen({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.background,
   },
   keyboardView: {
     flex: 1,
   },
   header: {
     paddingHorizontal: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
   },
   headerAction: {
     width: 38,
@@ -277,7 +275,7 @@ const styles = StyleSheet.create({
   messageList: {
     flexGrow: 1,
     justifyContent: 'flex-end',
-    backgroundColor: colors.surfaceSecondary,
+    backgroundColor: colors.background,
     gap: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
@@ -323,8 +321,7 @@ const styles = StyleSheet.create({
   otherMessage: {
     borderBottomLeftRadius: radius.sm,
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+    boxShadow: elevation.low,
   },
   senderName: { ...typography.caption, color: colors.secondary, fontWeight: '700' },
   messageText: {
@@ -349,10 +346,12 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     gap: spacing.sm,
     paddingHorizontal: spacing.md,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
+    paddingVertical: spacing.sm,
+    marginHorizontal: spacing.md,
+    marginVertical: spacing.sm,
+    borderRadius: radius['2xl'],
+    backgroundColor: colors.surface,
+    boxShadow: elevation.floating,
   },
   input: {
     ...typography.body,

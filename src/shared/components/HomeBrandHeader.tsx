@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { i18n } from '@/shared/i18n';
-import { colors, spacing, typography } from '@/shared/theme';
+import { colors, elevation, radius, spacing, typography } from '@/shared/theme';
 
 export function HomeBrandHeader({ right }: { right?: ReactNode } = {}) {
   return (
@@ -28,7 +28,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
+    marginHorizontal: spacing.lg,
+    marginTop: spacing.sm,
+    marginBottom: spacing.sm,
+    borderRadius: radius['2xl'],
+    backgroundColor: colors.surface,
+    boxShadow: elevation.raised,
   },
   title: {
     ...typography.heading,

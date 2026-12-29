@@ -17,7 +17,7 @@ import type { AuthSession } from '@/auth/types/session';
 import { APP_ROUTES } from '@/routes';
 import { Button } from '@/shared/components/Button';
 import { Screen } from '@/shared/components/Screen';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 export function GenderScreen() {
   return (
@@ -189,7 +189,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: spacing.xl,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: 'transparent',
+    boxShadow: elevation.low,
     borderRadius: radius.xl,
     backgroundColor: colors.surface,
   },
@@ -221,7 +222,8 @@ const styles = StyleSheet.create({
   roleOption: {
     padding: spacing.lg,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: 'transparent',
+    boxShadow: elevation.low,
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
   },

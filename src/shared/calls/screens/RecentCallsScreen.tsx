@@ -1,17 +1,10 @@
 import { useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useOpenFriendChat } from '@/shared/social/hooks/useOpenFriendChat';
 import { Button } from '@/shared/components/Button';
+import { SearchField } from '@/shared/components/SearchField';
 import { useStartCall } from '@/shared/calls/hooks/useStartCall';
 import { recentCallsContent as content } from '@/shared/calls/content/recentCalls';
 import { CallHistoryCard } from '@/shared/calls/components/CallHistoryCard';
@@ -22,7 +15,7 @@ import { useRecentCalls } from '@/shared/calls/hooks/useRecentCalls';
 import type { CallFilter, TalkTimeRange } from '@/shared/calls/utils/callHistory';
 import { filterCallHistory, getCounterpartyName } from '@/shared/calls/utils/callHistory';
 import type { CallHistoryCategory } from '@/shared/calls/api/callsApi';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, elevation, radius, spacing, typography } from '@/shared/theme';
 
 export function RecentCallsScreen() {
   const openChat = useOpenFriendChat();
@@ -129,17 +122,7 @@ export function RecentCallsScreen() {
       </ScrollView>
 
       <View style={styles.searchContainer}>
-        <TextInput
-          accessibilityLabel={content.search}
-          autoCapitalize="none"
-          onChangeText={setSearchQuery}
-          placeholder={content.search}
-          placeholderTextColor={colors.textSecondary}
-          returnKeyType="search"
-          style={styles.searchInput}
-          value={searchQuery}
-        />
-        <CallGlyph name="search" size={20} color={colors.text} />
+        <SearchField label={content.search} value={searchQuery} onChangeText={setSearchQuery} />
       </View>
 
       <FlatList
@@ -175,7 +158,7 @@ export function RecentCallsScreen() {
           callsQuery.isPending ? (
             <ActivityIndicator color={colors.primary} style={styles.loadingIndicator} />
           ) : callsQuery.error ? (
-            <View style={styles.errorState}>
+            <View style={styles.emptyState}>
               <Text accessibilityRole="alert" style={styles.emptyMessage}>
                 {content.loadFailed}
               </Text>
@@ -207,20 +190,24 @@ export function RecentCallsScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.background,
   },
   header: {
-    minHeight: 76,
+    minHeight: 68,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.xs,
+    paddingVertical: spacing.sm,
+    marginHorizontal: spacing.lg,
+    marginVertical: spacing.sm,
+    borderRadius: radius['2xl'],
+    backgroundColor: colors.surface,
+    boxShadow: elevation.raised,
   },
   headerIcon: {
     width: 42,
     height: 42,
-    borderRadius: radius.md,
+    borderRadius: radius.full,
     backgroundColor: colors.secondary,
     alignItems: 'center',
     justifyContent: 'center',
@@ -246,38 +233,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xs,
+    paddingTop: spacing.sm,
     paddingBottom: spacing.md,
   },
-  searchContainer: {
-    minHeight: 44,
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginHorizontal: spacing.lg,
-    marginBottom: spacing.md,
-    paddingHorizontal: spacing.md,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surfaceSecondary,
-  },
-  searchInput: {
-    ...typography.body,
-    flex: 1,
-    height: 42,
-    padding: 0,
-    color: colors.text,
-    fontSize: 14,
-  },
+  searchContainer: { marginHorizontal: spacing.lg, marginBottom: spacing.md },
   list: {
     flex: 1,
     backgroundColor: colors.background,
-    borderTopColor: colors.border,
-    borderTopWidth: 1,
   },
   callList: {
     flexGrow: 1,
-    gap: spacing.sm,
+    gap: spacing.md,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
     paddingBottom: spacing.lg,
@@ -285,14 +251,13 @@ const styles = StyleSheet.create({
   loadingIndicator: {
     marginTop: spacing['3xl'],
   },
-  errorState: {
-    alignItems: 'center',
-    gap: spacing.md,
-  },
   emptyState: {
     alignItems: 'center',
     gap: spacing.md,
-    paddingTop: spacing['3xl'],
+    padding: spacing.lg,
+    borderRadius: radius['2xl'],
+    backgroundColor: colors.surface,
+    boxShadow: elevation.low,
   },
   emptyIcon: {
     borderRadius: radius.full,

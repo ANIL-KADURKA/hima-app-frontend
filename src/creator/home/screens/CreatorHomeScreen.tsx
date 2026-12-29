@@ -22,6 +22,7 @@ import { HomeBrandHeader } from '@/shared/components/HomeBrandHeader';
 import { useProfilePreferences } from '@/shared/profile/hooks/useProfilePreferences';
 import { DirectoryPortrait } from '@/shared/social/components/DirectoryPortrait';
 import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
+import { elevation } from '@/shared/theme';
 import { CreatorDashboardIcon } from '../components/CreatorDashboardIcon';
 
 const pink = '#F80082';
@@ -152,7 +153,7 @@ export function CreatorHomeScreen() {
               const pending =
                 availabilityMutation.isPending && availabilityMutation.variables.type === type;
               return (
-                <View key={type} style={[styles.availabilityRow, !audio && styles.divider]}>
+                <View key={type} style={styles.availabilityRow}>
                   <View
                     style={[styles.availabilityIcon, audio ? styles.pinkIcon : styles.purpleIcon]}
                   >
@@ -214,7 +215,6 @@ export function CreatorHomeScreen() {
                 —
               </Text>
             </View>
-            <View style={styles.divider} />
             <View style={styles.activityRow}>
               <View style={[styles.activityIcon, styles.pinkIcon]}>
                 <CreatorDashboardIcon name="audio" color={pink} />
@@ -345,7 +345,7 @@ export function CreatorHomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: 'white' },
+  screen: { flex: 1, backgroundColor: '#F4F5F7' },
   balance: {
     minWidth: 47,
     minHeight: 39,
@@ -356,22 +356,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: pink,
+    boxShadow: elevation.low,
   },
   balanceText: { color: 'white', fontWeight: '800', fontSize: 14 },
   body: { backgroundColor: '#F4F5F7' },
-  content: { padding: 16, gap: 13, paddingBottom: 25 },
+  content: { padding: 16, gap: 18, paddingBottom: 25 },
   card: {
     backgroundColor: 'white',
-    borderRadius: 17,
+    borderRadius: 24,
     paddingHorizontal: 18,
     paddingVertical: 17,
-    borderColor: '#E8E9EC',
-    borderWidth: StyleSheet.hairlineWidth,
-    elevation: 3,
-    shadowColor: '#15151B',
-    shadowOpacity: 0.15,
-    shadowRadius: 3,
-    shadowOffset: { width: 0, height: 2 },
+    boxShadow: elevation.raised,
   },
   heading: {
     color: ink,
@@ -383,11 +378,19 @@ const styles = StyleSheet.create({
   },
   subtitle: { color: muted, fontSize: 12, lineHeight: 17, marginTop: 4 },
   availabilityRows: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderColor: '#E9E9EB',
+    gap: 10,
     marginTop: 17,
   },
-  availabilityRow: { minHeight: 79, gap: 13, flexDirection: 'row', alignItems: 'center' },
+  availabilityRow: {
+    minHeight: 72,
+    gap: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 10,
+    borderRadius: 22,
+    backgroundColor: '#FAF9FB',
+    boxShadow: elevation.low,
+  },
   availabilityIcon: {
     width: 43,
     height: 43,
@@ -396,17 +399,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pinkIcon: { backgroundColor: '#FCE1EF' },
-  purpleIcon: { backgroundColor: '#F4E7FA', borderWidth: 1, borderColor: '#E5CDF4' },
+  purpleIcon: { backgroundColor: '#F4E7FA' },
   greenIcon: { backgroundColor: '#E7F8EC' },
   rowCopy: { flex: 1 },
   rowTitle: { color: ink, fontSize: 15, fontWeight: '700' },
-  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: '#E7E8EB' },
   error: { color: '#B83256', fontSize: 12 },
   tip: {
     backgroundColor: '#FEFAE8',
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: '#EEE0A8',
+    borderRadius: 24,
+    boxShadow: elevation.low,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
@@ -414,8 +415,6 @@ const styles = StyleSheet.create({
   },
   tipText: { flex: 1, color: '#805023', fontSize: 12, lineHeight: 17 },
   activityRows: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderColor: '#E9E9EB',
     paddingTop: 9,
     marginTop: 10,
     gap: 8,
@@ -427,7 +426,8 @@ const styles = StyleSheet.create({
     gap: 9,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F1F2F4',
+    backgroundColor: '#FAF9FB',
+    boxShadow: elevation.low,
     borderRadius: 28,
   },
   activityIcon: {
@@ -481,9 +481,8 @@ const styles = StyleSheet.create({
   centered: { textAlign: 'center', marginTop: 10 },
   progressCard: {
     backgroundColor: '#F6F7FC',
-    borderColor: '#E6E7EF',
-    borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: 20,
+    boxShadow: elevation.low,
     paddingHorizontal: 12,
     marginTop: 14,
   },
@@ -530,6 +529,7 @@ const styles = StyleSheet.create({
     minHeight: 118,
     borderRadius: 16,
     backgroundColor: '#361153',
+    boxShadow: elevation.raised,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 1,

@@ -6,7 +6,7 @@ import { recentCallsContent as content } from '@/shared/calls/content/recentCall
 import { ContactPortrait } from '@/shared/social/components/ContactPortrait';
 import { DirectoryPortrait } from '@/shared/social/components/DirectoryPortrait';
 import { formatCallDate, getCounterpartyName } from '@/shared/calls/utils/callHistory';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 export function CallHistoryCard({
   entry,
@@ -60,9 +60,17 @@ export function CallHistoryCard({
             accessibilityLabel={`${callTypeLabel} ${name}`}
             disabled={!canContact || isStarting}
             onPress={onCall}
-            style={[styles.actionButton, (!canContact || isStarting) && styles.disabled]}
+            style={({ pressed }) => [
+              styles.actionButton,
+              (!canContact || isStarting) && styles.disabled,
+              pressed && styles.pressed,
+            ]}
           >
-            <CallGlyph name={entry.callType === 'video' ? 'video' : 'phone'} size={19} />
+            <CallGlyph
+              name={entry.callType === 'video' ? 'video' : 'phone'}
+              size={19}
+              color={colors.primaryDark}
+            />
           </Pressable>
           <Text style={styles.actionLabel}>{callTypeLabel}</Text>
         </View>
@@ -72,9 +80,14 @@ export function CallHistoryCard({
             accessibilityLabel={`${content.chat} ${name}`}
             disabled={!canContact || isOpeningChat}
             onPress={onChat}
-            style={[styles.actionButton, (!canContact || isOpeningChat) && styles.disabled]}
+            style={({ pressed }) => [
+              styles.actionButton,
+              styles.chatButton,
+              (!canContact || isOpeningChat) && styles.disabled,
+              pressed && styles.pressed,
+            ]}
           >
-            <CallGlyph name="chat" size={19} />
+            <CallGlyph name="chat" size={19} color={colors.secondary} />
           </Pressable>
           <Text style={styles.actionLabel}>{content.chat}</Text>
         </View>
@@ -85,6 +98,7 @@ export function CallHistoryCard({
 
 const styles = StyleSheet.create({
   callCard: {
+    boxShadow: elevation.raised,
     minHeight: 88,
     flexDirection: 'row',
     alignItems: 'center',
@@ -92,9 +106,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
-    borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
     backgroundColor: colors.surface,
   },
   personDetails: {
@@ -108,8 +120,7 @@ const styles = StyleSheet.create({
     width: 52,
     height: 52,
     borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: colors.secondaryLight,
+    backgroundColor: colors.secondaryLight,
     padding: 2,
   },
   callSummary: {
@@ -156,8 +167,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: radius.full,
     backgroundColor: colors.primaryLight,
+    boxShadow: elevation.low,
   },
-  disabled: { opacity: 0.45 },
+  chatButton: { backgroundColor: colors.secondaryLight },
+  pressed: { transform: [{ scale: 0.98 }], boxShadow: 'none' },
+  disabled: { opacity: 0.45, boxShadow: 'none' },
   actionLabel: {
     ...typography.caption,
     fontSize: 10,

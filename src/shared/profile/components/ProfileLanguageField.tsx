@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { ProfileLanguage } from '@/shared/profile/api/portraitApi';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 export function ProfileLanguageField({
   title,
@@ -72,8 +72,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
+    borderColor: 'transparent',
+    boxShadow: elevation.low,
+    borderRadius: radius.full,
     backgroundColor: colors.surface,
   },
   selectedOption: { borderColor: colors.primary, backgroundColor: colors.primary },

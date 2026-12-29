@@ -29,7 +29,7 @@ type ScreenProps = {
 
 export function Screen({
   children,
-  backgroundColor = theme.colors.surface,
+  backgroundColor = theme.colors.background,
   edges,
   variant = 'centered',
   maxWidth = theme.layout.maxFormWidth,
@@ -48,7 +48,7 @@ export function Screen({
   ];
 
   return (
-    <SafeAreaView style={[styles.fill, styles.safeArea]} edges={edges}>
+    <SafeAreaView style={[styles.fill, { backgroundColor }]} edges={edges}>
       <KeyboardAvoidingView
         style={[styles.fill, { backgroundColor }]}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -80,9 +80,6 @@ export function Screen({
 const styles = StyleSheet.create({
   fill: {
     flex: 1,
-  },
-  safeArea: {
-    backgroundColor: theme.colors.surface,
   },
   content: {
     flexGrow: 1,

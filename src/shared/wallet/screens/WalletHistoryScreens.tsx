@@ -12,7 +12,7 @@ import { AppHeader } from '@/shared/components/AppHeader';
 import { LoadingIndicator } from '@/shared/components/LoadingIndicator';
 import { Screen } from '@/shared/components/Screen';
 import { useCoinActivity, usePurchaseHistory } from '@/shared/wallet/hooks/useWalletData';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 import type { CoinPurchase } from '@/shared/wallet/api/walletApi';
 import { PurchaseReceiptModal } from '@/shared/wallet/components/PurchaseReceiptModal';
 import { CoinGlyph } from '@/shared/wallet/components/PaymentSuccessReceipt';
@@ -361,20 +361,19 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xl,
     paddingBottom: spacing['xl'],
   },
-  appHeader: { marginHorizontal: -spacing.lg, marginTop: -spacing.xl },
+  appHeader: { marginHorizontal: 0, marginTop: 0 },
   description: { ...typography.body, color: colors.textSecondary, lineHeight: 23 },
   list: { gap: spacing.lg },
   filters: { gap: spacing.sm, paddingRight: spacing.lg },
   filterChip: {
+    boxShadow: elevation.low,
     minHeight: 40,
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: radius.full,
     backgroundColor: colors.surface,
   },
-  filterChipSelected: { borderColor: colors.primary, backgroundColor: colors.primary },
+  filterChipSelected: { backgroundColor: colors.primary },
   filterLabel: { ...typography.label, color: colors.textSecondary },
   filterLabelSelected: { color: colors.surface },
   sortRow: {
@@ -385,11 +384,14 @@ const styles = StyleSheet.create({
   },
   resultCount: { ...typography.caption, color: colors.textSecondary },
   sortButton: {
+    boxShadow: elevation.low,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
     paddingVertical: spacing.sm,
-    paddingLeft: spacing.md,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.full,
+    backgroundColor: colors.surface,
   },
   sortText: { ...typography.label, color: colors.primary },
   dropdownBackdrop: {
@@ -399,9 +401,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(37, 35, 42, 0.36)',
   },
   dropdown: {
+    boxShadow: elevation.floating,
     gap: spacing.sm,
     padding: spacing.xl,
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
     backgroundColor: colors.surface,
   },
   dropdownTitle: {
@@ -422,11 +425,12 @@ const styles = StyleSheet.create({
   dropdownLabel: { ...typography.body, color: colors.text },
   dropdownLabelSelected: { color: colors.primaryDark, fontWeight: '700' },
   purchaseCard: {
+    boxShadow: elevation.raised,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     padding: spacing.xl,
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
     backgroundColor: colors.surface,
   },
   purchaseIcon: {
@@ -451,12 +455,13 @@ const styles = StyleSheet.create({
     textTransform: 'capitalize',
   },
   row: {
+    boxShadow: elevation.raised,
     minHeight: 'auto',
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.lg,
     padding: spacing.md,
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
     backgroundColor: colors.surface,
   },
   rowCopy: { flex: 1, gap: spacing.sm },
@@ -465,9 +470,10 @@ const styles = StyleSheet.create({
   amount: { ...typography.label, color: colors.success, textAlign: 'right' },
   debit: { color: colors.error },
   messageCard: {
+    boxShadow: elevation.raised,
     gap: spacing.lg,
     padding: spacing.xl,
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
     backgroundColor: colors.surface,
   },
   emptyTitle: { ...typography.label, color: colors.secondary, fontSize: 17 },

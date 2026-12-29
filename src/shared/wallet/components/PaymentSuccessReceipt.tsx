@@ -3,7 +3,7 @@ import Tick01Icon from '@hugeicons/core-free-icons/Tick01Icon';
 import { AppIcon } from '@/shared/components/AppIcon';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 import type { CoinPurchase } from '@/shared/wallet/api/walletApi';
 
 export function PaymentSuccessReceipt({ purchase }: { purchase: CoinPurchase }) {
@@ -78,6 +78,7 @@ export function CoinGlyph() {
 
 const styles = StyleSheet.create({
   receipt: {
+    boxShadow: elevation.raised,
     alignItems: 'stretch',
     gap: spacing.lg,
     paddingHorizontal: spacing.xl,
@@ -115,8 +116,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primaryLight,
   },
   detailsCard: {
+    boxShadow: elevation.low,
     paddingHorizontal: spacing.lg,
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
     backgroundColor: '#FFF7FB',
   },
   detailRow: {
@@ -139,11 +141,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#C8F8D9',
   },
   coinsCard: {
+    boxShadow: elevation.low,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     padding: spacing.lg,
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
     backgroundColor: colors.primaryLight,
   },
   coinGlyph: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },

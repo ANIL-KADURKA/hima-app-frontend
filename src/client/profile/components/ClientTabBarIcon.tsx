@@ -5,7 +5,9 @@ import UserMultipleIcon from '@hugeicons/core-free-icons/UserMultipleIcon';
 import Wallet01Icon from '@hugeicons/core-free-icons/Wallet01Icon';
 import { AppIcon } from '@/shared/components/AppIcon';
 import { IconBubble } from '@/shared/components/IconBubble';
-import type { ColorValue } from 'react-native';
+import { colors } from '@/shared/theme';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, Animated, useAnimatedValue, type ColorValue } from 'react-native';
 
 const icons = {
   home: Home01Icon,
@@ -15,12 +17,12 @@ const icons = {
   profile: UserIcon,
 };
 
-const palette = {
-  home: { background: '#FCE3EF', foreground: '#B51D63' },
-  recent: { background: '#E4EEFF', foreground: '#365EAC' },
-  friends: { background: '#EEE5FA', foreground: '#7440A4' },
-  payments: { background: '#FFF1D7', foreground: '#855B14' },
-  profile: { background: '#E1F3EB', foreground: '#1F7258' },
+const inactiveIconColors = {
+  home: '#B51D63',
+  recent: '#365EAC',
+  friends: '#7440A4',
+  payments: '#855B14',
+  profile: '#1F7258',
 };
 
 export function ClientTabBarIcon({
@@ -34,15 +36,50 @@ export function ClientTabBarIcon({
   size: number;
   focused: boolean;
 }) {
-  const { background, foreground } = palette[name];
+  const scale = useAnimatedValue(1);
+  const [reduceMotion, setReduceMotion] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+    AccessibilityInfo.isReduceMotionEnabled().then(
+      (enabled) => {
+        if (active) setReduceMotion(enabled);
+      },
+      () => {},
+    );
+    return () => {
+      active = false;
+      subscription.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    scale.setValue(focused && !reduceMotion ? 0.9 : 1);
+    if (!focused || reduceMotion) return;
+    const animation = Animated.spring(scale, {
+      toValue: 1,
+      speed: 20,
+      bounciness: 5,
+      useNativeDriver: true,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [focused, reduceMotion, scale]);
+
+  const icon = (
+    <AppIcon
+      icon={icons[name]}
+      size={Math.min(size, 22)}
+      color={focused ? color : inactiveIconColors[name]}
+    />
+  );
 
   return (
-    <IconBubble size={36} color={focused ? color : background}>
-      <AppIcon
-        icon={icons[name]}
-        size={Math.min(size, 22)}
-        color={focused ? 'white' : foreground}
-      />
-    </IconBubble>
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <IconBubble size={36} color={focused ? colors.primaryLight : 'transparent'}>
+        {icon}
+      </IconBubble>
+    </Animated.View>
   );
 }

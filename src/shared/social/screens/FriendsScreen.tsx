@@ -6,7 +6,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -15,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { APP_ROUTES } from '@/routes';
 import { CallGlyph } from '@/shared/calls/components/CallGlyph';
 import { Button } from '@/shared/components/Button';
+import { SearchField } from '@/shared/components/SearchField';
 import { i18n } from '@/shared/i18n';
 import type { DirectoryUser, FriendRequest } from '@/shared/social/api/socialApi';
 import { PersonCard, socialPersonActionStyles } from '@/shared/social/components/PersonCard';
@@ -24,7 +24,7 @@ import { useFriendsData } from '@/shared/social/hooks/useFriendsData';
 import { getDirectorySearchText } from '@/shared/social/utils/discovery';
 import { getContactDisplayName } from '@/shared/social/utils/publicProfile';
 import type { FriendsTab } from '@/shared/social/utils/friends';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, elevation, radius, spacing, typography } from '@/shared/theme';
 
 const tabs: { id: FriendsTab; label: string }[] = [
   { id: 'friends', label: i18n.t('social.friends.friends') },
@@ -301,16 +301,7 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
         })}
       </ScrollView>
       <View style={styles.searchContainer}>
-        <TextInput
-          accessibilityLabel={content.search}
-          autoCapitalize="none"
-          onChangeText={setSearchText}
-          placeholder={content.search}
-          placeholderTextColor={colors.textSecondary}
-          returnKeyType="search"
-          style={styles.searchInput}
-          value={searchText}
-        />
+        <SearchField label={content.search} value={searchText} onChangeText={setSearchText} />
       </View>
       {actionFailed ? (
         <Text accessibilityRole="alert" style={styles.actionError}>
@@ -351,22 +342,26 @@ const styles = StyleSheet.create({
   unreadCount: { ...typography.label, color: colors.textOnPrimary, fontWeight: '800' },
   safeArea: {
     flex: 1,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.background,
   },
   header: {
-    minHeight: 76,
+    minHeight: 68,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.xs,
+    paddingVertical: spacing.sm,
+    marginHorizontal: spacing.lg,
+    marginVertical: spacing.sm,
+    borderRadius: radius['2xl'],
+    backgroundColor: colors.surface,
+    boxShadow: elevation.raised,
   },
   headerIcon: {
     width: 42,
     height: 42,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.md,
+    borderRadius: radius.full,
     backgroundColor: colors.secondary,
   },
   headerText: {
@@ -391,17 +386,15 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.md,
   },
   tab: {
-    minHeight: 38,
+    minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
+    boxShadow: elevation.low,
     borderRadius: radius.full,
     backgroundColor: colors.surface,
   },
   selectedTab: {
-    borderColor: colors.primary,
     backgroundColor: colors.primary,
   },
   tabLabel: {
@@ -413,27 +406,10 @@ const styles = StyleSheet.create({
     color: colors.surface,
     fontWeight: '700',
   },
-  searchContainer: {
-    minHeight: 44,
-    marginHorizontal: spacing.lg,
-    marginBottom: spacing.md,
-    paddingHorizontal: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-  },
-  searchInput: {
-    ...typography.body,
-    height: 42,
-    padding: 0,
-    color: colors.text,
-    fontSize: 14,
-  },
+  searchContainer: { marginHorizontal: spacing.lg, marginBottom: spacing.md },
   list: {
     flex: 1,
     backgroundColor: colors.background,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
   },
   listContent: {
     paddingHorizontal: spacing.md,

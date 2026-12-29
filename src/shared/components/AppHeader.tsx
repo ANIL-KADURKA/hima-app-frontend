@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useRouter } from 'expo-router';
 
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 import { AppBackIcon } from '@/shared/components/AppBackIcon';
 
 type AppHeaderProps = {
@@ -111,12 +111,16 @@ export function AppHeader({
 
 const styles = StyleSheet.create({
   header: {
-    minHeight: 76,
+    minHeight: 64,
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-    marginBottom: spacing.sm,
+    marginHorizontal: spacing.md,
+    marginTop: spacing.sm,
+    marginBottom: spacing.md,
+    borderRadius: radius['2xl'],
+    boxShadow: elevation.raised,
     backgroundColor: colors.surface,
   },
   primaryHeader: { backgroundColor: colors.primary },

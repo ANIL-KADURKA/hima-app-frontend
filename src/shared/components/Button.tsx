@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View, type PressableProps } from 'react-native';
 import type { ReactNode } from 'react';
 
-import { theme } from '@/shared/theme';
+import { theme, elevation } from '@/shared/theme';
 
 type ButtonProps = Omit<PressableProps, 'children'> & {
   label: string;
@@ -32,6 +32,7 @@ export function Button({
       style={(state) => [
         styles.button,
         variant === 'outline' && styles.outline,
+        !isDisabled && !state.pressed && styles.raised,
         state.pressed && (variant === 'outline' ? styles.outlinePressed : styles.pressed),
         isDisabled && (variant === 'outline' ? styles.outlineDisabled : styles.disabled),
         typeof style === 'function' ? style(state) : style,
@@ -54,19 +55,18 @@ const styles = StyleSheet.create({
     minHeight: theme.layout.inputHeight,
     paddingHorizontal: theme.spacing.xl,
     paddingVertical: theme.spacing.lg,
-    borderRadius: theme.radius.lg,
+    borderRadius: theme.radius.full,
     backgroundColor: theme.colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  raised: { boxShadow: elevation.low },
   pressed: { backgroundColor: theme.colors.primaryDark },
   disabled: {
     backgroundColor: theme.colors.surfaceDisabled,
   },
   outline: {
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.secondaryLight,
   },
   outlinePressed: { backgroundColor: theme.colors.primaryLight },
   outlineDisabled: { opacity: 0.65 },

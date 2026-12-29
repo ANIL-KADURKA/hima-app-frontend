@@ -2,7 +2,7 @@ import { memo, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 type AvatarTile<Value> = { value: Value; label: string; color?: string };
 
@@ -129,35 +129,38 @@ const TileArtwork = memo(AvatarTileArtwork) as typeof AvatarTileArtwork;
 
 const styles = StyleSheet.create({
   editor: {
+    boxShadow: elevation.raised,
     gap: spacing.lg,
     padding: spacing.md,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.xl,
+    borderColor: 'transparent',
+    borderRadius: radius['2xl'],
     backgroundColor: colors.surface,
   },
   categories: { gap: spacing.sm },
   category: {
+    boxShadow: elevation.low,
     minHeight: 44,
     paddingHorizontal: spacing.md,
     justifyContent: 'center',
     borderRadius: radius.full,
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: 'transparent',
   },
   activeCategory: { backgroundColor: colors.secondaryLight, borderColor: colors.secondary },
   categoryLabel: { ...typography.label, color: colors.secondary },
   activeLabel: { color: colors.secondary, fontWeight: '700' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tile: {
+    boxShadow: elevation.low,
     flexBasis: '22%',
     flexGrow: 0,
     aspectRatio: 1,
     padding: spacing.xs,
     borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
+    borderColor: 'transparent',
+    borderRadius: radius['2xl'],
     backgroundColor: colors.surfaceSecondary,
     alignItems: 'center',
     justifyContent: 'center',

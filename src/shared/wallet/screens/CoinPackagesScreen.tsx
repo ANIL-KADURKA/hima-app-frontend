@@ -5,7 +5,7 @@ import { AppHeader } from '@/shared/components/AppHeader';
 import { LoadingIndicator } from '@/shared/components/LoadingIndicator';
 import { Screen } from '@/shared/components/Screen';
 import { useCoinPackages } from '@/shared/wallet/hooks/useWalletData';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 import { useState } from 'react';
 import { ConfirmationModal } from '@/shared/ConfirmationModal';
 import { useCashfreeCheckout } from '@/shared/wallet/hooks/useCashfreeCheckout';
@@ -147,32 +147,34 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xl,
     paddingBottom: spacing['2xl'],
   },
-  appHeader: { marginHorizontal: -spacing.lg, marginTop: -spacing.xl },
+  appHeader: { marginHorizontal: 0, marginTop: 0 },
   packageList: { gap: spacing.lg },
   balanceCard: {
+    boxShadow: elevation.raised,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: spacing.lg,
     padding: spacing.xl,
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
     backgroundColor: colors.secondary,
   },
   balanceLabel: { ...typography.label, color: colors.surface, fontSize: 16 },
   balanceHint: { ...typography.caption, color: colors.textMuted },
   balance: { ...typography.label, color: colors.coin, fontSize: 18 },
   packageCard: {
+    boxShadow: elevation.raised,
     gap: spacing.lg,
     padding: spacing.xl,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.xl,
+    borderWidth: 2,
+    borderColor: 'transparent',
+    borderRadius: radius['2xl'],
     backgroundColor: colors.surface,
   },
   featuredCard: {
     backgroundColor: colors.primaryLight,
   },
-  selectedCard: { borderWidth: 2, borderColor: colors.primary },
+  selectedCard: { borderColor: colors.primary },
   popular: {
     ...typography.caption,
     alignSelf: 'flex-start',
@@ -218,12 +220,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primaryLight,
   },
   verificationCard: {
+    boxShadow: elevation.floating,
     width: '100%',
     maxWidth: 360,
     alignItems: 'center',
     gap: spacing.lg,
     padding: spacing['3xl'],
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
     backgroundColor: colors.surface,
   },
   verificationTitle: { ...typography.heading, color: colors.secondary, fontSize: 23 },

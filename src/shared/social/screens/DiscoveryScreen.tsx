@@ -6,7 +6,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -21,13 +20,14 @@ import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
 import { IconBubble } from '@/shared/components/IconBubble';
 import { HomeBrandHeader } from '@/shared/components/HomeBrandHeader';
 import { Button } from '@/shared/components/Button';
+import { SearchField } from '@/shared/components/SearchField';
 import { discoveryContent as content } from '@/shared/social/content/discovery';
 import { ConversationInbox } from '@/shared/social/components/ConversationInbox';
 import { DiscoveryFilterChip } from '@/shared/social/components/DiscoveryFilterChip';
 import { DiscoveryPersonCard } from '@/shared/social/components/DiscoveryPersonCard';
 import { useDiscoveryData } from '@/shared/social/hooks/useDiscoveryData';
 import { getDirectorySearchText, type DiscoveryFilter } from '@/shared/social/utils/discovery';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, elevation, radius, spacing, typography } from '@/shared/theme';
 
 export function DiscoveryScreen() {
   const router = useRouter();
@@ -98,10 +98,14 @@ export function DiscoveryScreen() {
           accessibilityRole="tab"
           accessibilityState={{ selected: isChatMode }}
           onPress={() => selectFilter('chats')}
-          style={[styles.shortcut, isChatMode && styles.selectedShortcut]}
+          style={({ pressed }) => [
+            styles.shortcut,
+            isChatMode && styles.selectedShortcut,
+            pressed && styles.pressed,
+          ]}
         >
-          <IconBubble size={34} color={isChatMode ? 'rgba(255, 255, 255, 0.18)' : '#FCE3EF'}>
-            <CallGlyph name="chat" size={20} color={isChatMode ? colors.surface : '#B51D63'} />
+          <IconBubble size={34} color={isChatMode ? '#F8CDE4' : '#FCE3EF'}>
+            <CallGlyph name="chat" size={20} color="#B51D63" />
           </IconBubble>
           <Text
             numberOfLines={1}
@@ -115,7 +119,7 @@ export function DiscoveryScreen() {
         <Pressable
           accessibilityRole="button"
           onPress={() => router.navigate(APP_ROUTES.recent)}
-          style={styles.shortcut}
+          style={({ pressed }) => [styles.shortcut, pressed && styles.pressed]}
         >
           <IconBubble size={34} color="#E4EEFF">
             <CallGlyph name="phone" size={20} color="#365EAC" />
@@ -133,10 +137,14 @@ export function DiscoveryScreen() {
           accessibilityRole="tab"
           accessibilityState={{ selected: !isChatMode }}
           onPress={() => selectFilter('all')}
-          style={[styles.shortcut, !isChatMode && styles.selectedShortcut]}
+          style={({ pressed }) => [
+            styles.shortcut,
+            !isChatMode && styles.selectedShortcut,
+            pressed && styles.pressed,
+          ]}
         >
-          <IconBubble size={34} color={isChatMode ? '#E1F3EB' : 'rgba(255, 255, 255, 0.18)'}>
-            <CallGlyph name="people" size={20} color={isChatMode ? '#1F7258' : colors.surface} />
+          <IconBubble size={34} color="#E1F3EB">
+            <CallGlyph name="people" size={20} color="#1F7258" />
           </IconBubble>
           <Text
             numberOfLines={1}
@@ -225,16 +233,10 @@ export function DiscoveryScreen() {
       ) : null}
 
       <View style={styles.searchContainer}>
-        <CallGlyph name="search" size={19} color={colors.secondary} />
-        <TextInput
-          accessibilityLabel={isChatMode ? content.searchChats : content.search}
-          autoCapitalize="none"
-          onChangeText={setSearchText}
-          placeholder={isChatMode ? content.searchChats : content.search}
-          placeholderTextColor={colors.textSecondary}
-          returnKeyType="search"
-          style={styles.searchInput}
+        <SearchField
+          label={isChatMode ? content.searchChats : content.search}
           value={searchText}
+          onChangeText={setSearchText}
         />
       </View>
 
@@ -305,9 +307,17 @@ export function DiscoveryScreen() {
                 <Button label={content.retry} onPress={() => void directoryQuery.refetch()} />
               </View>
             ) : (
-              <Text style={styles.emptyText}>
-                {searchText.trim() ? content.noResults : content.empty}
-              </Text>
+              <View style={styles.emptyState}>
+                <IconBubble size={40} color={colors.secondaryLight}>
+                  <CallGlyph
+                    name={searchText.trim() ? 'search' : 'people'}
+                    color={colors.secondary}
+                  />
+                </IconBubble>
+                <Text style={styles.emptyText}>
+                  {searchText.trim() ? content.noResults : content.empty}
+                </Text>
+              </View>
             )
           }
           showsVerticalScrollIndicator={false}
@@ -321,7 +331,7 @@ export function DiscoveryScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.background,
   },
   shortcuts: {
     flexDirection: 'row',
@@ -336,20 +346,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.xs,
     padding: spacing.sm,
-    borderRadius: radius.xl,
-    backgroundColor: colors.secondaryLight,
+    borderRadius: radius['2xl'],
+    backgroundColor: colors.surface,
+    boxShadow: elevation.raised,
   },
-  selectedShortcut: {
-    backgroundColor: colors.secondary,
-  },
+  selectedShortcut: { backgroundColor: colors.primaryLight },
+  pressed: { transform: [{ scale: 0.98 }], boxShadow: elevation.low },
   shortcutLabel: {
     ...typography.label,
     color: colors.secondary,
     textAlign: 'center',
   },
-  selectedShortcutLabel: {
-    color: colors.surface,
-  },
+  selectedShortcutLabel: { color: colors.primaryDark },
   sectionHeading: {
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
@@ -380,34 +388,17 @@ const styles = StyleSheet.create({
   },
   statusError: {
     gap: spacing.xs,
-    marginBottom: spacing.sm,
-  },
-  searchContainer: {
-    minHeight: 46,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
     marginHorizontal: spacing.lg,
     marginBottom: spacing.md,
-    paddingHorizontal: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surfaceSecondary,
+    padding: spacing.md,
+    borderRadius: radius['2xl'],
+    backgroundColor: colors.surface,
+    boxShadow: elevation.low,
   },
-  searchInput: {
-    ...typography.body,
-    flex: 1,
-    minHeight: 44,
-    padding: 0,
-    color: colors.text,
-    fontSize: 14,
-  },
+  searchContainer: { marginHorizontal: spacing.lg, marginBottom: spacing.md },
   list: {
     flex: 1,
     backgroundColor: colors.background,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
   },
   listContent: {
     paddingHorizontal: spacing.lg,
@@ -420,11 +411,15 @@ const styles = StyleSheet.create({
   },
   gridRow: { gap: spacing.md },
   separator: {
-    height: spacing.sm,
+    height: spacing.md,
   },
   emptyState: {
     alignItems: 'center',
     gap: spacing.md,
+    padding: spacing.lg,
+    borderRadius: radius['2xl'],
+    backgroundColor: colors.surface,
+    boxShadow: elevation.low,
   },
   emptyText: {
     ...typography.body,

@@ -7,7 +7,7 @@ import { i18n } from '@/shared/i18n';
 import type { DirectoryRole, DirectoryUser } from '@/shared/social/api/socialApi';
 import { DirectoryPortrait } from '@/shared/social/components/DirectoryPortrait';
 import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 type DiscoveryPersonCardProps = {
   user: DirectoryUser;
@@ -37,7 +37,7 @@ export function DiscoveryPersonCard({
         accessibilityRole="button"
         accessibilityLabel={i18n.t('social.home.viewProfile', { name })}
         onPress={openProfile}
-        style={styles.identity}
+        style={({ pressed }) => [styles.identity, pressed && styles.identityPressed]}
       >
         <DirectoryPortrait user={user} />
         <Text numberOfLines={2} style={styles.name}>
@@ -51,7 +51,12 @@ export function DiscoveryPersonCard({
           accessibilityState={{ disabled }}
           disabled={disabled}
           onPress={onAction}
-          style={[styles.action, isFriend && styles.chatAction, disabled && styles.disabled]}
+          style={({ pressed }) => [
+            styles.action,
+            isFriend && styles.chatAction,
+            disabled && styles.disabled,
+            pressed && styles.actionPressed,
+          ]}
         >
           {isFriend ? <CallGlyph name="chat" size={16} color={colors.surface} /> : null}
           <Text style={[styles.actionText, isFriend && styles.chatText]}>{actionLabel}</Text>
@@ -65,9 +70,8 @@ const styles = StyleSheet.create({
   card: {
     flex: 1,
     maxWidth: '49%',
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderRadius: radius.xl,
+    boxShadow: elevation.raised,
     backgroundColor: colors.surface,
     padding: spacing.sm,
     gap: spacing.sm,
@@ -78,6 +82,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
+  identityPressed: { opacity: 0.75 },
   name: {
     ...typography.label,
     color: colors.text,
@@ -93,12 +98,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xs,
-    borderRadius: radius.md,
+    borderRadius: radius.full,
+    boxShadow: elevation.low,
     paddingHorizontal: spacing.xs,
     backgroundColor: colors.primaryLight,
   },
   chatAction: { backgroundColor: colors.secondary },
-  disabled: { backgroundColor: colors.background },
+  disabled: { backgroundColor: colors.background, boxShadow: 'none' },
+  actionPressed: { transform: [{ scale: 0.98 }], boxShadow: 'none' },
   actionText: {
     ...typography.label,
     color: colors.secondary,

@@ -14,7 +14,7 @@ import { useContactProfile } from '@/shared/social/hooks/useContactProfile';
 import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
 import type { useContactBlock } from '@/shared/social/hooks/useContactBlock';
 import { i18n } from '@/shared/i18n';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 const actions = [
   { label: 'chat.menu.clear', icon: CancelCircleIcon },
@@ -123,6 +123,7 @@ export function ConversationMenu({
 
 const styles = StyleSheet.create({
   trigger: {
+    boxShadow: elevation.low,
     width: 44,
     height: 44,
     borderRadius: radius.full,
@@ -137,12 +138,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.12)',
   },
   panel: {
+    boxShadow: elevation.floating,
     minWidth: 200,
     paddingVertical: spacing.xs,
-    borderRadius: radius.lg,
+    borderRadius: radius['2xl'],
     backgroundColor: colors.surface,
-    elevation: 8,
-    shadowColor: '#29252D',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.18,
     shadowRadius: 8,

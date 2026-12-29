@@ -3,29 +3,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { clientProfileContent } from '@/client/content/profile';
 import { ClientTabBarIcon } from '@/client/profile/components/ClientTabBarIcon';
-import { colors } from '@/shared/theme';
+import { floatingTabOptions } from '@/shared/navigation/floatingTabs';
 
 export default function ClientTabsLayout() {
   const { bottom } = useSafeAreaInsets();
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.tabActive,
-        tabBarInactiveTintColor: colors.tabInactive,
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '500', marginBottom: 6 },
-        tabBarItemStyle: { paddingTop: 7 },
-        tabBarIconStyle: { width: 36, height: 36 },
-        tabBarStyle: {
-          height: 66 + bottom,
-          backgroundColor: colors.surface,
-          borderTopColor: colors.border,
-          borderTopWidth: 1,
-          elevation: 0,
-        },
-      }}
-    >
+    <Tabs safeAreaInsets={{ bottom: 0 }} screenOptions={floatingTabOptions(bottom)}>
       <Tabs.Screen
         name="index"
         options={{

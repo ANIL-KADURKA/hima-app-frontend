@@ -8,7 +8,7 @@ import {
 import { AppHeader } from '@/shared/components/AppHeader';
 import { useAppAlert } from '@/shared/AlertProvider';
 import { Button } from '@/shared/components/Button';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 const transactionDate = new Intl.DateTimeFormat('en-IN', {
   day: 'numeric',
@@ -100,7 +100,8 @@ const styles = StyleSheet.create({
   balanceCard: {
     gap: spacing.xs,
     padding: spacing.xl,
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
+    boxShadow: elevation.raised,
     backgroundColor: colors.secondary,
   },
   balanceLabel: { ...typography.label, color: colors.secondaryLight },
@@ -111,7 +112,8 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     gap: spacing.md,
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: radius['2xl'],
+    boxShadow: elevation.raised,
   },
   transaction: {
     minHeight: 64,
@@ -119,7 +121,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     padding: spacing.lg,
-    borderRadius: radius.lg,
+    borderRadius: radius['2xl'],
+    boxShadow: elevation.raised,
     backgroundColor: colors.surface,
   },
   transactionDetails: { flex: 1, gap: spacing.xs },

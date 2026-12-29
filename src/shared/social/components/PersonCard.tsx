@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { DirectoryUser } from '@/shared/social/api/socialApi';
 import { ContactPortrait } from '@/shared/social/components/ContactPortrait';
 import { getContactDisplayName } from '@/shared/social/utils/publicProfile';
-import { colors, radius, spacing, typography } from '@/shared/theme';
+import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 export function PersonCard({
   user,
@@ -88,15 +88,14 @@ export const socialPersonActionStyles = StyleSheet.create({
 
 const styles = StyleSheet.create({
   card: {
+    boxShadow: elevation.raised,
     minHeight: 82,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.xl,
+    borderRadius: radius['2xl'],
     backgroundColor: colors.surface,
   },
   details: {
