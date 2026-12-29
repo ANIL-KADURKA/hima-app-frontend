@@ -102,7 +102,11 @@ export function ConversationInbox({ search }: { search: string }) {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={[title, preview, unreadLabel].filter(Boolean).join(', ')}
-            onPress={() => router.push(APP_ROUTES.conversation(item.id, person?.id ?? '', title))}
+            onPress={() =>
+              router.push(
+                APP_ROUTES.conversation(item.id, person?.id ?? '', title, person?.isDeleted),
+              )
+            }
             style={({ pressed }) => [styles.row, pressed && styles.pressed]}
           >
             {person ? (

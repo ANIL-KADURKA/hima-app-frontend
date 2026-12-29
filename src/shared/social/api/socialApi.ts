@@ -15,6 +15,7 @@ export type DirectoryUser = {
   fullName: string | null;
   username: string | null;
   displayName?: string | null;
+  isDeleted?: boolean;
   photoUrl?: string | null;
   avatar?: ProfileAvatarConfig | null;
   defaultPortrait?: DefaultPortraitVariant;
@@ -63,6 +64,7 @@ export function readDirectoryUser(value: JsonValue): DirectoryUser | null {
     id: value.id,
     fullName: value.full_name,
     username: value.user_name,
+    isDeleted: value.is_deleted === true,
     displayName: typeof value.display_name === 'string' ? value.display_name : null,
     photoUrl:
       typeof value.profile_photo_url === 'string'

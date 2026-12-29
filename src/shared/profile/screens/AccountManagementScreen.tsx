@@ -12,7 +12,7 @@ import { ConfirmationModal } from '@/shared/ConfirmationModal';
 import { Screen } from '@/shared/components/Screen';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
-type Confirmation = 'logout' | 'delete' | null;
+type Confirmation = 'logout' | null;
 
 export function AccountManagementScreen() {
   const router = useRouter();
@@ -49,7 +49,7 @@ export function AccountManagementScreen() {
             title="Delete account"
             description="Permanently remove your KANYA account"
             destructive
-            onPress={() => setConfirmation('delete')}
+            onPress={() => router.push(APP_ROUTES.deleteAccount)}
           />
         </View>
         {logout.error ? (

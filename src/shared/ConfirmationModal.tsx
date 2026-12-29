@@ -17,7 +17,7 @@ export type AlertOptions = {
   actions?: AlertAction[];
 };
 
-type Confirmation = 'buy' | 'addPhone' | 'delete' | 'logout' | null;
+type Confirmation = 'buy' | 'addPhone' | 'logout' | null;
 
 export function ConfirmationModal({
   action,
@@ -30,38 +30,30 @@ export function ConfirmationModal({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
-  const deleting = action === 'delete';
   const buying = action === 'buy';
   const addingPhone = action === 'addPhone';
-  const title = deleting
-    ? 'Delete account?'
-    : buying
-      ? 'Continue to payment?'
-      : addingPhone
-        ? 'Phone number required'
-        : 'Logout from KANYA?';
-  const description = deleting
-    ? 'Account deletion is not available yet. We’ll connect this action to the backend later.'
-    : buying
-      ? 'You’ll be taken to the secure payment screen to complete your call credit purchase.'
-      : addingPhone
-        ? 'Add your phone number in Edit Profile before purchasing call credits.'
-        : 'You’ll need to sign in again to access your account on this device.';
+  const title = buying
+    ? 'Continue to payment?'
+    : addingPhone
+      ? 'Phone number required'
+      : 'Logout from KANYA?';
+  const description = buying
+    ? 'You’ll be taken to the secure payment screen to complete your call credit purchase.'
+    : addingPhone
+      ? 'Add your phone number in Edit Profile before purchasing call credits.'
+      : 'You’ll need to sign in again to access your account on this device.';
   const confirmLabel = buying || addingPhone ? 'Continue' : busy ? 'Logging out…' : 'Logout';
 
-  const actions: AlertAction[] = deleting
-    ? [{ text: 'Okay', onPress: onCancel }]
-    : [
-        { text: 'Cancel', style: 'cancel', onPress: onCancel },
-        { text: confirmLabel, onPress: onConfirm },
-      ];
+  const actions: AlertAction[] = [
+    { text: 'Cancel', style: 'cancel', onPress: onCancel },
+    { text: confirmLabel, onPress: onConfirm },
+  ];
 
   return (
     <AlertModal
       alert={action === null ? null : { title, description, actions }}
-      busy={!deleting && busy}
-      icon={deleting || addingPhone ? '!' : buying ? '₹' : '↪'}
-      destructive={deleting}
+      busy={busy}
+      icon={addingPhone ? '!' : buying ? '₹' : '↪'}
       onDismiss={onCancel}
     />
   );
