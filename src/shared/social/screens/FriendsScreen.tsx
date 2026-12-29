@@ -1,3 +1,4 @@
+import Pin02Icon from '@hugeicons/core-free-icons/Pin02Icon';
 import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -7,6 +8,7 @@ import {
   StyleSheet,
   Text,
   View,
+  type GestureResponderEvent,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -14,14 +16,20 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { APP_ROUTES } from '@/routes';
 import { CallGlyph } from '@/shared/calls/components/CallGlyph';
 import { Button } from '@/shared/components/Button';
+import { AppIcon } from '@/shared/components/AppIcon';
 import { SearchField } from '@/shared/components/SearchField';
 import { i18n } from '@/shared/i18n';
 import type { DirectoryUser, FriendRequest } from '@/shared/social/api/socialApi';
 import { PersonCard, socialPersonActionStyles } from '@/shared/social/components/PersonCard';
+import {
+  ConversationListMenu,
+  type ConversationListMenuTarget,
+} from '@/shared/social/components/ConversationMenu';
 import { useConversationInbox } from '@/shared/social/hooks/useConversationInbox';
 import { useOpenFriendChat } from '@/shared/social/hooks/useOpenFriendChat';
 import { useFriendsData } from '@/shared/social/hooks/useFriendsData';
 import { getDirectorySearchText } from '@/shared/social/utils/discovery';
+import { getLastMessagePreview } from '@/shared/social/utils/messagePreview';
 import { getContactDisplayName } from '@/shared/social/utils/publicProfile';
 import type { FriendsTab } from '@/shared/social/utils/friends';
 import { colors, elevation, radius, spacing, typography } from '@/shared/theme';
@@ -83,7 +91,8 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
   const openChat = useOpenFriendChat();
   const [activeTab, setActiveTab] = useState<FriendsTab>('friends');
   const [searchText, setSearchText] = useState('');
-  const { query: inbox } = useConversationInbox(activeTab === 'friends');
+  const [menuTarget, setMenuTarget] = useState<ConversationListMenuTarget | null>(null);
+  const { query: inbox, viewerId } = useConversationInbox(activeTab === 'friends');
   const directChats = useMemo(
     () =>
       new Map(
@@ -135,13 +144,21 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
   ]);
   const visiblePeople = useMemo(() => {
     const query = searchText.trim().toLocaleLowerCase();
-    return people.filter(
+    const matches = people.filter(
       (person) =>
         !query ||
         getContactDisplayName(person.user).toLocaleLowerCase().includes(query) ||
         getDirectorySearchText(person.user.fullName, person.user.username).includes(query),
     );
-  }, [people, searchText]);
+    if (activeTab === 'friends') {
+      matches.sort(
+        (left, right) =>
+          Number(directChats.get(right.user.id)?.isPinned ?? false) -
+          Number(directChats.get(left.user.id)?.isPinned ?? false),
+      );
+    }
+    return matches;
+  }, [activeTab, directChats, people, searchText]);
 
   function renderPerson({
     item,
@@ -152,6 +169,21 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
     const name = getContactDisplayName(item.user);
     const conversation = directChats.get(item.user.id);
     const unreadCount = conversation?.unreadCount ?? 0;
+    const compactUnread = appRole === 'creator' && unreadCount > 0;
+    const lastMessage =
+      appRole === 'creator' && activeTab === 'friends'
+        ? getLastMessagePreview(conversation?.latestMessage, viewerId)
+        : undefined;
+    const openMenu = ({ nativeEvent }: GestureResponderEvent) =>
+      setMenuTarget({
+        conversationId: conversation?.id ?? '',
+        participantId: item.user.id,
+        participantName: name,
+        pressY: nativeEvent.pageY,
+        person: item.user,
+        preview: lastMessage,
+        pinOnly: item.user.isDeleted,
+      });
     const chatLabel = `${i18n.t('calls.chat')}, ${name}`;
     const actions =
       activeTab === 'requests' && request !== null ? (
@@ -215,6 +247,7 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
               : chatLabel
           }
           disabled={openChat.isPending}
+          onLongPress={openMenu}
           onPress={() => {
             if (conversation) {
               router.push(APP_ROUTES.conversation(conversation.id, item.user.id, name));
@@ -222,10 +255,17 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
               openChat.mutate({ userId: item.user.id, name });
             }
           }}
-          style={[socialPersonActionStyles.iconButton, unreadCount > 0 && styles.unreadBubble]}
+          style={[
+            socialPersonActionStyles.iconButton,
+            unreadCount > 0 && (compactUnread ? styles.unreadTouchTarget : styles.unreadBubble),
+          ]}
         >
           {unreadCount > 0 ? (
-            <Text style={styles.unreadCount}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
+            <View style={compactUnread && styles.compactUnreadBubble}>
+              <Text style={[styles.unreadCount, compactUnread && styles.compactUnreadCount]}>
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </Text>
+            </View>
           ) : (
             <CallGlyph name="chat" size={21} color={colors.primaryDark} />
           )}
@@ -234,7 +274,22 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
 
     return (
       <PersonCard
-        actions={actions}
+        actions={
+          conversation?.isPinned ? (
+            <>
+              <View accessible accessibilityLabel={i18n.t('chat.inbox.pinned')}>
+                <AppIcon icon={Pin02Icon} size={16} color={colors.primaryDark} />
+              </View>
+              {actions}
+            </>
+          ) : (
+            actions
+          )
+        }
+        subtitle={lastMessage}
+        emphasizeSubtitle={unreadCount > 0}
+        previewed={menuTarget?.participantId === item.user.id}
+        onLongPress={activeTab === 'friends' ? openMenu : undefined}
         onPress={() => router.push(APP_ROUTES.publicProfile(appRole, item.user.id))}
         user={item.user}
       />
@@ -333,12 +388,26 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
         showsVerticalScrollIndicator={false}
         style={styles.list}
       />
+      {menuTarget && (
+        <ConversationListMenu target={menuTarget} onDismiss={() => setMenuTarget(null)} />
+      )}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   unreadBubble: { backgroundColor: colors.primaryDark },
+  unreadTouchTarget: { backgroundColor: 'transparent' },
+  compactUnreadBubble: {
+    minWidth: 28,
+    minHeight: 28,
+    paddingHorizontal: spacing.xs,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.full,
+    backgroundColor: colors.primaryDark,
+  },
+  compactUnreadCount: { fontSize: 11, lineHeight: 15 },
   unreadCount: { ...typography.label, color: colors.textOnPrimary, fontWeight: '800' },
   safeArea: {
     flex: 1,

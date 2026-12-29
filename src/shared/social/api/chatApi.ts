@@ -76,6 +76,7 @@ export type InboxConversation = Conversation & {
   latestMessage: { text: string | null; type: string; senderId: string } | null;
   activityAt: string;
   unreadCount: number;
+  isPinned: boolean;
 };
 
 function readInboxConversation(value: JsonValue): InboxConversation {
@@ -114,6 +115,7 @@ function readInboxConversation(value: JsonValue): InboxConversation {
     activityAt:
       typeof value.last_message_at === 'string' ? value.last_message_at : value.created_at,
     unreadCount: value.unread_count,
+    isPinned: value.is_pinned === true,
   };
 }
 
@@ -128,6 +130,20 @@ export async function getConversationInbox(
   );
   if (!Array.isArray(response)) throw new ApiRequestError(200, 'invalid_response');
   return response.map(readInboxConversation);
+}
+
+export async function setConversationPinned(
+  session: AuthSession,
+  conversationId: string,
+  isPinned: boolean,
+  onSessionUpdate: AuthSessionUpdateHandler,
+): Promise<void> {
+  await requestAuthenticatedJson(
+    session,
+    `/communications/conversations/${encodeURIComponent(conversationId)}/pin/`,
+    onSessionUpdate,
+    { method: 'PUT', body: { is_pinned: isPinned } },
+  );
 }
 
 export async function markConversationRead(

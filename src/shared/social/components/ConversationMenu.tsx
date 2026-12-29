@@ -2,17 +2,39 @@ import BanIcon from '@hugeicons/core-free-icons/BanIcon';
 import CancelCircleIcon from '@hugeicons/core-free-icons/CancelCircleIcon';
 import Delete02Icon from '@hugeicons/core-free-icons/Delete02Icon';
 import MoreVerticalIcon from '@hugeicons/core-free-icons/MoreVerticalIcon';
+import Pin02Icon from '@hugeicons/core-free-icons/Pin02Icon';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AUTH_QUERY_KEYS } from '@/auth/constants/query';
 import { useAlertDialog } from '@/shared/AlertProvider';
+import {
+  getOrCreateConversation,
+  setConversationPinned,
+  type InboxConversation,
+} from '@/shared/social/api/chatApi';
+import { useConversationInbox } from '@/shared/social/hooks/useConversationInbox';
+import { SOCIAL_QUERY_KEYS } from '@/shared/social/queryKeys';
 import { AppIcon } from '@/shared/components/AppIcon';
+import { CallGlyph } from '@/shared/calls/components/CallGlyph';
+import { IconBubble } from '@/shared/components/IconBubble';
+import type { DirectoryUser } from '@/shared/social/api/socialApi';
+import { ContactPortrait } from '@/shared/social/components/ContactPortrait';
 import { AlertContent } from '@/shared/ConfirmationModal';
 import { BlockUserContent } from '@/shared/social/components/BlockUserContent';
 import { useContactProfile } from '@/shared/social/hooks/useContactProfile';
 import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
-import type { useContactBlock } from '@/shared/social/hooks/useContactBlock';
+import { useContactBlock } from '@/shared/social/hooks/useContactBlock';
 import { i18n } from '@/shared/i18n';
 import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
@@ -22,34 +44,18 @@ const actions = [
   { label: 'chat.menu.delete', icon: Delete02Icon },
 ] as const;
 
-export function ConversationMenu({
-  participantId,
-  participantName,
-  canBlock,
-  blockState,
-  onChatDeleted,
-}: {
+type ConversationMenuProps = {
+  conversationId: string;
+  pinOnly?: boolean;
   participantId: string;
   participantName: string;
   canBlock: boolean;
   blockState: ReturnType<typeof useContactBlock>;
-  onChatDeleted: () => void;
-}) {
+  onChatDeleted?: () => void;
+};
+
+export function ConversationMenu(props: ConversationMenuProps) {
   const [visible, setVisible] = useState(false);
-  const [showBlock, setShowBlock] = useState(false);
-  const { data: participant } = useContactProfile(participantId, showBlock);
-  const menuAlert = useAlertDialog();
-  const safeArea = useSafeAreaInsets();
-
-  function closeMenu() {
-    menuAlert.dismissAlert();
-    setVisible(false);
-    setShowBlock(false);
-  }
-
-  function showUnavailable() {
-    menuAlert.showAlert(i18n.t('chat.menu.unavailableTitle'), i18n.t('chat.menu.unavailable'));
-  }
 
   return (
     <>
@@ -62,62 +68,223 @@ export function ConversationMenu({
       >
         <AppIcon icon={MoreVerticalIcon} size={21} color={colors.secondary} />
       </Pressable>
-      <Modal
-        animationType="fade"
-        onRequestClose={() => {
-          if (!blockState.changeBlock.isPending) closeMenu();
-        }}
-        transparent
-        visible={visible}
-      >
-        {showBlock ? (
-          <BlockUserContent
-            name={participant ? getUserDisplayName(participant) : participantName}
-            state={blockState}
-            onDismiss={closeMenu}
-            onSaved={(deleted) => {
-              if (deleted) onChatDeleted();
-            }}
-          />
-        ) : menuAlert.alert ? (
-          <AlertContent alert={menuAlert.alert} onDismiss={closeMenu} />
-        ) : (
-          <View style={[styles.overlay, { paddingTop: safeArea.top + spacing['2xl'] }]}>
-            <Pressable
-              accessibilityLabel={i18n.t('chat.closeMenu')}
-              onPress={closeMenu}
-              style={StyleSheet.absoluteFill}
-            />
-            <View accessibilityViewIsModal style={styles.panel}>
-              {actions
-                .filter(({ label }) => canBlock || label !== 'chat.menu.block')
-                .map(({ label, icon }) => {
-                  const color = label === 'chat.menu.clear' ? colors.text : colors.error;
-                  return (
-                    <Pressable
-                      key={label}
-                      accessibilityRole="button"
-                      onPress={
-                        label === 'chat.menu.block' ? () => setShowBlock(true) : showUnavailable
-                      }
-                      style={styles.row}
-                    >
-                      <AppIcon icon={icon} color={color} size={19} />
-                      <Text style={[styles.label, { color }]}>
-                        {i18n.t(
-                          label === 'chat.menu.block' && blockState.blockQuery.data?.scope
-                            ? 'contactBlock.edit'
-                            : label,
-                        )}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-            </View>
-          </View>
-        )}
-      </Modal>
+      {visible && <ConversationMenuModal {...props} onDismiss={() => setVisible(false)} />}
     </>
+  );
+}
+
+export type ConversationListMenuTarget = Pick<
+  ConversationMenuProps,
+  'conversationId' | 'participantId' | 'participantName' | 'pinOnly'
+> & {
+  pressY: number;
+  person?: DirectoryUser;
+  preview?: string;
+};
+
+export function ConversationListMenu({
+  target,
+  onDismiss,
+}: {
+  target: ConversationListMenuTarget;
+  onDismiss: () => void;
+}) {
+  const canBlock = Boolean(target.participantId && !target.pinOnly);
+  const blockState = useContactBlock(canBlock ? target.participantId : '');
+
+  return (
+    <ConversationMenuModal
+      conversationId={target.conversationId}
+      participantId={target.participantId}
+      participantName={target.participantName}
+      pinOnly={target.pinOnly}
+      listTarget={target}
+      blockState={blockState}
+      canBlock={canBlock}
+      onDismiss={onDismiss}
+    />
+  );
+}
+
+function ConversationMenuModal({
+  conversationId,
+  participantId,
+  participantName,
+  canBlock,
+  blockState,
+  onChatDeleted,
+  onDismiss,
+  listTarget,
+  pinOnly = false,
+}: ConversationMenuProps & {
+  onDismiss: () => void;
+  listTarget?: ConversationListMenuTarget;
+}) {
+  const [showBlock, setShowBlock] = useState(false);
+  const { data: participant } = useContactProfile(participantId, showBlock);
+  const menuAlert = useAlertDialog();
+  const safeArea = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const menuActions = pinOnly
+    ? []
+    : actions.filter(({ label }) => canBlock || label !== 'chat.menu.block');
+  const topInset = safeArea.top + spacing.md;
+  const bottomInset = safeArea.bottom + spacing.md;
+  const availableHeight = Math.max(0, height - topInset - bottomInset);
+  const contextHeight = Math.min(84 + spacing.lg + 48 * (menuActions.length + 1), availableHeight);
+  const contextTop = Math.max(
+    topInset,
+    Math.min((listTarget?.pressY ?? topInset) - 32, height - bottomInset - contextHeight),
+  );
+  const queryClient = useQueryClient();
+  const { query: inbox, session, viewerId } = useConversationInbox(!listTarget);
+  const inboxKey = SOCIAL_QUERY_KEYS.inbox(viewerId);
+  const pinned = inbox.data?.find((chat) => chat.id === conversationId)?.isPinned ?? false;
+  const pinLabel = i18n.t(pinned ? 'chat.menu.unpin' : 'chat.menu.pin');
+  const pinMutation = useMutation({
+    mutationFn: async (isPinned: boolean) => {
+      if (!session) throw new Error('An authenticated session is required.');
+      const updateSession: Parameters<typeof setConversationPinned>[3] = (next) =>
+        queryClient.setQueryData(AUTH_QUERY_KEYS.session, next);
+      const id =
+        conversationId || (await getOrCreateConversation(session, participantId, updateSession)).id;
+      await setConversationPinned(session, id, isPinned, updateSession);
+      return { id, isPinned };
+    },
+    onSuccess: async ({ id, isPinned }) => {
+      await queryClient.cancelQueries({ queryKey: inboxKey, exact: true });
+      queryClient.setQueryData<InboxConversation[]>(inboxKey, (current) =>
+        current?.map((chat) => (chat.id === id ? { ...chat, isPinned } : chat)),
+      );
+      closeMenu();
+      void queryClient.invalidateQueries({ queryKey: inboxKey, exact: true });
+    },
+    onError: () => menuAlert.showAlert(pinLabel, i18n.t('chat.menu.pinFailed')),
+  });
+
+  function closeMenu() {
+    menuAlert.dismissAlert();
+    onDismiss();
+  }
+
+  function showUnavailable() {
+    menuAlert.showAlert(i18n.t('chat.menu.unavailableTitle'), i18n.t('chat.menu.unavailable'));
+  }
+
+  const dismissIfIdle = () => {
+    if (!blockState.changeBlock.isPending && !pinMutation.isPending) closeMenu();
+  };
+
+  const panel = (
+    <View style={styles.panel}>
+      <Pressable
+        accessibilityRole="button"
+        disabled={
+          pinMutation.isPending || Boolean(conversationId && !inbox.data && inbox.isPending)
+        }
+        onPress={() => {
+          if (conversationId && !inbox.data) {
+            void inbox.refetch();
+            return;
+          }
+          pinMutation.mutate(!pinned);
+        }}
+        style={styles.row}
+      >
+        <AppIcon icon={Pin02Icon} color={colors.secondary} size={19} />
+        <Text style={styles.label}>
+          {conversationId && !inbox.data && inbox.isError ? i18n.t('chat.retry') : pinLabel}
+        </Text>
+      </Pressable>
+      {menuActions.map(({ label, icon }) => {
+        const color = label === 'chat.menu.clear' ? colors.text : colors.error;
+        return (
+          <Pressable
+            key={label}
+            accessibilityRole="button"
+            onPress={label === 'chat.menu.block' ? () => setShowBlock(true) : showUnavailable}
+            style={styles.row}
+          >
+            <AppIcon icon={icon} color={color} size={19} />
+            <Text style={[styles.label, { color }]}>
+              {i18n.t(
+                label === 'chat.menu.block' && blockState.blockQuery.data?.scope
+                  ? 'contactBlock.edit'
+                  : label,
+              )}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+
+  return (
+    <Modal animationType="fade" onRequestClose={dismissIfIdle} transparent visible>
+      {showBlock ? (
+        <BlockUserContent
+          name={participant ? getUserDisplayName(participant) : participantName}
+          state={blockState}
+          onDismiss={closeMenu}
+          onSaved={(deleted) => {
+            if (deleted) onChatDeleted?.();
+          }}
+        />
+      ) : menuAlert.alert ? (
+        <AlertContent alert={menuAlert.alert} onDismiss={closeMenu} />
+      ) : (
+        <View
+          style={[
+            styles.overlay,
+            listTarget && styles.contextOverlay,
+            { paddingTop: listTarget ? contextTop : safeArea.top + spacing['2xl'] },
+          ]}
+        >
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={i18n.t('chat.closeMenu')}
+            onPress={dismissIfIdle}
+            style={StyleSheet.absoluteFill}
+          />
+          {listTarget ? (
+            <View
+              accessibilityViewIsModal
+              pointerEvents="box-none"
+              style={[styles.context, { maxHeight: height - contextTop - bottomInset }]}
+            >
+              <View pointerEvents="none" style={styles.preview}>
+                {listTarget.person ? (
+                  <ContactPortrait user={listTarget.person} size={44} />
+                ) : (
+                  <IconBubble size={44} color={colors.secondaryLight}>
+                    <CallGlyph name="chat" color={colors.secondary} />
+                  </IconBubble>
+                )}
+                <View style={styles.previewCopy}>
+                  <Text numberOfLines={1} style={styles.previewTitle}>
+                    {participantName}
+                  </Text>
+                  {listTarget.preview ? (
+                    <Text numberOfLines={2} style={styles.previewMessage}>
+                      {listTarget.preview}
+                    </Text>
+                  ) : null}
+                </View>
+              </View>
+              <ScrollView
+                bounces={false}
+                showsVerticalScrollIndicator={false}
+                style={styles.contextPanel}
+              >
+                {panel}
+              </ScrollView>
+            </View>
+          ) : (
+            <View accessibilityViewIsModal>{panel}</View>
+          )}
+        </View>
+      )}
+    </Modal>
   );
 }
 
@@ -137,6 +304,37 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     backgroundColor: 'rgba(0, 0, 0, 0.12)',
   },
+  contextOverlay: {
+    alignItems: 'center',
+    backgroundColor: 'rgba(29, 22, 35, 0.42)',
+  },
+  context: {
+    width: '100%',
+    maxWidth: 420,
+    padding: spacing.sm,
+    gap: spacing.sm,
+  },
+  contextPanel: {
+    width: 252,
+    maxWidth: '100%',
+    flexGrow: 0,
+    alignSelf: 'flex-start',
+    borderRadius: radius['2xl'],
+    backgroundColor: colors.surface,
+    boxShadow: elevation.floating,
+  },
+  preview: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+    backgroundColor: colors.surface,
+    borderRadius: radius['2xl'],
+    boxShadow: elevation.raised,
+  },
+  previewCopy: { flex: 1, minWidth: 0, gap: spacing.xs },
+  previewTitle: { ...typography.label, color: colors.text },
+  previewMessage: { ...typography.caption, color: colors.textSecondary },
   panel: {
     boxShadow: elevation.floating,
     minWidth: 200,
