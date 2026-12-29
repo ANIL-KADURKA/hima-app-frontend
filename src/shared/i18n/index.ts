@@ -105,7 +105,7 @@ const englishMessages = {
   'profile.setting.terms': 'Terms & Conditions',
   'profile.setting.termsDescription': 'Read our terms and conditions',
   'profile.setting.refund': 'Refund & Cancellation',
-  'profile.setting.refundDescription': 'Request refunds and cancellations',
+  'profile.setting.refundDescription': 'Read about refunds and cancellations',
   'profile.setting.community': 'Community Guidelines',
   'profile.setting.communityDescription': 'Policies and community standards',
   'profile.setting.warnings': 'My Warnings',
