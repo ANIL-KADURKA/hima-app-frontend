@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { useRouter } from 'expo-router';
 
-import { APP_ROUTES } from '@/routes';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { useAppAlert } from '@/shared/AlertProvider';
@@ -232,7 +231,7 @@ export function ProfileHomeScreen({
               <SettingRow
                 item={item}
                 onPress={() => {
-                  if (item.icon === 'block') router.push(APP_ROUTES.blocklist);
+                  if (item.route) router.push(item.route);
                   else showUnavailable(item.title);
                 }}
               />

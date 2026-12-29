@@ -1,8 +1,12 @@
+import type { Href } from 'expo-router';
+
+import { APP_ROUTES } from '@/routes';
 import { i18n } from '@/shared/i18n';
 
 export type ProfileAction = {
   title: string;
   subtitle: string;
+  route?: Href;
   icon:
     | 'account'
     | 'language'
@@ -41,16 +45,19 @@ export const settings: ProfileAction[] = [
     title: i18n.t('profile.setting.terms'),
     subtitle: i18n.t('profile.setting.termsDescription'),
     icon: 'terms',
+    route: APP_ROUTES.termsAndConditions,
   },
   {
     title: i18n.t('profile.setting.refund'),
     subtitle: i18n.t('profile.setting.refundDescription'),
     icon: 'refund',
+    route: APP_ROUTES.refundAndCancellation,
   },
   {
     title: i18n.t('profile.setting.community'),
     subtitle: i18n.t('profile.setting.communityDescription'),
     icon: 'community',
+    route: APP_ROUTES.communityGuidelines,
   },
   {
     title: i18n.t('profile.setting.warnings'),
@@ -61,6 +68,7 @@ export const settings: ProfileAction[] = [
     title: i18n.t('profile.setting.blocklist'),
     subtitle: i18n.t('profile.setting.blocklistDescription'),
     icon: 'block',
+    route: APP_ROUTES.blocklist,
   },
   {
     title: i18n.t('profile.setting.notifications'),
