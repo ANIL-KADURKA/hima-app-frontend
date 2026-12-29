@@ -21,6 +21,7 @@ export type ProfileAction = {
 export type Shortcut = {
   title: string;
   icon: 'refer' | 'privacy';
+  route?: Href;
   color: string;
   backgroundColor: string;
 };
@@ -35,6 +36,7 @@ export const shortcuts: Shortcut[] = [
   {
     title: i18n.t('profile.shortcut.privacy'),
     icon: 'privacy',
+    route: APP_ROUTES.privacyPolicy,
     color: '#0875D1',
     backgroundColor: '#EAF4FF',
   },
