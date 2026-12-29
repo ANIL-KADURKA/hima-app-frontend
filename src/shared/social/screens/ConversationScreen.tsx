@@ -40,10 +40,12 @@ function messageTime(sentAt: string) {
 export function ConversationScreen({
   conversationId,
   participantId,
+  readOnly = false,
   name,
 }: {
   conversationId: string;
   participantId: string;
+  readOnly?: boolean;
   name: string;
 }) {
   const router = useRouter();
@@ -53,9 +55,9 @@ export function ConversationScreen({
   const followLatest = useRef(true);
   const [atLatest, setAtLatest] = useState(true);
   const { session, messagesQuery, rtmError, draft, setDraft, sendMutation, isStarting, startCall } =
-    useConversationData(conversationId, participantId, atLatest);
+    useConversationData(conversationId, readOnly ? '' : participantId, atLatest);
 
-  const blockState = useContactBlock(participantId);
+  const blockState = useContactBlock(readOnly ? '' : participantId);
   const scope = blockState.blockQuery.data?.scope;
   const callsBlocked = scope === 'both' || scope === 'calls';
   const messagesBlocked = scope === 'both' || scope === 'messages';
@@ -63,13 +65,14 @@ export function ConversationScreen({
   const messages = messagesQuery.data;
   const title = name.trim() || i18n.t('calls.unknownCaller');
   const profileRoute =
-    participantId && destination
+    !readOnly && participantId && destination
       ? APP_ROUTES.publicProfile(
           destination === APP_ROUTES.creator ? 'creator' : 'client',
           participantId,
         )
       : null;
   const canSend = Boolean(
+    !readOnly &&
     session &&
     conversationId &&
     messages &&
@@ -118,7 +121,7 @@ export function ConversationScreen({
           onTitlePress={profileRoute ? () => router.push(profileRoute) : undefined}
           titleAccessibilityLabel={i18n.t('social.home.viewProfile', { name: title })}
           titleLeading={
-            participantId ? (
+            participantId && !readOnly ? (
               <ContactPortrait
                 user={{ id: participantId, fullName: title, username: null }}
                 size={34}
@@ -128,33 +131,35 @@ export function ConversationScreen({
           onBack={() => router.back()}
           style={styles.header}
           right={
-            <>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={i18n.t('calls.audio')}
-                disabled={callDisabled}
-                onPress={() => startCall(participantId, 'audio', title)}
-                style={[styles.headerAction, callDisabled && styles.disabled]}
-              >
-                <CallGlyph name="phone" />
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={i18n.t('calls.video')}
-                disabled={callDisabled}
-                onPress={() => startCall(participantId, 'video', title)}
-                style={[styles.headerAction, callDisabled && styles.disabled]}
-              >
-                <CallGlyph name="video" />
-              </Pressable>
-              <ConversationMenu
-                canBlock={Boolean(participantId)}
-                participantId={participantId}
-                participantName={title}
-                blockState={blockState}
-                onChatDeleted={() => router.back()}
-              />
-            </>
+            readOnly ? undefined : (
+              <>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={i18n.t('calls.audio')}
+                  disabled={callDisabled}
+                  onPress={() => startCall(participantId, 'audio', title)}
+                  style={[styles.headerAction, callDisabled && styles.disabled]}
+                >
+                  <CallGlyph name="phone" />
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={i18n.t('calls.video')}
+                  disabled={callDisabled}
+                  onPress={() => startCall(participantId, 'video', title)}
+                  style={[styles.headerAction, callDisabled && styles.disabled]}
+                >
+                  <CallGlyph name="video" />
+                </Pressable>
+                <ConversationMenu
+                  canBlock={Boolean(participantId)}
+                  participantId={participantId}
+                  participantName={title}
+                  blockState={blockState}
+                  onChatDeleted={() => router.back()}
+                />
+              </>
+            )
           }
         />
 
@@ -205,31 +210,33 @@ export function ConversationScreen({
         {messagesBlocked && (
           <Text style={styles.blockedNotice}>{i18n.t('contactBlock.messagesBlocked')}</Text>
         )}
-        <View style={styles.composer}>
-          <TextInput
-            accessibilityLabel={i18n.t('chat.typeMessage')}
-            editable={Boolean(session && messages && !sendMutation.isPending && !messagesBlocked)}
-            multiline
-            onChangeText={setDraft}
-            placeholder={i18n.t('chat.typeMessage')}
-            placeholderTextColor={colors.textSecondary}
-            style={styles.input}
-            value={draft}
-          />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={i18n.t('chat.send')}
-            disabled={!canSend}
-            onPress={sendMessage}
-            style={[styles.sendButton, !canSend && styles.disabled]}
-          >
-            {sendMutation.isPending ? (
-              <ActivityIndicator color={colors.surface} />
-            ) : (
-              <CallGlyph name="send" color={colors.surface} />
-            )}
-          </Pressable>
-        </View>
+        {!readOnly && (
+          <View style={styles.composer}>
+            <TextInput
+              accessibilityLabel={i18n.t('chat.typeMessage')}
+              editable={Boolean(session && messages && !sendMutation.isPending && !messagesBlocked)}
+              multiline
+              onChangeText={setDraft}
+              placeholder={i18n.t('chat.typeMessage')}
+              placeholderTextColor={colors.textSecondary}
+              style={styles.input}
+              value={draft}
+            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={i18n.t('chat.send')}
+              disabled={!canSend}
+              onPress={sendMessage}
+              style={[styles.sendButton, !canSend && styles.disabled]}
+            >
+              {sendMutation.isPending ? (
+                <ActivityIndicator color={colors.surface} />
+              ) : (
+                <CallGlyph name="send" color={colors.surface} />
+              )}
+            </Pressable>
+          </View>
+        )}
         {sendMutation.isError ? (
           <Text accessibilityRole="alert" style={styles.sendError}>
             {i18n.t('chat.sendFailed')}

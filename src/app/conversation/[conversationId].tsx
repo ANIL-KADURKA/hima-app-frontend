@@ -7,6 +7,7 @@ export default function ConversationRoute() {
   const params = useLocalSearchParams<{
     conversationId: string;
     participantId: string;
+    participantDeleted?: string;
     name: string;
   }>();
   const conversationId = readRouteParam(params.conversationId);
@@ -16,6 +17,7 @@ export default function ConversationRoute() {
       key={conversationId}
       conversationId={conversationId}
       participantId={readRouteParam(params.participantId)}
+      readOnly={params.participantDeleted === '1'}
       name={readRouteParam(params.name)}
     />
   );

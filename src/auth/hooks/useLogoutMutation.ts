@@ -8,6 +8,28 @@ import type { AuthSession } from '@/auth/types/session';
 import { logAuthDebug, logAuthWarning } from '@/auth/utils/authDebug';
 import { useAuthStore } from '@/auth/store/authStore';
 
+export async function clearLocalAuthSession() {
+  try {
+    await clearAuthSession();
+  } catch (error) {
+    logAuthWarning('logout.local_session_clear_failed', error);
+  }
+
+  try {
+    if (GoogleSignin.hasPreviousSignIn()) await GoogleSignin.signOut();
+  } catch (error) {
+    logAuthWarning('logout.google_sign_out_failed', error);
+  }
+
+  try {
+    await signOutFirebase(getAuth());
+  } catch (error) {
+    logAuthWarning('logout.firebase_sign_out_failed', error);
+  }
+
+  useAuthStore.getState().clearVerification();
+}
+
 export function useLogoutMutation() {
   const queryClient = useQueryClient();
 
@@ -25,25 +47,7 @@ export function useLogoutMutation() {
           logAuthWarning('logout.api_failed', error);
         });
 
-      try {
-        await clearAuthSession();
-      } catch (error) {
-        logAuthWarning('logout.local_session_clear_failed', error);
-      }
-
-      try {
-        if (GoogleSignin.hasPreviousSignIn()) await GoogleSignin.signOut();
-      } catch (error) {
-        logAuthWarning('logout.google_sign_out_failed', error);
-      }
-
-      try {
-        await signOutFirebase(getAuth());
-      } catch (error) {
-        logAuthWarning('logout.firebase_sign_out_failed', error);
-      }
-
-      useAuthStore.getState().clearVerification();
+      await clearLocalAuthSession();
       logAuthDebug('logout.local_succeeded');
     },
     onSuccess: () => {
