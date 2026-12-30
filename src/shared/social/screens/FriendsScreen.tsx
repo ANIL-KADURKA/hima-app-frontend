@@ -20,6 +20,7 @@ import { AppIcon } from '@/shared/components/AppIcon';
 import { SearchField } from '@/shared/components/SearchField';
 import { i18n } from '@/shared/i18n';
 import type { DirectoryUser, FriendRequest } from '@/shared/social/api/socialApi';
+import { ConversationInbox } from '@/shared/social/components/ConversationInbox';
 import { PersonCard, socialPersonActionStyles } from '@/shared/social/components/PersonCard';
 import {
   ConversationListMenu,
@@ -29,17 +30,20 @@ import { useConversationInbox } from '@/shared/social/hooks/useConversationInbox
 import { useOpenFriendChat } from '@/shared/social/hooks/useOpenFriendChat';
 import { useFriendsData } from '@/shared/social/hooks/useFriendsData';
 import { getDirectorySearchText } from '@/shared/social/utils/discovery';
-import { getLastMessagePreview } from '@/shared/social/utils/messagePreview';
 import { getContactDisplayName } from '@/shared/social/utils/publicProfile';
 import type { FriendsTab } from '@/shared/social/utils/friends';
 import { colors, elevation, radius, spacing, typography } from '@/shared/theme';
 
-const tabs: { id: FriendsTab; label: string }[] = [
+type FriendsScreenTab = FriendsTab | 'chats';
+
+const tabs: { id: FriendsScreenTab; label: string }[] = [
   { id: 'friends', label: i18n.t('social.friends.friends') },
   { id: 'favourites', label: i18n.t('social.friends.favourites') },
   { id: 'requests', label: i18n.t('social.friends.requests') },
   { id: 'sent', label: i18n.t('social.friends.sent') },
 ];
+
+const creatorTabs: typeof tabs = [{ id: 'chats', label: i18n.t('social.home.chats') }, ...tabs];
 
 const content = {
   title: i18n.t('social.friends.title'),
@@ -89,21 +93,24 @@ function FilterTab({
 export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
   const router = useRouter();
   const openChat = useOpenFriendChat();
-  const [activeTab, setActiveTab] = useState<FriendsTab>('friends');
+  const isCreator = appRole === 'creator';
+  const [activeTab, setActiveTab] = useState<FriendsScreenTab>(isCreator ? 'chats' : 'friends');
+  const isChatsTab = activeTab === 'chats';
   const [searchText, setSearchText] = useState('');
   const [menuTarget, setMenuTarget] = useState<ConversationListMenuTarget | null>(null);
-  const { query: inbox, viewerId } = useConversationInbox(activeTab === 'friends');
+  const { query: inbox } = useConversationInbox(!isCreator && activeTab === 'friends');
+  const directInbox = isCreator ? undefined : inbox.data;
   const directChats = useMemo(
     () =>
       new Map(
-        (inbox.data ?? []).flatMap((chat) => {
+        (directInbox ?? []).flatMap((chat) => {
           const participant = chat.participants[0];
           return chat.conversationType === 'one_to_one' && participant
             ? [[participant.id, chat] as const]
             : [];
         }),
       ),
-    [inbox.data],
+    [directInbox],
   );
   const {
     friendsQuery,
@@ -113,8 +120,8 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
     requestMutation,
     unfollowMutation,
     activeQuery,
-  } = useFriendsData(activeTab);
-  const tabCounts: Partial<Record<FriendsTab, number>> = {
+  } = useFriendsData(isChatsTab ? 'friends' : activeTab);
+  const tabCounts: Partial<Record<FriendsScreenTab, number>> = {
     friends: friendsQuery.data?.length,
     requests: incomingRequestsQuery.data?.length,
     sent: sentRequestsQuery.data?.length,
@@ -169,11 +176,6 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
     const name = getContactDisplayName(item.user);
     const conversation = directChats.get(item.user.id);
     const unreadCount = conversation?.unreadCount ?? 0;
-    const compactUnread = appRole === 'creator' && unreadCount > 0;
-    const lastMessage =
-      appRole === 'creator' && activeTab === 'friends'
-        ? getLastMessagePreview(conversation?.latestMessage, viewerId)
-        : undefined;
     const openMenu = ({ nativeEvent }: GestureResponderEvent) =>
       setMenuTarget({
         conversationId: conversation?.id ?? '',
@@ -181,8 +183,7 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
         participantName: name,
         pressY: nativeEvent.pageY,
         person: item.user,
-        preview: lastMessage,
-        pinOnly: item.user.isDeleted,
+        participantDeleted: item.user.isDeleted,
       });
     const chatLabel = `${i18n.t('calls.chat')}, ${name}`;
     const actions =
@@ -238,7 +239,7 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
             {content.unfollow}
           </Text>
         </Pressable>
-      ) : activeTab === 'friends' ? (
+      ) : !isCreator && activeTab === 'friends' ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={
@@ -255,17 +256,10 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
               openChat.mutate({ userId: item.user.id, name });
             }
           }}
-          style={[
-            socialPersonActionStyles.iconButton,
-            unreadCount > 0 && (compactUnread ? styles.unreadTouchTarget : styles.unreadBubble),
-          ]}
+          style={[socialPersonActionStyles.iconButton, unreadCount > 0 && styles.unreadBubble]}
         >
           {unreadCount > 0 ? (
-            <View style={compactUnread && styles.compactUnreadBubble}>
-              <Text style={[styles.unreadCount, compactUnread && styles.compactUnreadCount]}>
-                {unreadCount > 99 ? '99+' : unreadCount}
-              </Text>
-            </View>
+            <Text style={styles.unreadCount}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
           ) : (
             <CallGlyph name="chat" size={21} color={colors.primaryDark} />
           )}
@@ -286,10 +280,8 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
             actions
           )
         }
-        subtitle={lastMessage}
-        emphasizeSubtitle={unreadCount > 0}
         previewed={menuTarget?.participantId === item.user.id}
-        onLongPress={activeTab === 'friends' ? openMenu : undefined}
+        onLongPress={!isCreator && activeTab === 'friends' ? openMenu : undefined}
         onPress={() => router.push(APP_ROUTES.publicProfile(appRole, item.user.id))}
         user={item.user}
       />
@@ -340,7 +332,7 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
         style={styles.tabRow}
         contentContainerStyle={styles.tabs}
       >
-        {tabs.map((tab) => {
+        {(isCreator ? creatorTabs : tabs).map((tab) => {
           const count = tabCounts[tab.id];
           return (
             <FilterTab
@@ -356,40 +348,50 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
         })}
       </ScrollView>
       <View style={styles.searchContainer}>
-        <SearchField label={content.search} value={searchText} onChangeText={setSearchText} />
+        <SearchField
+          label={isChatsTab ? i18n.t('social.home.searchChats') : content.search}
+          value={searchText}
+          onChangeText={setSearchText}
+        />
       </View>
-      {actionFailed ? (
-        <Text accessibilityRole="alert" style={styles.actionError}>
-          {content.actionFailed}
-        </Text>
-      ) : null}
-      <FlatList
-        contentContainerStyle={[styles.listContent, showEmpty && styles.emptyList]}
-        data={visiblePeople}
-        keyExtractor={(item) => item.request?.id ?? item.user.id}
-        renderItem={renderPerson}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
-        ListEmptyComponent={
-          activeQuery.isPending ? (
-            <ActivityIndicator color={colors.primary} />
-          ) : activeQuery.isError ? (
-            <View style={styles.emptyState}>
-              <Text accessibilityRole="alert" style={styles.emptyText}>
-                {content.loadFailed}
-              </Text>
-              <Button label={content.retry} onPress={() => activeQuery.refetch()} />
-            </View>
-          ) : (
-            <Text style={styles.emptyText}>
-              {searchText.trim() ? content.noResults : emptyMessage}
+      {isChatsTab ? (
+        <ConversationInbox search={searchText} compactUnread />
+      ) : (
+        <>
+          {actionFailed ? (
+            <Text accessibilityRole="alert" style={styles.actionError}>
+              {content.actionFailed}
             </Text>
-          )
-        }
-        showsVerticalScrollIndicator={false}
-        style={styles.list}
-      />
-      {menuTarget && (
-        <ConversationListMenu target={menuTarget} onDismiss={() => setMenuTarget(null)} />
+          ) : null}
+          <FlatList
+            contentContainerStyle={[styles.listContent, showEmpty && styles.emptyList]}
+            data={visiblePeople}
+            keyExtractor={(item) => item.request?.id ?? item.user.id}
+            renderItem={renderPerson}
+            ItemSeparatorComponent={() => <View style={styles.separator} />}
+            ListEmptyComponent={
+              activeQuery.isPending ? (
+                <ActivityIndicator color={colors.primary} />
+              ) : activeQuery.isError ? (
+                <View style={styles.emptyState}>
+                  <Text accessibilityRole="alert" style={styles.emptyText}>
+                    {content.loadFailed}
+                  </Text>
+                  <Button label={content.retry} onPress={() => activeQuery.refetch()} />
+                </View>
+              ) : (
+                <Text style={styles.emptyText}>
+                  {searchText.trim() ? content.noResults : emptyMessage}
+                </Text>
+              )
+            }
+            showsVerticalScrollIndicator={false}
+            style={styles.list}
+          />
+          {menuTarget && (
+            <ConversationListMenu target={menuTarget} onDismiss={() => setMenuTarget(null)} />
+          )}
+        </>
       )}
     </SafeAreaView>
   );
@@ -397,17 +399,6 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
 
 const styles = StyleSheet.create({
   unreadBubble: { backgroundColor: colors.primaryDark },
-  unreadTouchTarget: { backgroundColor: 'transparent' },
-  compactUnreadBubble: {
-    minWidth: 28,
-    minHeight: 28,
-    paddingHorizontal: spacing.xs,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radius.full,
-    backgroundColor: colors.primaryDark,
-  },
-  compactUnreadCount: { fontSize: 11, lineHeight: 15 },
   unreadCount: { ...typography.label, color: colors.textOnPrimary, fontWeight: '800' },
   safeArea: {
     flex: 1,

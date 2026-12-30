@@ -156,12 +156,11 @@ export function ConversationScreen({
               )}
               <ConversationMenu
                 conversationId={conversationId}
-                canBlock={Boolean(participantId)}
+                canBlock={Boolean(participantId) && !readOnly}
                 participantId={participantId}
                 participantName={title}
                 blockState={blockState}
                 onChatDeleted={() => router.back()}
-                pinOnly={readOnly}
               />
             </>
           }

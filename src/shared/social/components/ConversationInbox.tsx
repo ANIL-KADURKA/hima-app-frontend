@@ -42,7 +42,13 @@ function conversationTitle(item: InboxConversation) {
     : getUserDisplayName(item.participants[0]);
 }
 
-export function ConversationInbox({ search }: { search: string }) {
+export function ConversationInbox({
+  search,
+  compactUnread = false,
+}: {
+  search: string;
+  compactUnread?: boolean;
+}) {
   const router = useRouter();
   const [menuTarget, setMenuTarget] = useState<ConversationListMenuTarget | null>(null);
   const [pullRefreshing, setPullRefreshing] = useState(false);
@@ -140,7 +146,7 @@ export function ConversationInbox({ search }: { search: string }) {
                   pressY: nativeEvent.pageY,
                   person,
                   preview,
-                  pinOnly: person?.isDeleted,
+                  participantDeleted: person?.isDeleted,
                 })
               }
               onPress={() =>
@@ -181,7 +187,7 @@ export function ConversationInbox({ search }: { search: string }) {
                 <Text style={styles.time}>{activityLabel(item.activityAt)}</Text>
                 {item.unreadCount > 0 ? (
                   <View style={styles.badge}>
-                    <Text style={styles.badgeText}>
+                    <Text style={[styles.badgeText, compactUnread && styles.compactBadgeText]}>
                       {item.unreadCount > 99 ? '99+' : item.unreadCount}
                     </Text>
                   </View>
@@ -252,4 +258,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.secondary,
   },
   badgeText: { ...typography.caption, color: colors.surface },
+  compactBadgeText: { fontSize: 11, lineHeight: 15 },
 });
