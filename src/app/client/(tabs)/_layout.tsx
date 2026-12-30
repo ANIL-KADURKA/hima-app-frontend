@@ -4,9 +4,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { clientProfileContent } from '@/client/content/profile';
 import { ClientTabBarIcon } from '@/client/profile/components/ClientTabBarIcon';
 import { floatingTabOptions } from '@/shared/navigation/floatingTabs';
+import { useConversationInbox } from '@/shared/social/hooks/useConversationInbox';
 
 export default function ClientTabsLayout() {
   const { bottom } = useSafeAreaInsets();
+  useConversationInbox();
 
   return (
     <Tabs safeAreaInsets={{ bottom: 0 }} screenOptions={floatingTabOptions(bottom)}>

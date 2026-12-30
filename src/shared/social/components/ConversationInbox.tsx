@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   FlatList,
   Image,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -24,6 +25,7 @@ import {
   ConversationListMenu,
   type ConversationListMenuTarget,
 } from '@/shared/social/components/ConversationMenu';
+import { ChatPreviewLine } from '@/shared/social/components/ChatPreviewLine';
 import { getLastMessagePreview } from '@/shared/social/utils/messagePreview';
 import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
 import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
@@ -118,6 +120,10 @@ export function ConversationInbox({
         renderItem={({ item }) => {
           const group = item.conversationType === 'group';
           const person = group ? undefined : item.participants[0];
+          const ownReceipt =
+            !group && item.latestMessage?.senderId === viewerId
+              ? item.latestMessage?.receiptStatus
+              : undefined;
           const title = conversationTitle(item);
           const preview =
             getLastMessagePreview(item.latestMessage, viewerId) ?? i18n.t('chat.inbox.preview');
@@ -133,6 +139,7 @@ export function ConversationInbox({
               accessibilityLabel={[
                 title,
                 preview,
+                ownReceipt && Platform.OS === 'android' ? i18n.t(`chat.receipt.${ownReceipt}`) : '',
                 item.isPinned ? i18n.t('chat.inbox.pinned') : '',
                 unreadLabel,
               ]
@@ -175,12 +182,11 @@ export function ConversationInbox({
                 <Text numberOfLines={1} style={styles.title}>
                   {title}
                 </Text>
-                <Text
-                  numberOfLines={1}
-                  style={[styles.preview, item.unreadCount > 0 && styles.unreadPreview]}
-                >
-                  {preview}
-                </Text>
+                <ChatPreviewLine
+                  text={preview}
+                  receipt={ownReceipt}
+                  unread={item.unreadCount > 0}
+                />
               </View>
               <View style={styles.trailing}>
                 {item.isPinned && <AppIcon icon={Pin02Icon} size={15} color={colors.primaryDark} />}
@@ -244,8 +250,6 @@ const styles = StyleSheet.create({
   },
   copy: { flex: 1, minWidth: 0, gap: spacing.xs },
   title: { ...typography.label, color: colors.text },
-  preview: { ...typography.caption, color: colors.textSecondary },
-  unreadPreview: { color: colors.text, fontWeight: '600' },
   trailing: { alignItems: 'flex-end', gap: spacing.xs },
   time: { ...typography.caption, color: colors.textSecondary },
   badge: {

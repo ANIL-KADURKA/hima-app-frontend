@@ -1,5 +1,7 @@
-import { useRef, useState } from 'react';
+import ArrowDown01Icon from '@hugeicons/core-free-icons/ArrowDown01Icon';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AccessibilityInfo,
   ActivityIndicator,
   FlatList,
   KeyboardAvoidingView,
@@ -11,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useCurrentUser } from '@/auth/hooks/useCurrentUser';
@@ -19,10 +22,13 @@ import { APP_ROUTES } from '@/routes';
 import { CallGlyph } from '@/shared/calls/components/CallGlyph';
 
 import { Button } from '@/shared/components/Button';
+import { MessageReceipt } from '@/shared/social/components/MessageReceipt';
 import { AppHeader } from '@/shared/components/AppHeader';
+import { AppIcon } from '@/shared/components/AppIcon';
 import { ConversationMenu } from '@/shared/social/components/ConversationMenu';
 import { ContactPortrait } from '@/shared/social/components/ContactPortrait';
-import type { ChatMessage } from '@/shared/social/api/chatApi';
+import type { ChatMessage, InboxConversation } from '@/shared/social/api/chatApi';
+import { SOCIAL_QUERY_KEYS } from '@/shared/social/queryKeys';
 import { useContactBlock } from '@/shared/social/hooks/useContactBlock';
 import { useConversationData } from '@/shared/social/hooks/useConversationData';
 import { i18n } from '@/shared/i18n';
@@ -34,6 +40,26 @@ function messageTime(sentAt: string) {
   return new Intl.DateTimeFormat('en', {
     hour: 'numeric',
     minute: '2-digit',
+  }).format(date);
+}
+
+function messageDayLabel(sentAt: string, previousSentAt?: string) {
+  const date = new Date(sentAt);
+  const day = date.toDateString();
+  if (previousSentAt && new Date(previousSentAt).toDateString() === day) return null;
+
+  const today = new Date();
+  if (day === today.toDateString()) return i18n.t('chat.date.today');
+
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+  if (day === yesterday.toDateString()) return i18n.t('chat.date.yesterday');
+
+  return new Intl.DateTimeFormat(i18n.locale, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: date.getFullYear() === today.getFullYear() ? undefined : 'numeric',
   }).format(date);
 }
 
@@ -49,13 +75,38 @@ export function ConversationScreen({
   name: string;
 }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { currentUser } = useCurrentUser();
   const destination = getAccountDestination(currentUser.data?.roleCodes ?? []);
   const listRef = useRef<FlatList<ChatMessage>>(null);
   const followLatest = useRef(true);
+  const jumpAfterSend = useRef(false);
+  const [reduceMotion, setReduceMotion] = useState(true);
+  useEffect(() => {
+    let active = true;
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+    void AccessibilityInfo.isReduceMotionEnabled().then(
+      (enabled) => {
+        if (active) setReduceMotion(enabled);
+      },
+      () => {},
+    );
+    return () => {
+      active = false;
+      subscription.remove();
+    };
+  }, []);
   const [atLatest, setAtLatest] = useState(true);
-  const { session, messagesQuery, rtmError, draft, setDraft, sendMutation, isStarting, startCall } =
+  const [lastSeenBeforeScroll, setLastSeenBeforeScroll] = useState<string>();
+  const { session, messagesQuery, draft, setDraft, sendMutation, isStarting, startCall } =
     useConversationData(conversationId, readOnly ? '' : participantId, atLatest);
+
+  const [cachedPortrait] = useState(() =>
+    queryClient
+      .getQueryData<InboxConversation[]>(SOCIAL_QUERY_KEYS.inbox(session?.user.id))
+      ?.find((chat) => chat.id === conversationId)
+      ?.participants.find((person) => person.id === participantId),
+  );
 
   const blockState = useContactBlock(readOnly ? '' : participantId);
   const scope = blockState.blockQuery.data?.scope;
@@ -63,6 +114,26 @@ export function ConversationScreen({
   const messagesBlocked = scope === 'both' || scope === 'messages';
   const callDisabled = isStarting || !participantId || callsBlocked;
   const messages = messagesQuery.data;
+  const newestFirst = useMemo(() => (messages ? [...messages].reverse() : []), [messages]);
+  const hasMessages = newestFirst.length > 0;
+  const visibleMessagePosition = useMemo(
+    () =>
+      hasMessages
+        ? { minIndexForVisible: 0, autoscrollToTopThreshold: reduceMotion ? undefined : 96 }
+        : undefined,
+    [hasMessages, reduceMotion],
+  );
+  const lastSeenIndex = lastSeenBeforeScroll
+    ? newestFirst.findIndex((message) => message.id === lastSeenBeforeScroll)
+    : 0;
+  const newWhileScrolled = newestFirst
+    .slice(0, lastSeenIndex === -1 ? newestFirst.length : lastSeenIndex)
+    .filter((message) => message.senderId !== session?.user.id).length;
+
+  function jumpToLatest() {
+    listRef.current?.scrollToOffset({ offset: 0, animated: !reduceMotion });
+  }
+
   const title = name.trim() || i18n.t('calls.unknownCaller');
   const profileRoute =
     !readOnly && participantId && destination
@@ -84,35 +155,63 @@ export function ConversationScreen({
   function sendMessage() {
     if (!canSend) return;
     followLatest.current = true;
+    jumpAfterSend.current = true;
     setAtLatest(true);
-    sendMutation.mutate(draft.trim());
+    const submittedDraft = draft;
+    setDraft('');
+    sendMutation.mutate(submittedDraft.trim(), {
+      onError: () => {
+        jumpAfterSend.current = false;
+        setDraft((current) =>
+          current
+            ? `${submittedDraft}
+${current}`
+            : submittedDraft,
+        );
+      },
+    });
   }
 
-  const renderMessage = ({ item }: { item: ChatMessage }) => {
+  const renderMessage = ({ item, index }: { item: ChatMessage; index: number }) => {
+    const dayLabel = messageDayLabel(item.sentAt, newestFirst[index + 1]?.sentAt);
     const isOwnMessage = item.senderId === session?.user.id;
     return (
-      <View style={[styles.messageRow, isOwnMessage && styles.ownMessageRow]}>
-        <View
-          style={[styles.messageBubble, isOwnMessage ? styles.ownMessage : styles.otherMessage]}
-        >
-          {!participantId && !isOwnMessage && item.senderName ? (
-            <Text style={styles.senderName}>{item.senderName}</Text>
-          ) : null}
-          <Text style={[styles.messageText, isOwnMessage && styles.ownMessageText]}>
-            {item.messageText}
-          </Text>
-          <Text style={[styles.messageTime, isOwnMessage && styles.ownMessageTime]}>
-            {messageTime(item.sentAt)}
-          </Text>
+      <>
+        {dayLabel && (
+          <View style={styles.dateSeparator}>
+            <Text accessibilityRole="header" style={styles.dateLabel}>
+              {dayLabel}
+            </Text>
+          </View>
+        )}
+        <View style={[styles.messageRow, isOwnMessage && styles.ownMessageRow]}>
+          <View
+            style={[styles.messageBubble, isOwnMessage ? styles.ownMessage : styles.otherMessage]}
+          >
+            {!participantId && !isOwnMessage && item.senderName ? (
+              <Text style={styles.senderName}>{item.senderName}</Text>
+            ) : null}
+            <Text style={[styles.messageText, isOwnMessage && styles.ownMessageText]}>
+              {item.messageText}
+            </Text>
+            <View style={styles.messageMetadata}>
+              <Text style={[styles.messageTime, isOwnMessage && styles.ownMessageTime]}>
+                {messageTime(item.sentAt)}
+              </Text>
+              {participantId && isOwnMessage ? (
+                <MessageReceipt status={item.receiptStatus} onDark />
+              ) : null}
+            </View>
+          </View>
         </View>
-      </View>
+      </>
     );
   };
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'web' ? undefined : 'padding'}
         style={styles.keyboardView}
       >
         <AppHeader
@@ -123,7 +222,7 @@ export function ConversationScreen({
           titleLeading={
             participantId && !readOnly ? (
               <ContactPortrait
-                user={{ id: participantId, fullName: title, username: null }}
+                user={cachedPortrait ?? { id: participantId, fullName: title, username: null }}
                 size={34}
               />
             ) : undefined
@@ -166,49 +265,81 @@ export function ConversationScreen({
           }
         />
 
-        {rtmError ? (
-          <Text accessibilityRole="alert" style={styles.liveError}>
-            {i18n.t('chat.liveError')}
-          </Text>
-        ) : null}
-        {messagesQuery.isError && !messages ? (
-          <View style={styles.errorState}>
-            <Text accessibilityRole="alert" style={styles.errorText}>
-              {i18n.t('chat.threadFailed')}
-            </Text>
-            <Button label={i18n.t('chat.retry')} onPress={() => messagesQuery.refetch()} />
-          </View>
-        ) : messagesQuery.isPending ? (
-          <ActivityIndicator color={colors.primary} style={styles.loader} />
-        ) : (
+        <View style={styles.timeline}>
           <FlatList
             ref={listRef}
+            style={styles.messageViewport}
             contentContainerStyle={styles.messageList}
-            data={messages ?? []}
+            data={newestFirst}
+            inverted
+            maintainVisibleContentPosition={visibleMessagePosition}
             keyboardShouldPersistTaps="handled"
             keyExtractor={(item) => item.id}
             ListEmptyComponent={
-              <View style={styles.emptyState}>
-                <View style={styles.emptyIcon}>
-                  <CallGlyph name="chat" size={28} />
+              messagesQuery.isPending ? (
+                <ActivityIndicator color={colors.primary} style={styles.loader} />
+              ) : messagesQuery.isError && !messages ? (
+                <View style={styles.errorState}>
+                  <Text accessibilityRole="alert" style={styles.errorText}>
+                    {i18n.t('chat.threadFailed')}
+                  </Text>
+                  <Button label={i18n.t('chat.retry')} onPress={() => messagesQuery.refetch()} />
                 </View>
-                <Text style={styles.emptyTitle}>{i18n.t('chat.noMessages')}</Text>
-                <Text style={styles.emptyText}>{i18n.t('chat.startConversation')}</Text>
-              </View>
+              ) : (
+                <View style={styles.emptyState}>
+                  <View style={styles.emptyIcon}>
+                    <CallGlyph name="chat" size={28} />
+                  </View>
+                  <Text style={styles.emptyTitle}>{i18n.t('chat.noMessages')}</Text>
+                  <Text style={styles.emptyText}>{i18n.t('chat.startConversation')}</Text>
+                </View>
+              )
             }
             onContentSizeChange={() => {
-              if (followLatest.current) listRef.current?.scrollToEnd({ animated: false });
+              if (jumpAfterSend.current || (reduceMotion && followLatest.current)) {
+                listRef.current?.scrollToOffset({ offset: 0, animated: !reduceMotion });
+              }
             }}
-            onScroll={({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }) => {
-              followLatest.current =
-                contentSize.height - layoutMeasurement.height - contentOffset.y < 96;
-              setAtLatest(followLatest.current);
+            onScrollBeginDrag={() => {
+              jumpAfterSend.current = false;
+            }}
+            onScroll={({ nativeEvent: { contentOffset } }) => {
+              const nearLatest = contentOffset.y < 96;
+              if (followLatest.current && !nearLatest) {
+                setLastSeenBeforeScroll(newestFirst[0]?.id);
+              } else if (!followLatest.current && nearLatest) {
+                setLastSeenBeforeScroll(undefined);
+              }
+              followLatest.current = nearLatest;
+              if (contentOffset.y <= 2) jumpAfterSend.current = false;
+              setAtLatest(nearLatest);
             }}
             scrollEventThrottle={32}
             renderItem={renderMessage}
             showsVerticalScrollIndicator={false}
           />
-        )}
+          {!atLatest && newestFirst.length > 0 && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                newWhileScrolled
+                  ? `${i18n.t('chat.jumpToLatest')}, ${i18n.t('chat.inbox.unread', { count: newWhileScrolled })}`
+                  : i18n.t('chat.jumpToLatest')
+              }
+              onPress={jumpToLatest}
+              style={styles.jumpToLatest}
+            >
+              <AppIcon icon={ArrowDown01Icon} size={22} color={colors.secondary} />
+              {newWhileScrolled > 0 && (
+                <View style={styles.jumpBadge}>
+                  <Text style={styles.jumpBadgeText}>
+                    {newWhileScrolled > 99 ? '99+' : newWhileScrolled}
+                  </Text>
+                </View>
+              )}
+            </Pressable>
+          )}
+        </View>
 
         {messagesBlocked && (
           <Text style={styles.blockedNotice}>{i18n.t('contactBlock.messagesBlocked')}</Text>
@@ -217,7 +348,7 @@ export function ConversationScreen({
           <View style={styles.composer}>
             <TextInput
               accessibilityLabel={i18n.t('chat.typeMessage')}
-              editable={Boolean(session && messages && !sendMutation.isPending && !messagesBlocked)}
+              editable={Boolean(session && messages && !messagesBlocked)}
               multiline
               onChangeText={setDraft}
               placeholder={i18n.t('chat.typeMessage')}
@@ -269,15 +400,35 @@ const styles = StyleSheet.create({
     borderRadius: radius.full,
     backgroundColor: colors.secondaryLight,
   },
-  liveError: {
-    ...typography.caption,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    color: colors.warning,
+  timeline: { flex: 1, minHeight: 0 },
+  messageViewport: { flex: 1, minHeight: 0 },
+  jumpToLatest: {
+    position: 'absolute',
+    right: spacing.lg,
+    bottom: spacing.md,
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.full,
+    backgroundColor: colors.surface,
+    boxShadow: elevation.raised,
   },
+  jumpBadge: {
+    position: 'absolute',
+    top: -spacing.xs,
+    right: -spacing.xs,
+    minWidth: 20,
+    minHeight: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.xs,
+    borderRadius: radius.full,
+    backgroundColor: colors.primaryDark,
+  },
+  jumpBadgeText: { ...typography.caption, fontWeight: '700', color: colors.surface },
   messageList: {
     flexGrow: 1,
-    justifyContent: 'flex-end',
     backgroundColor: colors.background,
     gap: spacing.sm,
     paddingHorizontal: spacing.md,
@@ -303,6 +454,20 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.text,
     textAlign: 'center',
+  },
+  dateSeparator: {
+    alignSelf: 'center',
+    marginTop: spacing.md,
+    marginBottom: spacing.xs,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.full,
+    backgroundColor: colors.secondaryLight,
+  },
+  dateLabel: {
+    ...typography.caption,
+    fontWeight: '600',
+    color: colors.secondary,
   },
   messageRow: {
     flexDirection: 'row',
@@ -334,10 +499,15 @@ const styles = StyleSheet.create({
   ownMessageText: {
     color: colors.surface,
   },
+  messageMetadata: {
+    flexDirection: 'row',
+    alignSelf: 'flex-end',
+    alignItems: 'center',
+    gap: spacing.xs,
+    marginTop: spacing.xs,
+  },
   messageTime: {
     ...typography.caption,
-    alignSelf: 'flex-end',
-    marginTop: spacing.xs,
     color: colors.textSecondary,
     fontSize: 10,
   },
@@ -345,6 +515,7 @@ const styles = StyleSheet.create({
     color: 'rgba(255,255,255,0.75)',
   },
   composer: {
+    flexShrink: 0,
     flexDirection: 'row',
     alignItems: 'flex-end',
     gap: spacing.sm,
