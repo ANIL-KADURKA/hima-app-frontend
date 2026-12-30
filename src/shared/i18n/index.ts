@@ -101,7 +101,7 @@ const englishMessages = {
   'profile.shortcut.wallet': 'Wallet',
   'profile.shortcut.transactions': 'Transactions',
   'profile.shortcut.refer': 'Refer & Earn',
-  'profile.shortcut.privacy': 'Privacy',
+  'profile.shortcut.privacy': 'Privacy Policy',
   'profile.setting.terms': 'Terms & Conditions',
   'profile.setting.termsDescription': 'Read our terms and conditions',
   'profile.setting.refund': 'Refund & Cancellation',

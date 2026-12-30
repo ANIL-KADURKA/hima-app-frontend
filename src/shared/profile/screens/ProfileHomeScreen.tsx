@@ -148,7 +148,10 @@ export function ProfileHomeScreen({
             <ShortcutTile
               key={shortcut.icon}
               shortcut={shortcut}
-              onPress={() => showUnavailable(shortcut.title)}
+              onPress={() => {
+                if (shortcut.route) router.push(shortcut.route);
+                else showUnavailable(shortcut.title);
+              }}
             />
           ))}
         </View>

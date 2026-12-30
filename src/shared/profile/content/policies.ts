@@ -1,7 +1,7 @@
 import { i18n } from '@/shared/i18n';
 
 type PolicyDocument = {
-  icon: 'refund' | 'community' | 'terms';
+  icon: 'refund' | 'community' | 'terms' | 'privacy';
   title: string;
   summary: string;
   accent: string;
@@ -13,6 +13,41 @@ type PolicyDocument = {
 };
 
 export const policies = {
+  privacy: {
+    icon: 'privacy',
+    title: i18n.t('profile.shortcut.privacy'),
+    summary:
+      'Learn what information Kanya uses and where to manage your profile, contacts, and account.',
+    accent: '#1659A1',
+    tint: '#EAF4FF',
+    sections: [
+      {
+        title: 'Account and profile',
+        paragraphs: [
+          'Kanya uses account details such as your name and sign-in contact information. Your display name, profile picture or avatar, and details you add to your public profile can be visible to other members.',
+        ],
+      },
+      {
+        title: 'Chats and calls',
+        paragraphs: [
+          'Kanya uses messages, conversation activity, and call history to provide chats, calls, and the Recents list. Your messages are visible to the people in the conversation.',
+        ],
+      },
+      {
+        title: 'Payments and earnings',
+        paragraphs: [
+          'Kanya uses transaction information, such as order IDs, amounts, and payment status, to maintain client coin balances and purchase history. Creator accounts can view their earnings balance and transactions.',
+        ],
+      },
+      {
+        title: 'Your privacy controls',
+        paragraphs: [
+          'Use Edit Profile to change the information on your profile. You can block calls, messages, or both, and review those choices in My Blocklist.',
+          'To delete your account, go to Profile → Account Management. Messages you previously sent remain visible to other conversation participants with your profile marked as deleted.',
+        ],
+      },
+    ],
+  },
   refund: {
     icon: 'refund',
     title: i18n.t('profile.setting.refund'),
