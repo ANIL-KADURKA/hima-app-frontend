@@ -146,6 +146,22 @@ export async function setConversationPinned(
   );
 }
 
+export type ConversationHistoryAction = 'clear' | 'delete';
+
+export async function changeConversationHistory(
+  session: AuthSession,
+  conversationId: string,
+  action: ConversationHistoryAction,
+  onSessionUpdate: AuthSessionUpdateHandler,
+): Promise<void> {
+  await requestAuthenticatedJson(
+    session,
+    `/communications/conversations/${encodeURIComponent(conversationId)}/history/`,
+    onSessionUpdate,
+    { method: 'POST', body: { action } },
+  );
+}
+
 export async function markConversationRead(
   session: AuthSession,
   conversationId: string,

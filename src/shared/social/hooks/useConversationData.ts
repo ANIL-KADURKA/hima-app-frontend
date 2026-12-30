@@ -32,7 +32,7 @@ export function useConversationData(
     queryClient.setQueryData(AUTH_QUERY_KEYS.session, nextSession);
   };
   const queryKey = useMemo(
-    () => ['communications', 'messages', session?.user.id, conversationId] as const,
+    () => SOCIAL_QUERY_KEYS.messages(session?.user.id, conversationId),
     [conversationId, session?.user.id],
   );
   const messagesQuery = useQuery({

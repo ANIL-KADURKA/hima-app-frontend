@@ -19,9 +19,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AUTH_QUERY_KEYS } from '@/auth/constants/query';
 import { useAlertDialog } from '@/shared/AlertProvider';
 import {
+  changeConversationHistory,
   getOrCreateConversation,
   setConversationPinned,
+  type ConversationHistoryAction,
   type InboxConversation,
+  type ChatMessage,
 } from '@/shared/social/api/chatApi';
 import { useConversationInbox } from '@/shared/social/hooks/useConversationInbox';
 import { SOCIAL_QUERY_KEYS } from '@/shared/social/queryKeys';
@@ -39,14 +42,13 @@ import { i18n } from '@/shared/i18n';
 import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 const actions = [
-  { label: 'chat.menu.clear', icon: CancelCircleIcon },
-  { label: 'chat.menu.block', icon: BanIcon },
-  { label: 'chat.menu.delete', icon: Delete02Icon },
+  { action: 'clear', label: 'chat.menu.clear', icon: CancelCircleIcon },
+  { action: 'block', label: 'chat.menu.block', icon: BanIcon },
+  { action: 'delete', label: 'chat.menu.delete', icon: Delete02Icon },
 ] as const;
 
 type ConversationMenuProps = {
   conversationId: string;
-  pinOnly?: boolean;
   participantId: string;
   participantName: string;
   canBlock: boolean;
@@ -75,8 +77,9 @@ export function ConversationMenu(props: ConversationMenuProps) {
 
 export type ConversationListMenuTarget = Pick<
   ConversationMenuProps,
-  'conversationId' | 'participantId' | 'participantName' | 'pinOnly'
+  'conversationId' | 'participantId' | 'participantName'
 > & {
+  participantDeleted?: boolean;
   pressY: number;
   person?: DirectoryUser;
   preview?: string;
@@ -89,7 +92,7 @@ export function ConversationListMenu({
   target: ConversationListMenuTarget;
   onDismiss: () => void;
 }) {
-  const canBlock = Boolean(target.participantId && !target.pinOnly);
+  const canBlock = Boolean(target.participantId && !target.participantDeleted);
   const blockState = useContactBlock(canBlock ? target.participantId : '');
 
   return (
@@ -97,7 +100,6 @@ export function ConversationListMenu({
       conversationId={target.conversationId}
       participantId={target.participantId}
       participantName={target.participantName}
-      pinOnly={target.pinOnly}
       listTarget={target}
       blockState={blockState}
       canBlock={canBlock}
@@ -115,7 +117,6 @@ function ConversationMenuModal({
   onChatDeleted,
   onDismiss,
   listTarget,
-  pinOnly = false,
 }: ConversationMenuProps & {
   onDismiss: () => void;
   listTarget?: ConversationListMenuTarget;
@@ -125,9 +126,9 @@ function ConversationMenuModal({
   const menuAlert = useAlertDialog();
   const safeArea = useSafeAreaInsets();
   const { height } = useWindowDimensions();
-  const menuActions = pinOnly
-    ? []
-    : actions.filter(({ label }) => canBlock || label !== 'chat.menu.block');
+  const menuActions = actions.filter(({ action }) =>
+    action === 'block' ? canBlock : Boolean(conversationId),
+  );
   const topInset = safeArea.top + spacing.md;
   const bottomInset = safeArea.bottom + spacing.md;
   const availableHeight = Math.max(0, height - topInset - bottomInset);
@@ -162,17 +163,60 @@ function ConversationMenuModal({
     onError: () => menuAlert.showAlert(pinLabel, i18n.t('chat.menu.pinFailed')),
   });
 
+  const messagesKey = SOCIAL_QUERY_KEYS.messages(viewerId, conversationId);
+  const historyMutation = useMutation({
+    mutationFn: async (action: ConversationHistoryAction) => {
+      if (!session) throw new Error('An authenticated session is required.');
+      await changeConversationHistory(session, conversationId, action, (next) =>
+        queryClient.setQueryData(AUTH_QUERY_KEYS.session, next),
+      );
+      return action;
+    },
+    onSuccess: async (action) => {
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: messagesKey, exact: true }),
+        queryClient.cancelQueries({ queryKey: inboxKey, exact: true }),
+      ]);
+      queryClient.setQueryData<ChatMessage[]>(messagesKey, []);
+      queryClient.setQueryData<InboxConversation[]>(inboxKey, (current) =>
+        action === 'delete'
+          ? current?.filter((chat) => chat.id !== conversationId)
+          : current?.map((chat) =>
+              chat.id === conversationId ? { ...chat, latestMessage: null, unreadCount: 0 } : chat,
+            ),
+      );
+      closeMenu();
+      if (action === 'delete') onChatDeleted?.();
+      void queryClient.invalidateQueries({ queryKey: messagesKey, exact: true });
+      void queryClient.invalidateQueries({ queryKey: inboxKey, exact: true });
+    },
+    onError: () => menuAlert.showAlert(participantName, i18n.t('chat.menu.historyFailed')),
+  });
+
   function closeMenu() {
     menuAlert.dismissAlert();
     onDismiss();
   }
 
-  function showUnavailable() {
-    menuAlert.showAlert(i18n.t('chat.menu.unavailableTitle'), i18n.t('chat.menu.unavailable'));
+  function confirmHistoryAction(action: ConversationHistoryAction) {
+    const deleting = action === 'delete';
+    menuAlert.showAlert(
+      i18n.t(deleting ? 'chat.menu.deleteTitle' : 'chat.menu.clearTitle'),
+      i18n.t(deleting ? 'chat.menu.deleteDescription' : 'chat.menu.clearDescription'),
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: i18n.t(deleting ? 'chat.menu.delete' : 'chat.menu.clear'),
+          onPress: () => historyMutation.mutate(action),
+        },
+      ],
+    );
   }
 
   const dismissIfIdle = () => {
-    if (!blockState.changeBlock.isPending && !pinMutation.isPending) closeMenu();
+    if (blockState.changeBlock.isPending || pinMutation.isPending || historyMutation.isPending)
+      return;
+    closeMenu();
   };
 
   const panel = (
@@ -180,7 +224,9 @@ function ConversationMenuModal({
       <Pressable
         accessibilityRole="button"
         disabled={
-          pinMutation.isPending || Boolean(conversationId && !inbox.data && inbox.isPending)
+          historyMutation.isPending ||
+          pinMutation.isPending ||
+          Boolean(conversationId && !inbox.data && inbox.isPending)
         }
         onPress={() => {
           if (conversationId && !inbox.data) {
@@ -196,13 +242,17 @@ function ConversationMenuModal({
           {conversationId && !inbox.data && inbox.isError ? i18n.t('chat.retry') : pinLabel}
         </Text>
       </Pressable>
-      {menuActions.map(({ label, icon }) => {
+      {menuActions.map(({ action, label, icon }) => {
         const color = label === 'chat.menu.clear' ? colors.text : colors.error;
         return (
           <Pressable
             key={label}
             accessibilityRole="button"
-            onPress={label === 'chat.menu.block' ? () => setShowBlock(true) : showUnavailable}
+            disabled={historyMutation.isPending || pinMutation.isPending}
+            onPress={() => {
+              if (action === 'block') setShowBlock(true);
+              else confirmHistoryAction(action);
+            }}
             style={styles.row}
           >
             <AppIcon icon={icon} color={color} size={19} />
