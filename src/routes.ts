@@ -30,6 +30,7 @@ export const APP_ROUTES = {
   refundAndCancellation: '/refund-and-cancellation' as Href,
   communityGuidelines: '/community-guidelines' as Href,
   termsAndConditions: '/terms-and-conditions' as Href,
+  referAndEarn: '/refer-and-earn' as Href,
   privacyPolicy: '/privacy-policy' as Href,
   deleteAccount: '/delete-account' as Href,
   accountManagement: '/account-management' as Href,

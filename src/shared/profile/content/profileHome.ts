@@ -30,6 +30,7 @@ export const shortcuts: Shortcut[] = [
   {
     title: i18n.t('profile.shortcut.refer'),
     icon: 'refer',
+    route: APP_ROUTES.referAndEarn,
     color: '#8437E8',
     backgroundColor: '#F4ECFF',
   },

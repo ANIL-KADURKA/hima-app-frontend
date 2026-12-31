@@ -9,8 +9,8 @@ import { logAuthDebug, logAuthWarning } from '@/auth/utils/authDebug';
 export function useGoogleSignInMutation() {
   const queryClient = useQueryClient();
 
-  return useMutation<AuthSession, Error, void>({
-    mutationFn: async () => {
+  return useMutation<AuthSession, Error, string | undefined>({
+    mutationFn: async (referralCode) => {
       logAuthDebug('google.sign_in_started');
       let idToken: string;
       try {
@@ -23,7 +23,7 @@ export function useGoogleSignInMutation() {
 
       let session: AuthSession;
       try {
-        session = await signInWithGoogleToken(idToken);
+        session = await signInWithGoogleToken(idToken, referralCode);
       } catch (error) {
         logAuthWarning('backend.google_sign_in_failed', error);
         throw error;
