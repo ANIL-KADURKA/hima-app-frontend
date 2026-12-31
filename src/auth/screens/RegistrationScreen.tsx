@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Redirect, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Keyboard, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { RegistrationForm } from '@/auth/components/RegistrationForm';
@@ -22,12 +22,18 @@ import { colors, spacing, typography } from '@/shared/theme';
 
 export function RegistrationScreen() {
   const router = useRouter();
+  const { referralCode } = useLocalSearchParams<{ referralCode?: string }>();
   const { data: session, isPending: isSessionPending, error: sessionError } = useAuthSession();
   const requestPhoneCode = useRequestPhoneCode();
   const googleSignIn = useGoogleSignInMutation();
   const { width } = useWindowDimensions();
   const contentWidth = Math.min(width, 480);
-  const [values, setValues] = useState(initialRegistrationValues);
+  const [values, setValues] = useState(() => {
+    const code = typeof referralCode === 'string' ? referralCode.trim().slice(0, 20) : '';
+    return code
+      ? { ...initialRegistrationValues, hasReferral: true, referralCode: code }
+      : initialRegistrationValues;
+  });
   const [showNotice, setShowNotice] = useState(true);
   const [phoneHintError, setPhoneHintError] = useState('');
   const canContinue = isRegistrationValid(registrationFields, values);
@@ -180,7 +186,9 @@ export function RegistrationScreen() {
           }
           onPress={() => {
             requestPhoneCode.reset();
-            googleSignIn.mutate();
+            googleSignIn.mutate(
+              values.hasReferral ? values.referralCode.trim() || undefined : undefined,
+            );
           }}
         />
       </View>

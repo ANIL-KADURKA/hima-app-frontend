@@ -157,12 +157,16 @@ export async function signInWithFirebaseToken(
   return toSession(response);
 }
 
-export async function signInWithGoogleToken(idToken: string): Promise<AuthSession> {
+export async function signInWithGoogleToken(
+  idToken: string,
+  referralCode?: string,
+): Promise<AuthSession> {
   const request: ProviderSignInRequest = {
     id_token: idToken,
     device_id: await getDeviceId(),
     device_name: i18n.t('auth.deviceName', { platform: Platform.OS }),
     platform: Platform.OS,
+    ...(referralCode ? { referral_code: referralCode } : {}),
     ...(Constants.expoConfig?.version ? { app_version: Constants.expoConfig.version } : {}),
   };
   const response = await postJson(AUTH_API_PATHS.googleSignIn, request, readTokenResponse);
