@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { APP_ROUTES } from '@/routes';
 import { CallGlyph } from '@/shared/calls/components/CallGlyph';
 import { i18n } from '@/shared/i18n';
+import { useConversationInbox } from '@/shared/social/hooks/useConversationInbox';
 import { useConfirmFriendRequest } from '@/shared/social/hooks/useConfirmFriendRequest';
 import { useOpenFriendChat } from '@/shared/social/hooks/useOpenFriendChat';
 import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
@@ -46,6 +47,7 @@ export function DiscoveryScreen() {
   } = useDiscoveryData('creators', activeFilter);
 
   const isChatMode = activeFilter === 'chats';
+  const { unreadChats } = useConversationInbox(false);
 
   function selectFilter(filter: DiscoveryFilter) {
     setSearchText('');
@@ -97,6 +99,11 @@ export function DiscoveryScreen() {
         <Pressable
           accessibilityRole="tab"
           accessibilityState={{ selected: isChatMode }}
+          accessibilityLabel={
+            unreadChats > 0
+              ? `${content.chats}, ${i18n.t('chat.inbox.unreadChats', { count: unreadChats })}`
+              : content.chats
+          }
           onPress={() => selectFilter('chats')}
           style={({ pressed }) => [
             styles.shortcut,
@@ -104,9 +111,18 @@ export function DiscoveryScreen() {
             pressed && styles.pressed,
           ]}
         >
-          <IconBubble size={34} color={isChatMode ? '#F8CDE4' : '#FCE3EF'}>
-            <CallGlyph name="chat" size={20} color="#B51D63" />
-          </IconBubble>
+          <View>
+            <IconBubble size={34} color={isChatMode ? '#F8CDE4' : '#FCE3EF'}>
+              <CallGlyph name="chat" size={20} color="#B51D63" />
+            </IconBubble>
+            {unreadChats > 0 && (
+              <View style={styles.unreadBadge}>
+                <Text style={styles.unreadBadgeLabel}>
+                  {unreadChats > 99 ? '99+' : unreadChats}
+                </Text>
+              </View>
+            )}
+          </View>
           <Text
             numberOfLines={1}
             adjustsFontSizeToFit
@@ -352,6 +368,24 @@ const styles = StyleSheet.create({
   },
   selectedShortcut: { backgroundColor: colors.primaryLight },
   pressed: { transform: [{ scale: 0.98 }], boxShadow: elevation.low },
+  unreadBadge: {
+    position: 'absolute',
+    top: -4,
+    left: 23,
+    minWidth: 18,
+    minHeight: 18,
+    paddingHorizontal: spacing.xs,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.full,
+    backgroundColor: colors.primaryDark,
+  },
+  unreadBadgeLabel: {
+    ...typography.caption,
+    fontSize: 10,
+    color: colors.surface,
+    fontWeight: '700',
+  },
   shortcutLabel: {
     ...typography.label,
     color: colors.secondary,

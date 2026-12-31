@@ -20,6 +20,7 @@ import { AppIcon } from '@/shared/components/AppIcon';
 import { SearchField } from '@/shared/components/SearchField';
 import { i18n } from '@/shared/i18n';
 import type { DirectoryUser, FriendRequest } from '@/shared/social/api/socialApi';
+import { ChatPreviewLine } from '@/shared/social/components/ChatPreviewLine';
 import { ConversationInbox } from '@/shared/social/components/ConversationInbox';
 import { PersonCard, socialPersonActionStyles } from '@/shared/social/components/PersonCard';
 import {
@@ -30,6 +31,7 @@ import { useConversationInbox } from '@/shared/social/hooks/useConversationInbox
 import { useOpenFriendChat } from '@/shared/social/hooks/useOpenFriendChat';
 import { useFriendsData } from '@/shared/social/hooks/useFriendsData';
 import { getDirectorySearchText } from '@/shared/social/utils/discovery';
+import { getLastMessagePreview } from '@/shared/social/utils/messagePreview';
 import { getContactDisplayName } from '@/shared/social/utils/publicProfile';
 import type { FriendsTab } from '@/shared/social/utils/friends';
 import { colors, elevation, radius, spacing, typography } from '@/shared/theme';
@@ -98,7 +100,7 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
   const isChatsTab = activeTab === 'chats';
   const [searchText, setSearchText] = useState('');
   const [menuTarget, setMenuTarget] = useState<ConversationListMenuTarget | null>(null);
-  const { query: inbox } = useConversationInbox(!isCreator && activeTab === 'friends');
+  const { query: inbox, viewerId } = useConversationInbox(!isCreator && activeTab === 'friends');
   const directInbox = isCreator ? undefined : inbox.data;
   const directChats = useMemo(
     () =>
@@ -176,6 +178,9 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
     const name = getContactDisplayName(item.user);
     const conversation = directChats.get(item.user.id);
     const unreadCount = conversation?.unreadCount ?? 0;
+    const latest = activeTab === 'friends' ? conversation?.latestMessage : undefined;
+    const lastMessage = getLastMessagePreview(latest, viewerId);
+    const receipt = latest?.senderId === viewerId ? latest?.receiptStatus : undefined;
     const openMenu = ({ nativeEvent }: GestureResponderEvent) =>
       setMenuTarget({
         conversationId: conversation?.id ?? '',
@@ -184,6 +189,7 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
         pressY: nativeEvent.pageY,
         person: item.user,
         participantDeleted: item.user.isDeleted,
+        preview: lastMessage,
       });
     const chatLabel = `${i18n.t('calls.chat')}, ${name}`;
     const actions =
@@ -278,6 +284,11 @@ export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
             </>
           ) : (
             actions
+          )
+        }
+        preview={
+          lastMessage && (
+            <ChatPreviewLine text={lastMessage} receipt={receipt} unread={unreadCount > 0} />
           )
         }
         previewed={menuTarget?.participantId === item.user.id}

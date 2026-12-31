@@ -21,6 +21,7 @@ export type ChatMessage = {
   senderName: string | null;
   messageText: string;
   sentAt: string;
+  receiptStatus: 'sent' | 'delivered' | 'read';
 };
 
 export type AgoraChatCredentials = {
@@ -40,6 +41,10 @@ function readConversation(value: JsonValue): Conversation | null {
   return { id: value.id, conversationType: value.conversation_type };
 }
 
+function readReceiptStatus(value: JsonValue | undefined): ChatMessage['receiptStatus'] {
+  return value === 'delivered' || value === 'read' ? value : 'sent';
+}
+
 function readMessage(value: JsonValue): ChatMessage | null {
   if (
     !isJsonRecord(value) ||
@@ -57,6 +62,7 @@ function readMessage(value: JsonValue): ChatMessage | null {
     senderName: typeof value.sender_name === 'string' ? value.sender_name : null,
     messageText: value.message_text ?? i18n.t('chat.inbox.media'),
     sentAt: value.sent_at,
+    receiptStatus: readReceiptStatus(value.receipt_status),
   };
 }
 
@@ -73,7 +79,13 @@ export type InboxConversation = Conversation & {
   title: string | null;
   photoUrl: string | null;
   participants: DirectoryUser[];
-  latestMessage: { text: string | null; type: string; senderId: string } | null;
+  latestMessage: {
+    id?: string;
+    text: string | null;
+    type: string;
+    senderId: string;
+    receiptStatus: ChatMessage['receiptStatus'];
+  } | null;
   activityAt: string;
   unreadCount: number;
   isPinned: boolean;
@@ -101,9 +113,11 @@ function readInboxConversation(value: JsonValue): InboxConversation {
     typeof latest.message_type === 'string' &&
     typeof latest.sender_id === 'string'
       ? {
+          id: typeof latest.id === 'string' ? latest.id : undefined,
           text: typeof latest.message_text === 'string' ? latest.message_text : null,
           type: latest.message_type,
           senderId: latest.sender_id,
+          receiptStatus: readReceiptStatus(latest.receipt_status),
         }
       : null;
   return {
@@ -167,12 +181,13 @@ export async function markConversationRead(
   conversationId: string,
   messageId: string,
   onSessionUpdate: AuthSessionUpdateHandler,
+  deliveredOnly = false,
 ): Promise<void> {
   await requestAuthenticatedJson(
     session,
     `/communications/conversations/${encodeURIComponent(conversationId)}/read/`,
     onSessionUpdate,
-    { method: 'POST', body: { message_id: messageId } },
+    { method: 'POST', body: { message_id: messageId, delivered_only: deliveredOnly } },
   );
 }
 

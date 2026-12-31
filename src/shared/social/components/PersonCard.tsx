@@ -10,6 +10,7 @@ export function PersonCard({
   user,
   actions,
   status,
+  preview,
   onPress,
   onLongPress,
   accessibilityLabel,
@@ -18,6 +19,7 @@ export function PersonCard({
   user: DirectoryUser;
   actions?: ReactNode;
   status?: string;
+  preview?: ReactNode;
   onPress?: () => void;
   onLongPress?: PressableProps['onLongPress'];
   accessibilityLabel?: string;
@@ -30,9 +32,12 @@ export function PersonCard({
   const identity = (
     <>
       <ContactPortrait user={user} compact />
-      <Text numberOfLines={1} style={styles.name}>
-        {displayName}
-      </Text>
+      <View style={styles.identityCopy}>
+        <Text numberOfLines={1} style={styles.name}>
+          {displayName}
+        </Text>
+        {preview}
+      </View>
     </>
   );
 
@@ -131,9 +136,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
   },
+  identityCopy: { flex: 1, minWidth: 0, gap: spacing.xs },
   name: {
     ...typography.label,
-    flex: 1,
     color: colors.text,
   },
   status: {

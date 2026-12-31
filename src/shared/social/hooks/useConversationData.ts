@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
 import * as Crypto from 'expo-crypto';
+import { AppState, Platform } from 'react-native';
 
 import { AUTH_QUERY_KEYS } from '@/auth/constants/query';
 import { useAuthSession } from '@/auth/hooks/useAuthSession';
@@ -13,8 +14,22 @@ import {
   sendConversationMessage,
 } from '@/shared/social/api/chatApi';
 import { SOCIAL_QUERY_KEYS } from '@/shared/social/queryKeys';
-import type { ChatMessage } from '@/shared/social/api/chatApi';
+import type { ChatMessage, InboxConversation } from '@/shared/social/api/chatApi';
 import { connectAgoraRtm, type AgoraRtmConnection } from '@/shared/communications/agoraRtm';
+
+function logRtmFailure(operation: 'login' | 'publish', error: unknown) {
+  if (!__DEV__) return;
+  const code =
+    typeof error === 'object' &&
+    error !== null &&
+    'errorCode' in error &&
+    typeof error.errorCode === 'number'
+      ? error.errorCode
+      : undefined;
+  console.warn(
+    `[chat] Agora RTM ${operation} failed${code === undefined ? '' : ` (code ${code})`}`,
+  );
+}
 
 export function useConversationData(
   conversationId: string,
@@ -26,8 +41,25 @@ export function useConversationData(
   const queryClient = useQueryClient();
   const { startCall, isStarting } = useStartCall();
   const [draft, setDraft] = useState('');
-  const [rtmConnection, setRtmConnection] = useState<AgoraRtmConnection | null>(null);
-  const [rtmError, setRtmError] = useState(false);
+  const [appActive, setAppActive] = useState(AppState.currentState === 'active');
+  const androidDirectChat = Platform.OS === 'android' && Boolean(participantId);
+  const chatActive = focused && appActive;
+  const rtmConnection = useRef<AgoraRtmConnection | null>(null);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) =>
+      setAppActive(state === 'active'),
+    );
+    return () => subscription.remove();
+  }, []);
+
+  function notifyPeer(messageId: string) {
+    const connection = rtmConnection.current;
+    if (!participantId || !connection) return;
+    void connection
+      .publish(participantId, JSON.stringify({ conversationId, messageId }))
+      .catch((error: unknown) => logRtmFailure('publish', error));
+  }
+
   const sessionUpdate = (nextSession: typeof session) => {
     queryClient.setQueryData(AUTH_QUERY_KEYS.session, nextSession);
   };
@@ -42,7 +74,7 @@ export function useConversationData(
       return getConversationMessages(session, conversationId, sessionUpdate);
     },
     enabled: Boolean(session && conversationId),
-    refetchInterval: focused ? 4000 : false,
+    refetchInterval: chatActive ? (androidDirectChat ? 3000 : 4000) : false,
   });
   const rtmCredentialsQuery = useQuery({
     queryKey: ['communications', 'chat-token', session?.user.id],
@@ -55,23 +87,57 @@ export function useConversationData(
   });
   const inboxKey = SOCIAL_QUERY_KEYS.inbox(session?.user.id);
   const {
-    mutate: markRead,
-    variables: lastMarkedId,
-    isPending: isMarkingRead,
+    mutate: acknowledgeMessage,
+    variables: lastAcknowledged,
+    isPending: isAcknowledging,
   } = useMutation({
-    mutationFn: (messageId: string) => {
+    mutationFn: async ({
+      messageId,
+      deliveredOnly,
+    }: {
+      messageId: string;
+      deliveredOnly: boolean;
+    }) => {
       if (!session) throw new Error('An authenticated session is required.');
-      return markConversationRead(session, conversationId, messageId, sessionUpdate);
+      await markConversationRead(session, conversationId, messageId, sessionUpdate, deliveredOnly);
+      return { messageId, deliveredOnly };
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: inboxKey, refetchType: 'none' }),
+    onSuccess: async ({ messageId, deliveredOnly }) => {
+      if (!deliveredOnly) {
+        await queryClient.cancelQueries({ queryKey: inboxKey, exact: true });
+        queryClient.setQueryData<InboxConversation[]>(inboxKey, (current) =>
+          current?.map((chat) =>
+            chat.id === conversationId && chat.latestMessage?.id === messageId
+              ? { ...chat, unreadCount: 0 }
+              : chat,
+          ),
+        );
+        void queryClient.invalidateQueries({ queryKey: inboxKey, exact: true });
+      }
+      if (androidDirectChat) notifyPeer(messageId);
+    },
     retry: 1,
   });
   const latestId = messagesQuery.data?.at(-1)?.id;
   useEffect(() => {
-    if (focused && atLatest && latestId && latestId !== lastMarkedId && !isMarkingRead) {
-      markRead(latestId);
-    }
-  }, [atLatest, focused, isMarkingRead, lastMarkedId, latestId, markRead]);
+    if (!chatActive || !latestId || isAcknowledging) return;
+    if (!atLatest && !androidDirectChat) return;
+    const deliveredOnly = !atLatest;
+    if (
+      lastAcknowledged?.messageId === latestId &&
+      (deliveredOnly || !lastAcknowledged.deliveredOnly)
+    )
+      return;
+    acknowledgeMessage({ messageId: latestId, deliveredOnly });
+  }, [
+    acknowledgeMessage,
+    androidDirectChat,
+    atLatest,
+    chatActive,
+    isAcknowledging,
+    lastAcknowledged,
+    latestId,
+  ]);
 
   const sendMutation = useMutation({
     mutationFn: async (messageText: string) => {
@@ -91,13 +157,7 @@ export function useConversationData(
         const existing = messages ?? [];
         return existing.some((item) => item.id === message.id) ? existing : [...existing, message];
       });
-      setDraft('');
-      if (participantId && rtmConnection) {
-        void rtmConnection
-          .publish(participantId, JSON.stringify({ conversationId, messageId: message.id }))
-          .then(() => setRtmError(false))
-          .catch(() => setRtmError(true));
-      }
+      notifyPeer(message.id);
     },
   });
 
@@ -125,7 +185,7 @@ export function useConversationData(
                 void queryClient.invalidateQueries({ queryKey });
               }
             } catch {
-              setRtmError(true);
+              // Ignore malformed notifications. The API remains the source of chat history.
             }
           },
         );
@@ -133,16 +193,17 @@ export function useConversationData(
           await connection.close();
           return;
         }
-        setRtmConnection(connection);
-        setRtmError(false);
-      } catch {
-        if (!cancelled) setRtmError(true);
+        rtmConnection.current = connection;
+      } catch (error) {
+        if (!cancelled) {
+          logRtmFailure('login', error);
+        }
       }
     };
     void openConnection();
     return () => {
       cancelled = true;
-      setRtmConnection(null);
+      rtmConnection.current = null;
       if (connection) {
         void connection
           .close()
@@ -154,7 +215,6 @@ export function useConversationData(
   return {
     session,
     messagesQuery,
-    rtmError,
     draft,
     setDraft,
     sendMutation,
