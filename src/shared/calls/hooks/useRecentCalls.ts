@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n';
 import { useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -19,7 +20,7 @@ export function useRecentCalls(category: CallHistoryCategory) {
   const callsQuery = useQuery({
     queryKey: ['communications', 'calls', session?.user.id, category],
     queryFn: () => {
-      if (!session) throw new Error('An authenticated session is required.');
+      if (!session) throw new Error(i18n.t('auth.session.required'));
       return getCallHistory(session, category, updateSession);
     },
     enabled: Boolean(session),

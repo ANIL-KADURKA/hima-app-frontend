@@ -3,13 +3,14 @@ import { Modal, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { useContactBlock } from '@/shared/social/hooks/useContactBlock';
 import { BlockUserContent } from '@/shared/social/components/BlockUserContent';
-import { i18n } from '@/shared/i18n';
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { useRouter } from 'expo-router';
 import { APP_ROUTES } from '@/routes';
 import { publicProfileContent as content } from '@/shared/social/content/publicProfile';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
 export function PublicProfileSettings({ userId, name }: { userId: string; name: string }) {
+  useAppLocale();
   const router = useRouter();
   const [notifyOnline, setNotifyOnline] = useState(false);
   const [showBlock, setShowBlock] = useState(false);

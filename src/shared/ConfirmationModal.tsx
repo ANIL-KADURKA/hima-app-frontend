@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import SmartPhone01Icon from '@hugeicons/core-free-icons/SmartPhone01Icon';
 import Logout01Icon from '@hugeicons/core-free-icons/Logout01Icon';
 import CreditCardIcon from '@hugeicons/core-free-icons/CreditCardIcon';
@@ -41,22 +42,28 @@ export function ConfirmationModal({
   onCancel: () => void;
   onConfirm: () => void;
 }) {
+  useAppLocale();
   const buying = action === 'buy';
   const addingPhone = action === 'addPhone';
   const title = buying
-    ? 'Continue to payment?'
+    ? i18n.t('ui.confirmation.modal.continue.to.payment')
     : addingPhone
-      ? 'Phone number required'
-      : 'Logout from KANYA?';
+      ? i18n.t('ui.confirmation.modal.phone.number.required')
+      : i18n.t('ui.confirmation.modal.logout.from.kanya');
   const description = buying
-    ? 'You’ll be taken to the secure payment screen to complete your call credit purchase.'
+    ? i18n.t('ui.confirmation.modal.you.ll.be.taken.to.the.secure.payment.screen')
     : addingPhone
-      ? 'Add your phone number in Edit Profile before purchasing call credits.'
-      : 'You’ll need to sign in again to access your account on this device.';
-  const confirmLabel = buying || addingPhone ? 'Continue' : busy ? 'Logging out…' : 'Logout';
+      ? i18n.t('ui.confirmation.modal.add.your.phone.number.in.edit.profile.before.purchasing')
+      : i18n.t('ui.confirmation.modal.you.ll.need.to.sign.in.again.to.access');
+  const confirmLabel =
+    buying || addingPhone
+      ? i18n.t('auth.gender.continue')
+      : busy
+        ? i18n.t('auth.loggingOut')
+        : i18n.t('social.home.logout');
 
   const actions: AlertAction[] = [
-    { text: 'Cancel', style: 'cancel', onPress: onCancel },
+    { text: i18n.t('publicProfile.cancel'), style: 'cancel', onPress: onCancel },
     { text: confirmLabel, onPress: onConfirm },
   ];
 
@@ -87,6 +94,7 @@ export function AlertModal({
   onDismiss: () => void;
   busy?: boolean;
 }) {
+  useAppLocale();
   return (
     <Modal animationType="fade" onRequestClose={onDismiss} transparent visible={alert !== null}>
       {alert && <AlertContent alert={alert} onDismiss={onDismiss} busy={busy} />}
@@ -103,7 +111,8 @@ export function AlertContent({
   onDismiss: () => void;
   busy?: boolean;
 }) {
-  const actions = alert.actions ?? [{ text: 'Okay' }];
+  useAppLocale();
+  const actions = alert.actions ?? [{ text: i18n.t('ui.confirmation.modal.okay') }];
   const destructive = alert.destructive ?? false;
   const success = alert.tone === 'success' && !destructive;
   const icon = alert.icon ?? (success ? Tick02Icon : AlertCircleIcon);
@@ -111,7 +120,7 @@ export function AlertContent({
   return (
     <View style={styles.overlay}>
       <Pressable
-        accessibilityLabel="Close alert"
+        accessibilityLabel={i18n.t('ui.confirmation.modal.close.alert')}
         onPress={onDismiss}
         style={StyleSheet.absoluteFill}
       />

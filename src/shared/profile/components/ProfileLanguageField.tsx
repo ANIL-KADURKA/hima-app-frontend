@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { ProfileLanguage } from '@/shared/profile/api/portraitApi';
@@ -20,6 +21,7 @@ export function ProfileLanguageField({
   disabled: boolean;
   onToggle: (languageId: string) => void;
 }) {
+  useAppLocale();
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{title}</Text>
@@ -51,7 +53,9 @@ export function ProfileLanguageField({
           })}
         </View>
       ) : (
-        <Text style={styles.unavailable}>No languages are available yet.</Text>
+        <Text style={styles.unavailable}>
+          {i18n.t('ui.profile.language.field.no.languages.are.available.yet')}
+        </Text>
       )}
       <Text style={styles.helper}>{helper}</Text>
     </View>

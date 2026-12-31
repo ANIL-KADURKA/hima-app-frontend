@@ -1,33 +1,69 @@
 import { i18n } from '@/shared/i18n';
 
 export const genderContent = {
-  title: i18n.t('auth.gender.title'),
-  subtitle: i18n.t('auth.gender.subtitle'),
-  male: i18n.t('auth.gender.male'),
-  maleDescription: i18n.t('auth.gender.maleDescription'),
-  female: i18n.t('auth.gender.female'),
-  femaleDescription: i18n.t('auth.gender.femaleDescription'),
-  rolePrompt: i18n.t('auth.gender.rolePrompt'),
-  client: i18n.t('auth.gender.client'),
-  clientDescription: i18n.t('auth.gender.clientDescription'),
-  creator: i18n.t('auth.gender.creator'),
-  creatorDescription: i18n.t('auth.gender.creatorDescription'),
-  continue: i18n.t('auth.gender.continue'),
-  saving: i18n.t('auth.gender.saving'),
-  saveFailed: i18n.t('auth.gender.saveFailed'),
+  get title() {
+    return i18n.t('auth.gender.title');
+  },
+  get subtitle() {
+    return i18n.t('auth.gender.subtitle');
+  },
+  get male() {
+    return i18n.t('auth.gender.male');
+  },
+  get maleDescription() {
+    return i18n.t('auth.gender.maleDescription');
+  },
+  get female() {
+    return i18n.t('auth.gender.female');
+  },
+  get femaleDescription() {
+    return i18n.t('auth.gender.femaleDescription');
+  },
+  get rolePrompt() {
+    return i18n.t('auth.gender.rolePrompt');
+  },
+  get client() {
+    return i18n.t('auth.gender.client');
+  },
+  get clientDescription() {
+    return i18n.t('auth.gender.clientDescription');
+  },
+  get creator() {
+    return i18n.t('auth.gender.creator');
+  },
+  get creatorDescription() {
+    return i18n.t('auth.gender.creatorDescription');
+  },
+  get continue() {
+    return i18n.t('auth.gender.continue');
+  },
+  get saving() {
+    return i18n.t('auth.gender.saving');
+  },
+  get saveFailed() {
+    return i18n.t('auth.gender.saveFailed');
+  },
 } as const;
 
 export const genderOptions = [
   {
     value: 'male',
-    label: genderContent.male,
-    description: genderContent.maleDescription,
+    get label() {
+      return genderContent.male;
+    },
+    get description() {
+      return genderContent.maleDescription;
+    },
     requiresRole: false,
   },
   {
     value: 'female',
-    label: genderContent.female,
-    description: genderContent.femaleDescription,
+    get label() {
+      return genderContent.female;
+    },
+    get description() {
+      return genderContent.femaleDescription;
+    },
     requiresRole: true,
   },
 ] as const;
@@ -35,13 +71,21 @@ export const genderOptions = [
 export const roleOptions = [
   {
     value: 'CLIENT',
-    label: genderContent.client,
-    description: genderContent.clientDescription,
+    get label() {
+      return genderContent.client;
+    },
+    get description() {
+      return genderContent.clientDescription;
+    },
   },
   {
     value: 'CREATOR',
-    label: genderContent.creator,
-    description: genderContent.creatorDescription,
+    get label() {
+      return genderContent.creator;
+    },
+    get description() {
+      return genderContent.creatorDescription;
+    },
   },
 ] as const;
 

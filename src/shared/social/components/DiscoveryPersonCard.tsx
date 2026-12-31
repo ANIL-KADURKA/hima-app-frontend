@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 
 import { APP_ROUTES } from '@/routes';
 import { CallGlyph } from '@/shared/calls/components/CallGlyph';
-import { i18n } from '@/shared/i18n';
+import { i18n, useAppLocale } from '@/shared/i18n';
 import type { DirectoryRole, DirectoryUser } from '@/shared/social/api/socialApi';
 import { DirectoryPortrait } from '@/shared/social/components/DirectoryPortrait';
 import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
@@ -26,6 +26,7 @@ export function DiscoveryPersonCard({
   disabled,
   onAction,
 }: DiscoveryPersonCardProps) {
+  useAppLocale();
   const router = useRouter();
   const routeRole = role === 'creators' ? 'client' : 'creator';
   const name = getUserDisplayName(user);

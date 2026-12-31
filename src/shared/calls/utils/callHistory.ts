@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n';
 import type { CallHistoryEntry } from '@/shared/calls/api/callsApi';
 import { recentCallsContent } from '@/shared/calls/content/recentCalls';
 import { getContactDisplayName } from '@/shared/social/utils/publicProfile';
@@ -12,7 +13,7 @@ export function getCounterpartyName(entry: CallHistoryEntry): string {
 }
 
 export function formatCallDate(createdAt: string): string {
-  return new Intl.DateTimeFormat('en-GB', {
+  return new Intl.DateTimeFormat(i18n.locale, {
     day: '2-digit',
     month: 'short',
     hour: '2-digit',

@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { useCallback, useState } from 'react';
 
 import {
@@ -10,12 +11,42 @@ import {
 import { AvatarPicker } from './AvatarPicker';
 
 const categories: readonly { key: keyof AvatarParts; label: string }[] = [
-  { key: 'skin', label: 'Skin tone' },
-  { key: 'hair', label: 'Hair' },
-  { key: 'outfit', label: 'Outfits & poses' },
-  { key: 'accessory', label: 'Accessories' },
-  { key: 'beard', label: 'Facial hair' },
-  { key: 'expression', label: 'Expression' },
+  {
+    key: 'skin',
+    get label() {
+      return i18n.t('ui.avatar.option.grid.skin.tone');
+    },
+  },
+  {
+    key: 'hair',
+    get label() {
+      return i18n.t('ui.avatar.option.grid.hair');
+    },
+  },
+  {
+    key: 'outfit',
+    get label() {
+      return i18n.t('ui.avatar.option.grid.outfits.poses');
+    },
+  },
+  {
+    key: 'accessory',
+    get label() {
+      return i18n.t('ui.avatar.option.grid.accessories');
+    },
+  },
+  {
+    key: 'beard',
+    get label() {
+      return i18n.t('ui.avatar.option.grid.facial.hair');
+    },
+  },
+  {
+    key: 'expression',
+    get label() {
+      return i18n.t('ui.avatar.option.grid.expression');
+    },
+  },
 ];
 
 export function AvatarOptionGrid({
@@ -29,6 +60,7 @@ export function AvatarOptionGrid({
   onChange: (next: AvatarParts) => void;
   disabled: boolean;
 }) {
+  useAppLocale();
   const [part, setPart] = useState<keyof AvatarParts>('skin');
   const options = getAvatarOptions(catalog, part);
   const tiles = options.map((label, index) => ({

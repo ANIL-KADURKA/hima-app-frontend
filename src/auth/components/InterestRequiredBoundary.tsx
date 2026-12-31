@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import type { ReactNode } from 'react';
 import { Redirect } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
@@ -9,6 +10,7 @@ import { useMyInterestCategories } from '@/shared/social/hooks/useMyInterestCate
 import { SOCIAL_QUERY_KEYS } from '@/shared/social/queryKeys';
 
 export function InterestRequiredBoundary({ children }: { children: ReactNode }) {
+  useAppLocale();
   const { session, selectedQuery } = useMyInterestCategories();
   const skippedQuery = useQuery({
     queryKey: SOCIAL_QUERY_KEYS.interestOnboardingSkipped(session?.session_id),
@@ -21,7 +23,9 @@ export function InterestRequiredBoundary({ children }: { children: ReactNode }) 
   if (selectedQuery.isError) {
     return (
       <AccountAccessError
-        message="Could not load your interests. Please try again."
+        message={i18n.t(
+          'ui.interest.required.boundary.could.not.load.your.interests.please.try.again',
+        )}
         onRetry={() => void selectedQuery.refetch()}
         isRetrying={selectedQuery.isFetching}
       />

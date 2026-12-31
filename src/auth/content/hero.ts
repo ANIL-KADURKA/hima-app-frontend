@@ -19,10 +19,34 @@ type Decoration = {
 };
 
 export const heroFeatures: readonly HeroFeature[] = [
-  { icon: 'chat', label: i18n.t('auth.hero.chat'), colors: ['#FF99D6', colors.primary] },
-  { icon: 'video', label: i18n.t('auth.hero.video'), colors: ['#9BC9FF', '#287BEE'] },
-  { icon: 'voice', label: i18n.t('auth.hero.voice'), colors: ['#6CF0BC', '#00C58B'] },
-  { icon: 'heart', label: i18n.t('auth.hero.connect'), colors: ['#D7AEFF', '#914AFF'] },
+  {
+    icon: 'chat',
+    get label() {
+      return i18n.t('auth.hero.chat');
+    },
+    colors: ['#FF99D6', colors.primary],
+  },
+  {
+    icon: 'video',
+    get label() {
+      return i18n.t('auth.hero.video');
+    },
+    colors: ['#9BC9FF', '#287BEE'],
+  },
+  {
+    icon: 'voice',
+    get label() {
+      return i18n.t('auth.hero.voice');
+    },
+    colors: ['#6CF0BC', '#00C58B'],
+  },
+  {
+    icon: 'heart',
+    get label() {
+      return i18n.t('auth.hero.connect');
+    },
+    colors: ['#D7AEFF', '#914AFF'],
+  },
 ];
 
 export const heroDecorations: readonly Decoration[] = [

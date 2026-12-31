@@ -3,7 +3,7 @@ import TickDouble02Icon from '@hugeicons/core-free-icons/TickDouble02Icon';
 import { Platform, View } from 'react-native';
 
 import { AppIcon } from '@/shared/components/AppIcon';
-import { i18n } from '@/shared/i18n';
+import { i18n, useAppLocale } from '@/shared/i18n';
 import type { ChatMessage } from '@/shared/social/api/chatApi';
 
 export function MessageReceipt({
@@ -13,6 +13,7 @@ export function MessageReceipt({
   status: ChatMessage['receiptStatus'];
   onDark?: boolean;
 }) {
+  useAppLocale();
   if (Platform.OS !== 'android') return null;
 
   return (

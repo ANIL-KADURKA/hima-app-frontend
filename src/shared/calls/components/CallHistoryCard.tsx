@@ -1,3 +1,4 @@
+import { useAppLocale } from '@/shared/i18n';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { CallHistoryEntry } from '@/shared/calls/api/callsApi';
@@ -21,6 +22,7 @@ export function CallHistoryCard({
   isStarting: boolean;
   isOpeningChat: boolean;
 }) {
+  useAppLocale();
   const canContact = Boolean(entry.counterparty?.id);
   const name = getCounterpartyName(entry);
   const callTypeLabel = entry.callType === 'video' ? content.video : content.audio;

@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -26,7 +27,7 @@ export function useProfilePreferences() {
   const preferencesQuery = useQuery({
     queryKey,
     queryFn: () => {
-      if (!session) throw new Error('An authenticated session is required.');
+      if (!session) throw new Error(i18n.t('auth.session.required'));
       return getUserPreferences(session, sessionUpdate);
     },
     enabled: Boolean(session),
@@ -34,7 +35,7 @@ export function useProfilePreferences() {
   });
   const dndMutation = useMutation({
     mutationFn: (enabled: boolean) => {
-      if (!session) throw new Error('An authenticated session is required.');
+      if (!session) throw new Error(i18n.t('auth.session.required'));
       return updateDoNotDisturb(session, enabled, sessionUpdate);
     },
     onSuccess: (preferences: UserPreferences) => {
@@ -46,7 +47,7 @@ export function useProfilePreferences() {
 
   const availabilityMutation = useMutation({
     mutationFn: (availability: { type: 'audio' | 'video'; enabled: boolean }) => {
-      if (!session) throw new Error('An authenticated session is required.');
+      if (!session) throw new Error(i18n.t('auth.session.required'));
       return updateCallAvailability(session, availability, sessionUpdate);
     },
     onSuccess: (preferences) => queryClient.setQueryData(queryKey, preferences),

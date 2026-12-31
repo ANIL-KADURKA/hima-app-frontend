@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n';
 import { useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -21,7 +22,7 @@ export function useFriendsData(activeTab: FriendsTab) {
     [queryClient],
   );
   const requireSession = useCallback((): AuthSession => {
-    if (!session) throw new Error('An authenticated session is required.');
+    if (!session) throw new Error(i18n.t('auth.session.required'));
     return session;
   }, [session]);
 

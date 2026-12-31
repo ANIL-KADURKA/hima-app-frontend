@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -32,6 +33,7 @@ export function AppHeader({
   variant = 'default',
   style,
 }: AppHeaderProps) {
+  useAppLocale();
   const router = useRouter();
   const onPrimary = variant === 'primary';
   const iconColor = onPrimary ? colors.surface : colors.secondary;
@@ -74,7 +76,7 @@ export function AppHeader({
       {icon === 'back' ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Back"
+          accessibilityLabel={i18n.t('ui.app.header.back')}
           accessibilityState={{ disabled: backDisabled }}
           disabled={backDisabled}
           hitSlop={4}

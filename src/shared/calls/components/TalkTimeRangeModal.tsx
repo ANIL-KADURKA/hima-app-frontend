@@ -1,3 +1,4 @@
+import { useAppLocale } from '@/shared/i18n';
 import { Modal, Pressable, StyleSheet, Text } from 'react-native';
 
 import { recentCallsContent as content } from '@/shared/calls/content/recentCalls';
@@ -15,6 +16,7 @@ export function TalkTimeRangeModal({
   onDismiss: () => void;
   onSelect: (range: TalkTimeRange) => void;
 }) {
+  useAppLocale();
   return (
     <Modal animationType="fade" onRequestClose={onDismiss} transparent visible={visible}>
       <Pressable

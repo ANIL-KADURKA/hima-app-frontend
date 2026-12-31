@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
 import { useRef } from 'react';
@@ -17,7 +18,7 @@ export function useConversationInbox(enabled = true) {
   const query = useQuery({
     queryKey: SOCIAL_QUERY_KEYS.inbox(viewerId),
     queryFn: async () => {
-      if (!session) throw new Error('An authenticated session is required.');
+      if (!session) throw new Error(i18n.t('auth.session.required'));
       const updateSession: Parameters<typeof getConversationInbox>[1] = (next) =>
         queryClient.setQueryData(AUTH_QUERY_KEYS.session, next);
       const conversations = await getConversationInbox(session, updateSession);

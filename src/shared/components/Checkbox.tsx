@@ -1,3 +1,4 @@
+import { useAppLocale } from '@/shared/i18n';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
 
@@ -13,6 +14,7 @@ type CheckboxProps = {
 };
 
 export function Checkbox({ checked, label, onChange, children, labelStyle }: CheckboxProps) {
+  useAppLocale();
   return (
     <Pressable
       accessibilityRole="checkbox"

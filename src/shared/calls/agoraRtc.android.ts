@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n';
 import { NativeEventEmitter, NativeModules, PermissionsAndroid } from 'react-native';
 
 import type { CallCredentials } from '@/shared/calls/api/callSessionApi';
@@ -84,7 +85,7 @@ async function requestMediaPermissions(callType: 'audio' | 'video'): Promise<voi
   if (
     !permissions.every((permission) => results[permission] === PermissionsAndroid.RESULTS.GRANTED)
   ) {
-    throw new Error('Microphone or camera access was denied.');
+    throw new Error(i18n.t('calls.permissionDenied'));
   }
 }
 
@@ -94,7 +95,7 @@ async function connectAgoraRtc(
   signal?: AbortSignal,
 ): Promise<CallProviderHandle> {
   await requestMediaPermissions(credentials.call.callType);
-  if (signal?.aborted) throw new Error('Call setup cancelled.');
+  if (signal?.aborted) throw new Error(i18n.t('calls.setupCancelled'));
   const nativeModule = getNativeModule();
   const emitter = new NativeEventEmitter<DfdAgoraRtcEventMap>(nativeModule);
   const installSubscription = emitter.addListener(
@@ -169,7 +170,7 @@ async function connectDaily(
     throw new Error('The Android on-demand Daily calling module is not available.');
   }
   await requestMediaPermissions(credentials.call.callType);
-  if (signal?.aborted) throw new Error('Call setup cancelled.');
+  if (signal?.aborted) throw new Error(i18n.t('calls.setupCancelled'));
 
   const emitter = new NativeEventEmitter<DfdDailyEventMap>(dfdDaily);
   const callSubscription = emitter.addListener('DfdDailyCallEvent', (event: DfdDailyCallEvent) => {
@@ -211,7 +212,7 @@ async function connectDaily(
 
   try {
     await installFeature();
-    if (signal?.aborted) throw new Error('Call setup cancelled.');
+    if (signal?.aborted) throw new Error(i18n.t('calls.setupCancelled'));
     await dfdDaily.openCall(DAILY_ROOM_URL);
   } catch (error) {
     callSubscription.remove();

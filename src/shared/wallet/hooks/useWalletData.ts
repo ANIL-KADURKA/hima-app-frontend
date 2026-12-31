@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n';
 import { useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -20,7 +21,7 @@ function useWalletQueries() {
     [queryClient],
   );
   const requireSession = useCallback((): AuthSession => {
-    if (!session) throw new Error('An authenticated session is required.');
+    if (!session) throw new Error(i18n.t('auth.session.required'));
     return session;
   }, [session]);
   const options = { enabled: Boolean(session), staleTime: 0, refetchOnMount: 'always' as const };

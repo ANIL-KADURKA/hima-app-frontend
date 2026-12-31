@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { getCurrentUser } from '@/auth/api/currentUserApi';
@@ -10,7 +11,7 @@ export function useCurrentUser() {
   const currentUser = useQuery({
     queryKey: ['users', 'me', session?.session_id],
     queryFn: () => {
-      if (!session) throw new Error('An authenticated session is required.');
+      if (!session) throw new Error(i18n.t('auth.session.required'));
       return getCurrentUser(session, (nextSession) => {
         queryClient.setQueryData(AUTH_QUERY_KEYS.session, nextSession);
       });

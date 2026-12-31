@@ -10,7 +10,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { AlertContent } from '@/shared/ConfirmationModal';
 import { AppIcon } from '@/shared/components/AppIcon';
 import { Button } from '@/shared/components/Button';
-import { i18n } from '@/shared/i18n';
+import { i18n, useAppLocale } from '@/shared/i18n';
 import type { BlockChange, BlockScope } from '@/shared/social/api/contactBlockApi';
 import type { useContactBlock } from '@/shared/social/hooks/useContactBlock';
 import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
@@ -50,6 +50,7 @@ type BlockUserContentProps = {
 };
 
 export function BlockUserContent({ name, state, onDismiss, onSaved }: BlockUserContentProps) {
+  useAppLocale();
   const { blockQuery, changeBlock } = state;
   const busy = changeBlock.isPending;
   const [confirmUnblock, setConfirmUnblock] = useState(false);
@@ -67,7 +68,7 @@ export function BlockUserContent({ name, state, onDismiss, onSaved }: BlockUserC
     <>
       <View style={[styles.overlay, confirmUnblock && styles.hidden]}>
         <Pressable
-          accessibilityLabel="Dismiss block dialog"
+          accessibilityLabel={i18n.t('ui.block.user.content.dismiss.block.dialog')}
           disabled={busy}
           onPress={onDismiss}
           style={StyleSheet.absoluteFill}
@@ -155,6 +156,7 @@ function BlockForm({
   onSubmit: (change: BlockChange) => void;
   onUnblock: () => void;
 }) {
+  useAppLocale();
   const [scope, setScope] = useState<BlockScope>(initialScope ?? 'both');
   const [deleteChat, setDeleteChat] = useState(false);
 

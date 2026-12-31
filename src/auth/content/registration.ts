@@ -2,32 +2,90 @@ import { brandContent } from '@/shared/content/common';
 import { i18n } from '@/shared/i18n';
 
 export const registrationContent = {
-  title: i18n.t('auth.registration.title'),
-  subtitle: i18n.t('auth.registration.subtitle'),
-  phoneLabel: i18n.t('auth.registration.phoneLabel'),
-  phonePlaceholder: i18n.t('auth.registration.phonePlaceholder'),
-  phoneHelper: i18n.t('auth.registration.phoneHelper'),
-  phoneHintInvalid: i18n.t('auth.registration.phoneHintInvalid'),
-  consentRequired: i18n.t('auth.registration.consentRequired'),
-  referralToggle: i18n.t('auth.registration.referralToggle'),
-  referralLabel: i18n.t('auth.registration.referralLabel'),
-  referralPlaceholder: i18n.t('auth.registration.referralPlaceholder'),
-  consentLabel: i18n.t('auth.registration.consentLabel'),
+  get title() {
+    return i18n.t('auth.registration.title');
+  },
+  get subtitle() {
+    return i18n.t('auth.registration.subtitle');
+  },
+  get phoneLabel() {
+    return i18n.t('auth.registration.phoneLabel');
+  },
+  get phonePlaceholder() {
+    return i18n.t('auth.registration.phonePlaceholder');
+  },
+  get phoneHelper() {
+    return i18n.t('auth.registration.phoneHelper');
+  },
+  get phoneHintInvalid() {
+    return i18n.t('auth.registration.phoneHintInvalid');
+  },
+  get consentRequired() {
+    return i18n.t('auth.registration.consentRequired');
+  },
+  get referralToggle() {
+    return i18n.t('auth.registration.referralToggle');
+  },
+  get referralLabel() {
+    return i18n.t('auth.registration.referralLabel');
+  },
+  get referralPlaceholder() {
+    return i18n.t('auth.registration.referralPlaceholder');
+  },
+  get consentLabel() {
+    return i18n.t('auth.registration.consentLabel');
+  },
   consent: [
-    { text: i18n.t('auth.registration.consentPrefix'), highlighted: false },
-    { text: i18n.t('auth.registration.terms'), highlighted: true },
-    { text: i18n.t('auth.registration.consentJoiner'), highlighted: false },
-    { text: i18n.t('auth.registration.guidelines'), highlighted: true },
     {
-      text: i18n.t('auth.registration.consentSuffix', { brand: brandContent.name }),
+      get text() {
+        return i18n.t('auth.registration.consentPrefix');
+      },
+      highlighted: false,
+    },
+    {
+      get text() {
+        return i18n.t('auth.registration.terms');
+      },
+      highlighted: true,
+    },
+    {
+      get text() {
+        return i18n.t('auth.registration.consentJoiner');
+      },
+      highlighted: false,
+    },
+    {
+      get text() {
+        return i18n.t('auth.registration.guidelines');
+      },
+      highlighted: true,
+    },
+    {
+      get text() {
+        return i18n.t('auth.registration.consentSuffix', { brand: brandContent.name });
+      },
       highlighted: false,
     },
   ],
-  submit: i18n.t('auth.registration.submit'),
-  sendingCode: i18n.t('auth.common.sendingCode'),
-  google: i18n.t('auth.registration.google'),
-  googleLoading: i18n.t('auth.registration.googleLoading'),
-  or: i18n.t('auth.registration.or'),
-  notice: i18n.t('auth.registration.notice'),
-  dismissNotice: i18n.t('auth.registration.dismissNotice'),
+  get submit() {
+    return i18n.t('auth.registration.submit');
+  },
+  get sendingCode() {
+    return i18n.t('auth.common.sendingCode');
+  },
+  get google() {
+    return i18n.t('auth.registration.google');
+  },
+  get googleLoading() {
+    return i18n.t('auth.registration.googleLoading');
+  },
+  get or() {
+    return i18n.t('auth.registration.or');
+  },
+  get notice() {
+    return i18n.t('auth.registration.notice');
+  },
+  get dismissNotice() {
+    return i18n.t('auth.registration.dismissNotice');
+  },
 } as const;

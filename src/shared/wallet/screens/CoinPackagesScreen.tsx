@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Button } from '@/shared/components/Button';
@@ -12,6 +13,7 @@ import { useCashfreeCheckout } from '@/shared/wallet/hooks/useCashfreeCheckout';
 import { APP_ROUTES } from '@/routes';
 
 export function CoinPackagesScreen() {
+  useAppLocale();
   const router = useRouter();
   const packages = useCoinPackages();
   const cashfree = useCashfreeCheckout();
@@ -29,15 +31,17 @@ export function CoinPackagesScreen() {
     >
       <AppHeader
         icon="back"
-        title="Choose your coins"
-        subtitle="Pick a package that works for you. Bonus coins are included automatically."
+        title={i18n.t('ui.coin.packages.screen.choose.your.coins')}
+        subtitle={i18n.t('ui.coin.packages.screen.pick.a.package.that.works.for.you.bonus.coins')}
         onBack={() => router.back()}
         style={styles.appHeader}
       />
       {packages.isError ? (
         <View style={styles.errorCard}>
-          <Text style={styles.error}>Could not load coin packages.</Text>
-          <Button label="Try again" onPress={() => void packages.refetch()} />
+          <Text style={styles.error}>
+            {i18n.t('ui.coin.packages.screen.could.not.load.coin.packages')}
+          </Text>
+          <Button label={i18n.t('account.retry')} onPress={() => void packages.refetch()} />
         </View>
       ) : (
         <View style={styles.packageList}>
@@ -56,11 +60,16 @@ export function CoinPackagesScreen() {
                 selectedPackageId === item.id && styles.selectedCard,
               ]}
             >
-              {item.isPopular ? <Text style={styles.popular}>RECOMMENDED</Text> : null}
+              {item.isPopular ? (
+                <Text style={styles.popular}>{i18n.t('ui.coin.packages.screen.recommended')}</Text>
+              ) : null}
               <View style={styles.packageTop}>
                 <View>
                   <Text style={styles.packageName}>{item.name}</Text>
-                  <Text style={styles.totalCoins}>{item.totalCoins} coins</Text>
+                  <Text style={styles.totalCoins}>
+                    {item.totalCoins}
+                    {i18n.t('ui.coin.packages.screen.coins')}
+                  </Text>
                 </View>
                 <Text style={styles.price}>₹{item.priceInr}</Text>
               </View>
@@ -69,8 +78,9 @@ export function CoinPackagesScreen() {
                 <>
                   <View style={styles.divider} />
                   <Text style={styles.breakdown}>
-                    {item.baseCoins} base coins
-                    {`  +  ${item.bonusCoins} bonus coins`}
+                    {item.baseCoins}
+                    {i18n.t('ui.coin.packages.screen.base.coins')}
+                    {i18n.t('wallet.packages.bonusCoins', { amount: item.bonusCoins })}
                   </Text>
                 </>
               ) : null}
@@ -80,7 +90,7 @@ export function CoinPackagesScreen() {
             <Text accessibilityRole="alert" style={styles.error}>
               {cashfree.checkout.error instanceof Error
                 ? cashfree.checkout.error.message
-                : 'Could not start payment.'}
+                : i18n.t('ui.CoinPackagesScreen.could.not.start.payment')}
             </Text>
           ) : null}
           {cashfree.message ? (
@@ -89,10 +99,10 @@ export function CoinPackagesScreen() {
             </Text>
           ) : null}
           <Button
-            label="Proceed to Buy"
+            label={i18n.t('ui.coin.packages.screen.proceed.to.buy')}
             disabled={!selectedPackageId || cashfree.isCheckoutActive}
             isLoading={cashfree.checkout.isPending}
-            loadingLabel="Starting payment…"
+            loadingLabel={i18n.t('ui.coin.packages.screen.starting.payment')}
             onPress={() => {
               setConfirmation(cashfree.needsPhoneNumber ? 'addPhone' : 'buy');
             }}
@@ -128,9 +138,11 @@ export function CoinPackagesScreen() {
         <View style={styles.verificationBackdrop}>
           <View style={styles.verificationCard}>
             <ActivityIndicator color={colors.primary} size="large" />
-            <Text style={styles.verificationTitle}>Confirming payment</Text>
+            <Text style={styles.verificationTitle}>
+              {i18n.t('ui.coin.packages.screen.confirming.payment')}
+            </Text>
             <Text style={styles.verificationCopy}>
-              Please wait while we securely update your wallet.
+              {i18n.t('ui.coin.packages.screen.please.wait.while.we.securely.update.your.wallet')}
             </Text>
           </View>
         </View>

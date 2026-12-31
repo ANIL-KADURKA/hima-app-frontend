@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n';
 import { PermissionsAndroid, Platform } from 'react-native';
 import {
   ChannelProfileType,
@@ -35,8 +36,8 @@ export async function connectCallProvider(
   signal?: AbortSignal,
 ): Promise<CallProviderHandle> {
   const hasPermission = await requestMediaPermissions(credentials.call.callType);
-  if (signal?.aborted) throw new Error('Call setup cancelled.');
-  if (!hasPermission) throw new Error('Microphone or camera access was denied.');
+  if (signal?.aborted) throw new Error(i18n.t('calls.setupCancelled'));
+  if (!hasPermission) throw new Error(i18n.t('calls.permissionDenied'));
 
   const engine = createAgoraRtcEngine();
   const context = new RtcEngineContext();

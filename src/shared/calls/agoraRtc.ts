@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n';
 import type { ComponentType } from 'react';
 
 import type { CallCredentials } from '@/shared/calls/api/callSessionApi';
@@ -32,7 +33,7 @@ export async function connectCallProvider(
   void credentials;
   void events;
   void signal;
-  throw new Error('Calls require the native application.');
+  throw new Error(i18n.t('calls.nativeRequired'));
 }
 
 export async function cancelCallFeatureInstall(): Promise<void> {

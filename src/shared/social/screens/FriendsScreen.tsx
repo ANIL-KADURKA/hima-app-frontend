@@ -18,7 +18,7 @@ import { CallGlyph } from '@/shared/calls/components/CallGlyph';
 import { Button } from '@/shared/components/Button';
 import { AppIcon } from '@/shared/components/AppIcon';
 import { SearchField } from '@/shared/components/SearchField';
-import { i18n } from '@/shared/i18n';
+import { i18n, useAppLocale } from '@/shared/i18n';
 import type { DirectoryUser, FriendRequest } from '@/shared/social/api/socialApi';
 import { ChatPreviewLine } from '@/shared/social/components/ChatPreviewLine';
 import { ConversationInbox } from '@/shared/social/components/ConversationInbox';
@@ -39,29 +39,85 @@ import { colors, elevation, radius, spacing, typography } from '@/shared/theme';
 type FriendsScreenTab = FriendsTab | 'chats';
 
 const tabs: { id: FriendsScreenTab; label: string }[] = [
-  { id: 'friends', label: i18n.t('social.friends.friends') },
-  { id: 'favourites', label: i18n.t('social.friends.favourites') },
-  { id: 'requests', label: i18n.t('social.friends.requests') },
-  { id: 'sent', label: i18n.t('social.friends.sent') },
+  {
+    id: 'friends',
+    get label() {
+      return i18n.t('social.friends.friends');
+    },
+  },
+  {
+    id: 'favourites',
+    get label() {
+      return i18n.t('social.friends.favourites');
+    },
+  },
+  {
+    id: 'requests',
+    get label() {
+      return i18n.t('social.friends.requests');
+    },
+  },
+  {
+    id: 'sent',
+    get label() {
+      return i18n.t('social.friends.sent');
+    },
+  },
 ];
 
-const creatorTabs: typeof tabs = [{ id: 'chats', label: i18n.t('social.home.chats') }, ...tabs];
+const creatorTabs: typeof tabs = [
+  {
+    id: 'chats',
+    get label() {
+      return i18n.t('social.home.chats');
+    },
+  },
+  ...tabs,
+];
 
 const content = {
-  title: i18n.t('social.friends.title'),
-  subtitle: 'Manage the people you connect with',
-  search: i18n.t('social.friends.search'),
-  empty: i18n.t('social.friends.empty'),
-  emptyFavourites: i18n.t('social.friends.emptyFavourites'),
-  emptyRequests: i18n.t('social.friends.emptyRequests'),
-  emptySent: i18n.t('social.friends.emptySent'),
-  noResults: i18n.t('social.friends.noResults'),
-  loadFailed: i18n.t('social.friends.loadFailed'),
-  retry: i18n.t('social.friends.retry'),
-  accept: i18n.t('social.friends.accept'),
-  reject: i18n.t('social.friends.reject'),
-  unfollow: i18n.t('social.friends.unfollow'),
-  actionFailed: i18n.t('social.actionFailed'),
+  get title() {
+    return i18n.t('social.friends.title');
+  },
+  get subtitle() {
+    return i18n.t('ui.friends.screen.manage.the.people.you.connect.with');
+  },
+  get search() {
+    return i18n.t('social.friends.search');
+  },
+  get empty() {
+    return i18n.t('social.friends.empty');
+  },
+  get emptyFavourites() {
+    return i18n.t('social.friends.emptyFavourites');
+  },
+  get emptyRequests() {
+    return i18n.t('social.friends.emptyRequests');
+  },
+  get emptySent() {
+    return i18n.t('social.friends.emptySent');
+  },
+  get noResults() {
+    return i18n.t('social.friends.noResults');
+  },
+  get loadFailed() {
+    return i18n.t('social.friends.loadFailed');
+  },
+  get retry() {
+    return i18n.t('social.friends.retry');
+  },
+  get accept() {
+    return i18n.t('social.friends.accept');
+  },
+  get reject() {
+    return i18n.t('social.friends.reject');
+  },
+  get unfollow() {
+    return i18n.t('social.friends.unfollow');
+  },
+  get actionFailed() {
+    return i18n.t('social.actionFailed');
+  },
 } as const;
 
 function FilterTab({
@@ -73,6 +129,7 @@ function FilterTab({
   selected: boolean;
   onPress: () => void;
 }) {
+  useAppLocale();
   return (
     <Pressable
       accessibilityRole="tab"
@@ -93,6 +150,7 @@ function FilterTab({
 }
 
 export function FriendsScreen({ appRole }: { appRole: 'client' | 'creator' }) {
+  useAppLocale();
   const router = useRouter();
   const openChat = useOpenFriendChat();
   const isCreator = appRole === 'creator';

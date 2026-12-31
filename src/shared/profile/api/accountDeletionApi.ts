@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n';
 import type { AuthSession } from '@/auth/types/session';
 import {
   ApiRequestError,
@@ -9,12 +10,42 @@ import {
 import type { JsonValue } from '@/shared/utils/json';
 
 export const deletionReasons = [
-  { value: 'no_longer_use', label: 'I no longer use Kanya' },
-  { value: 'privacy', label: 'Privacy concerns' },
-  { value: 'experience', label: 'I had a bad experience' },
-  { value: 'technical', label: 'Technical issues' },
-  { value: 'other', label: 'Other' },
-  { value: 'prefer_not_to_say', label: 'Prefer not to say' },
+  {
+    value: 'no_longer_use',
+    get label() {
+      return i18n.t('ui.account.deletion.api.i.no.longer.use.kanya');
+    },
+  },
+  {
+    value: 'privacy',
+    get label() {
+      return i18n.t('ui.account.deletion.api.privacy.concerns');
+    },
+  },
+  {
+    value: 'experience',
+    get label() {
+      return i18n.t('ui.account.deletion.api.i.had.a.bad.experience');
+    },
+  },
+  {
+    value: 'technical',
+    get label() {
+      return i18n.t('ui.account.deletion.api.technical.issues');
+    },
+  },
+  {
+    value: 'other',
+    get label() {
+      return i18n.t('ui.account.deletion.api.other');
+    },
+  },
+  {
+    value: 'prefer_not_to_say',
+    get label() {
+      return i18n.t('ui.account.deletion.api.prefer.not.to.say');
+    },
+  },
 ] as const;
 
 export type AccountDeletionReason = (typeof deletionReasons)[number]['value'];

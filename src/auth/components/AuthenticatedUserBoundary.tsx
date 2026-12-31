@@ -7,7 +7,7 @@ import { useCurrentUser } from '@/auth/hooks/useCurrentUser';
 import { APP_ROUTES } from '@/routes';
 import { AccountAccessError } from '@/shared/components/AccountAccessError';
 import { LoadingIndicator } from '@/shared/components/LoadingIndicator';
-import { i18n } from '@/shared/i18n';
+import { i18n, useAppLocale } from '@/shared/i18n';
 
 type AuthenticatedUserContext = {
   session: AuthSession;
@@ -20,6 +20,7 @@ type AuthenticatedUserBoundaryProps = {
 };
 
 export function AuthenticatedUserBoundary({ children }: AuthenticatedUserBoundaryProps) {
+  useAppLocale();
   const { session, isSessionPending, currentUser } = useCurrentUser();
 
   if (isSessionPending) return <LoadingIndicator />;

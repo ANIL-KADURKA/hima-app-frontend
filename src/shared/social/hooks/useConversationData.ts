@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
@@ -70,7 +71,7 @@ export function useConversationData(
   const messagesQuery = useQuery({
     queryKey,
     queryFn: () => {
-      if (!session) throw new Error('An authenticated session is required.');
+      if (!session) throw new Error(i18n.t('auth.session.required'));
       return getConversationMessages(session, conversationId, sessionUpdate);
     },
     enabled: Boolean(session && conversationId),
@@ -79,7 +80,7 @@ export function useConversationData(
   const rtmCredentialsQuery = useQuery({
     queryKey: ['communications', 'chat-token', session?.user.id],
     queryFn: () => {
-      if (!session) throw new Error('An authenticated session is required.');
+      if (!session) throw new Error(i18n.t('auth.session.required'));
       return getAgoraChatCredentials(session, sessionUpdate);
     },
     enabled: Boolean(session && participantId),
@@ -98,7 +99,7 @@ export function useConversationData(
       messageId: string;
       deliveredOnly: boolean;
     }) => {
-      if (!session) throw new Error('An authenticated session is required.');
+      if (!session) throw new Error(i18n.t('auth.session.required'));
       await markConversationRead(session, conversationId, messageId, sessionUpdate, deliveredOnly);
       return { messageId, deliveredOnly };
     },
@@ -141,7 +142,7 @@ export function useConversationData(
 
   const sendMutation = useMutation({
     mutationFn: async (messageText: string) => {
-      if (!session) throw new Error('An authenticated session is required.');
+      if (!session) throw new Error(i18n.t('auth.session.required'));
       return sendConversationMessage(
         session,
         conversationId,

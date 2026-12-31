@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
@@ -12,6 +13,7 @@ import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 type PaymentsTab = 'wallet' | 'transactions';
 
 export function PaymentsTabScreen({ standalone = false }: { standalone?: boolean } = {}) {
+  useAppLocale();
   const router = useRouter();
   const params = useLocalSearchParams<{ tab?: string }>();
   const activeTab: PaymentsTab = params.tab === 'transactions' ? 'transactions' : 'wallet';
@@ -26,7 +28,7 @@ export function PaymentsTabScreen({ standalone = false }: { standalone?: boolean
       {standalone ? (
         <AppHeader
           icon="back"
-          title="Payments"
+          title={i18n.t('ui._layout.payments')}
           onBack={() => {
             if (router.canGoBack()) router.back();
             else router.replace(APP_ROUTES.home);
@@ -46,7 +48,7 @@ export function PaymentsTabScreen({ standalone = false }: { standalone?: boolean
               minimumFontScale={0.8}
               style={styles.title}
             >
-              Payments
+              {i18n.t('ui._layout.payments')}
             </Text>
             <Text
               numberOfLines={1}
@@ -54,19 +56,19 @@ export function PaymentsTabScreen({ standalone = false }: { standalone?: boolean
               minimumFontScale={0.8}
               style={styles.subtitle}
             >
-              Manage your KANYA coins and payment activity
+              {i18n.t('ui.payments.tab.screen.manage.your.kanya.coins.and.payment.activity')}
             </Text>
           </View>
         </View>
       )}
       <View accessibilityRole="tablist" style={styles.tabs}>
         <TabButton
-          label="Wallet"
+          label={i18n.t('profile.shortcut.wallet')}
           selected={activeTab === 'wallet'}
           onPress={() => router.setParams({ tab: 'wallet' })}
         />
         <TabButton
-          label="Transactions"
+          label={i18n.t('profile.shortcut.transactions')}
           selected={activeTab === 'transactions'}
           onPress={() => router.setParams({ tab: 'transactions' })}
         />
@@ -85,6 +87,7 @@ function TabButton({
   selected: boolean;
   onPress: () => void;
 }) {
+  useAppLocale();
   return (
     <Pressable
       accessibilityRole="tab"
@@ -109,30 +112,40 @@ function TabButton({
 }
 
 function WalletTab() {
+  useAppLocale();
   const router = useRouter();
   const wallet = useWalletOverview();
   if (wallet.isPending) return <LoadingIndicator />;
   if (wallet.isError)
     return (
       <View style={styles.messageCard}>
-        <Text style={styles.error}>Could not load your wallet.</Text>
-        <Button label="Try again" onPress={() => void wallet.refetch()} />
+        <Text style={styles.error}>
+          {i18n.t('ui.payments.tab.screen.could.not.load.your.wallet')}
+        </Text>
+        <Button label={i18n.t('account.retry')} onPress={() => void wallet.refetch()} />
       </View>
     );
   return (
     <View style={styles.tabContent}>
       <View style={styles.balanceCard}>
         <View style={styles.coinBadge}>
-          <Text style={styles.coinBadgeText}>K</Text>
+          <Text style={styles.coinBadgeText}>{i18n.t('ui.payments.tab.screen.k')}</Text>
         </View>
-        <Text style={styles.balanceLabel}>Available balance</Text>
-        <Text style={styles.balance}>{wallet.data?.balance ?? 0} coins</Text>
-        <Text style={styles.balanceHint}>Use coins for audio and video calls.</Text>
+        <Text style={styles.balanceLabel}>
+          {i18n.t('ui.payments.tab.screen.available.balance')}
+        </Text>
+        <Text style={styles.balance}>
+          {wallet.data?.balance ?? 0}
+          {i18n.t('ui.coin.packages.screen.coins')}
+        </Text>
+        <Text style={styles.balanceHint}>
+          {i18n.t('ui.payments.tab.screen.use.coins.for.audio.and.video.calls')}
+        </Text>
       </View>
       <ActionCard
         icon="＋"
-        title="Buy coins"
-        description="View packages, prices and bonus coins"
+        title={i18n.t('ui.payments.tab.screen.buy.coins')}
+        description={i18n.t('ui.payments.tab.screen.view.packages.prices.and.bonus.coins')}
         color={colors.primary}
         onPress={() => router.push(APP_ROUTES.coinPackages)}
       />
@@ -141,20 +154,23 @@ function WalletTab() {
 }
 
 function TransactionsTab() {
+  useAppLocale();
   const router = useRouter();
   return (
     <View style={styles.tabContent}>
       <ActionCard
         icon="₹"
-        title="Purchase history"
-        description="Money payments made to buy coin packages"
+        title={i18n.t('ui.payments.tab.screen.purchase.history')}
+        description={i18n.t('ui.payments.tab.screen.money.payments.made.to.buy.coin.packages')}
         color={colors.success}
         onPress={() => router.push(APP_ROUTES.purchaseHistory)}
       />
       <ActionCard
         icon="↕"
-        title="Coin activity"
-        description="Every coin added or spent on calls, rewards and refunds"
+        title={i18n.t('ui.payments.tab.screen.coin.activity')}
+        description={i18n.t(
+          'ui.payments.tab.screen.every.coin.added.or.spent.on.calls.rewards.and',
+        )}
         color={colors.accent}
         onPress={() => router.push(APP_ROUTES.coinActivity)}
       />
@@ -175,6 +191,7 @@ function ActionCard({
   color: string;
   onPress: () => void;
 }) {
+  useAppLocale();
   return (
     <Pressable
       accessibilityRole="button"

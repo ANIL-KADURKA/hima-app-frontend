@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { AUTH_QUERY_KEYS } from '@/auth/constants/query';
@@ -17,7 +18,7 @@ export function useProfilePortrait() {
   const onSessionUpdate = (next: AuthSession | null) =>
     queryClient.setQueryData(AUTH_QUERY_KEYS.session, next);
   function requireSession() {
-    if (!session) throw new Error('An authenticated session is required.');
+    if (!session) throw new Error(i18n.t('auth.session.required'));
     return session;
   }
   const profile = useQuery({

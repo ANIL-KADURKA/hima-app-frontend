@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { useState } from 'react';
 import { Redirect, useRouter } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -20,6 +21,7 @@ import { Screen } from '@/shared/components/Screen';
 import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 export function GenderScreen() {
+  useAppLocale();
   return (
     <AuthenticatedUserBoundary>
       {({ session, currentUser }) =>
@@ -34,6 +36,7 @@ export function GenderScreen() {
 }
 
 function GenderOnboardingForm({ session }: { session: AuthSession }) {
+  useAppLocale();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [gender, setGender] = useState<GenderSelection | null>(null);
@@ -43,7 +46,7 @@ function GenderOnboardingForm({ session }: { session: AuthSession }) {
     mutationFn: async () => {
       const selectedRole = gender === 'male' ? 'CLIENT' : role;
       if (!gender || !selectedRole) {
-        throw new Error('Select a gender and role before continuing.');
+        throw new Error(i18n.t('ui.gender.screen.select.a.gender.and.role.before.continuing'));
       }
 
       return completeUserOnboarding(session, gender, selectedRole, (nextSession) =>
@@ -141,6 +144,7 @@ function SelectionCard({
   variant: 'gender' | 'role';
   onPress: () => void;
 }) {
+  useAppLocale();
   return (
     <Pressable
       accessibilityRole="button"

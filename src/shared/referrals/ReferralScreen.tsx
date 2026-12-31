@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
 import { useEffect } from 'react';
@@ -18,23 +19,32 @@ import { getReferralSummary, type ReferralMilestone } from './referralApi';
 function requirement(rule: ReferralMilestone) {
   switch (rule.milestone) {
     case 'signup':
-      return 'Verify a new Kanya account and choose this role.';
+      return i18n.t('ui.referral.screen.verify.a.new.kanya.account.and.choose.this.role');
     case 'onboarding':
-      return 'Finish setting up a new Kanya account.';
+      return i18n.t('ui.referral.screen.finish.setting.up.a.new.kanya.account');
     case 'purchase':
-      return 'Complete a verified coin purchase.';
+      return i18n.t('ui.referral.screen.complete.a.verified.coin.purchase');
     case 'calls':
-      return `Complete ${rule.requiredCalls} one-to-one ${rule.requiredCalls === 1 ? 'call' : 'calls'} of at least ${rule.minimumCallSeconds} seconds each.`;
+      return i18n.t('ui.referral.screen.complete.requiredcalls.one.to.one.value2.of.at.least', {
+        requiredCalls: String(rule.requiredCalls),
+        value2: rule.requiredCalls === 1 ? i18n.t('common.call') : i18n.t('common.calls'),
+        minimumCallSeconds: String(rule.minimumCallSeconds),
+      });
   }
 }
 
 function rewardLabel(amount: number, creator: boolean) {
   return creator
-    ? new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(amount / 100)
-    : `${amount.toLocaleString('en-IN')} ${amount === 1 ? 'coin' : 'coins'}`;
+    ? new Intl.NumberFormat(i18n.locale, { style: 'currency', currency: 'INR' }).format(
+        amount / 100,
+      )
+    : amount === 1
+      ? i18n.t('common.oneCoin', { amount: amount.toLocaleString(i18n.locale) })
+      : i18n.t('common.coins', { amount: amount.toLocaleString(i18n.locale) });
 }
 
 export function ReferralScreen() {
+  useAppLocale();
   const queryClient = useQueryClient();
   const focused = useIsFocused();
   const { data: session } = useAuthSession();
@@ -42,7 +52,7 @@ export function ReferralScreen() {
   const summary = useQuery({
     queryKey: ['payments', 'referrals', session?.user.id],
     queryFn: () => {
-      if (!session) throw new Error('Sign in to view referrals.');
+      if (!session) throw new Error(i18n.t('ui.referral.screen.sign.in.to.view.referrals'));
       return getReferralSummary(session, (next) =>
         queryClient.setQueryData(AUTH_QUERY_KEYS.session, next),
       );
@@ -69,35 +79,44 @@ export function ReferralScreen() {
     const eligibleRoles = (data?.rules ?? [])
       .filter((rule) => rule.enabled)
       .map((rule) => {
-        const audience = rule.inviteeRole === 'CREATOR' ? 'New creators' : 'New clients';
+        const audience =
+          rule.inviteeRole === 'CREATOR'
+            ? i18n.t('ui.ReferralScreen.new.creators')
+            : i18n.t('ui.ReferralScreen.new.clients');
         return `${audience}: ${requirement(rule)}`;
       });
     try {
       await Share.share({
         message: [
-          `Join me on Kanya and enter my invite code ${code} when you sign up.`,
+          i18n.t('referral.shareMessage', { code }),
           ...eligibleRoles,
           ...(link ? [link] : []),
         ].join('\n\n'),
       });
     } catch {
       showAlert(
-        'Could not share invite',
-        'You can share the invite code with your friend directly.',
+        i18n.t('ui.referral.screen.could.not.share.invite'),
+        i18n.t('ui.referral.screen.you.can.share.the.invite.code.with.your.friend'),
       );
     }
   }
 
   return (
     <Screen variant="full">
-      <AppHeader icon="back" title="Refer & Earn" />
+      <AppHeader icon="back" title={i18n.t('profile.shortcut.refer')} />
       <View style={styles.content}>
         {summary.isPending && session ? (
           <LoadingIndicator />
         ) : !data ? (
           <View style={styles.card}>
-            <Text style={styles.body}>Could not load your referrals.</Text>
-            <Button label="Try again" variant="outline" onPress={() => void summary.refetch()} />
+            <Text style={styles.body}>
+              {i18n.t('ui.referral.screen.could.not.load.your.referrals')}
+            </Text>
+            <Button
+              label={i18n.t('account.retry')}
+              variant="outline"
+              onPress={() => void summary.refetch()}
+            />
           </View>
         ) : (
           <>
@@ -106,22 +125,27 @@ export function ReferralScreen() {
                 <ProfileGlyph name="refer" size={24} color={colors.secondary} />
               </IconBubble>
               <Text accessibilityRole="header" style={styles.heroTitle}>
-                {hasActiveRule ? 'Invite a friend to Kanya' : 'Invites are paused'}
+                {hasActiveRule
+                  ? i18n.t('ui.ReferralScreen.invite.a.friend.to.kanya')
+                  : i18n.t('ui.ReferralScreen.invites.are.paused')}
               </Text>
               <Text style={styles.body}>
                 {hasActiveRule
-                  ? 'Share your code with a new member. Your reward depends on the role they choose and the requirement below.'
-                  : 'You can still check the progress of referrals you already started.'}
+                  ? i18n.t('ui.ReferralScreen.share.your.code.with.a.new.member.your.reward')
+                  : i18n.t('ui.ReferralScreen.you.can.still.check.the.progress.of.referrals.you')}
               </Text>
               {code && (
                 <>
                   <View style={styles.code}>
-                    <Text style={styles.body}>Your invite code</Text>
+                    <Text style={styles.body}>{i18n.t('ui.referral.screen.your.invite.code')}</Text>
                     <Text selectable style={styles.codeText}>
                       {code}
                     </Text>
                   </View>
-                  <Button label="Share invite" onPress={() => void shareInvite(code)} />
+                  <Button
+                    label={i18n.t('ui.referral.screen.share.invite')}
+                    onPress={() => void shareInvite(code)}
+                  />
                 </>
               )}
             </View>
@@ -129,20 +153,24 @@ export function ReferralScreen() {
             {hasActiveRule && (
               <View style={styles.card}>
                 <Text accessibilityRole="header" style={styles.heading}>
-                  How you earn
+                  {i18n.t('ui.referral.screen.how.you.earn')}
                 </Text>
                 {data.rules.map((rule) => (
                   <View key={rule.inviteeRole} style={styles.audienceRule}>
                     <View style={styles.row}>
                       <Text style={styles.heading}>
-                        {rule.inviteeRole === 'CREATOR' ? 'New creator' : 'New client'}
+                        {rule.inviteeRole === 'CREATOR'
+                          ? i18n.t('ui.ReferralScreen.new.creator')
+                          : i18n.t('ui.ReferralScreen.new.client')}
                       </Text>
                       <Text style={styles.total}>
                         {rule.enabled ? reward(rule.rewardAmount) : 'Paused'}
                       </Text>
                     </View>
                     <Text style={styles.body}>
-                      {rule.enabled ? requirement(rule) : 'No reward for new invites in this role.'}
+                      {rule.enabled
+                        ? requirement(rule)
+                        : i18n.t('ui.ReferralScreen.no.reward.for.new.invites.in.this.role')}
                     </Text>
                   </View>
                 ))}
@@ -151,23 +179,34 @@ export function ReferralScreen() {
 
             <View style={styles.card}>
               <Text accessibilityRole="header" style={styles.heading}>
-                Referral activity
+                {i18n.t('ui.referral.screen.referral.activity')}
               </Text>
               <Text style={styles.body}>
-                {data.pendingCount} pending · {data.paidCount} credited
+                {data.pendingCount}
+                {i18n.t('ui.referral.screen.pending')}
+                {data.paidCount}
+                {i18n.t('ui.referral.screen.credited')}
               </Text>
               {data.awaitingRoleCount > 0 && (
-                <Text style={styles.body}>{data.awaitingRoleCount} waiting to choose a role</Text>
+                <Text style={styles.body}>
+                  {data.awaitingRoleCount}
+                  {i18n.t('ui.referral.screen.waiting.to.choose.a.role')}
+                </Text>
               )}
-              <Text style={styles.total}>{reward(data.totalEarned)} earned</Text>
+              <Text style={styles.total}>
+                {reward(data.totalEarned)}
+                {i18n.t('ui.referral.screen.earned')}
+              </Text>
             </View>
 
             {data.referrals.length === 0 ? (
               <View style={styles.card}>
                 <Text style={styles.body}>
                   {data.awaitingRoleCount > 0
-                    ? 'You can track each referral here once your friend chooses a role.'
-                    : 'Your referrals will appear here after a friend signs up with your code and chooses an eligible role.'}
+                    ? i18n.t('ui.ReferralScreen.you.can.track.each.referral.here.once.your.friend')
+                    : i18n.t(
+                        'ui.ReferralScreen.your.referrals.will.appear.here.after.a.friend.signs',
+                      )}
                 </Text>
               </View>
             ) : (
@@ -175,15 +214,19 @@ export function ReferralScreen() {
                 <View key={entry.id} style={styles.card}>
                   <View style={styles.row}>
                     <Text style={styles.heading}>
-                      {new Date(entry.createdAt).toLocaleDateString()}
+                      {new Date(entry.createdAt).toLocaleDateString(i18n.locale)}
                     </Text>
                     <Text style={entry.paidAt ? styles.credited : styles.pending}>
-                      {entry.paidAt ? 'Credited' : 'Pending'}
+                      {entry.paidAt
+                        ? i18n.t('referrals.status.credited')
+                        : i18n.t('referrals.status.pending')}
                     </Text>
                   </View>
                   {entry.inviteeRole && (
                     <Text style={styles.heading}>
-                      {entry.inviteeRole === 'CREATOR' ? 'New creator' : 'New client'}
+                      {entry.inviteeRole === 'CREATOR'
+                        ? i18n.t('ui.ReferralScreen.new.creator')
+                        : i18n.t('ui.ReferralScreen.new.client')}
                     </Text>
                   )}
                   <Text style={styles.body}>
@@ -191,7 +234,10 @@ export function ReferralScreen() {
                   </Text>
                   {!entry.paidAt && entry.milestone === 'calls' && (
                     <Text style={styles.body}>
-                      {entry.progress} of {entry.requiredCalls} calls completed
+                      {entry.progress}
+                      {i18n.t('ui.referral.screen.of')}
+                      {entry.requiredCalls}
+                      {i18n.t('ui.referral.screen.calls.completed')}
                     </Text>
                   )}
                 </View>

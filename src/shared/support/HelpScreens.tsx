@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import {
   Add01Icon,
   AlertCircleIcon,
@@ -35,6 +36,8 @@ import { getSupportSession, setSupportToken } from './supportSession';
 
 type Write = { method: 'POST'; body: JsonValue };
 
+class SupportVerificationRequiredError extends Error {}
+
 function useHelpApi() {
   const { data: session, isPending } = useAuthSession();
   const client = useQueryClient();
@@ -50,10 +53,12 @@ function useHelpApi() {
       );
     }
     if (!limitedSession || !path.startsWith('/users/me/support/')) {
-      throw new Error('Verify your account to use support.');
+      throw new SupportVerificationRequiredError(
+        i18n.t('ui.help.screens.verify.your.account.to.use.support'),
+      );
     }
     const base = getApiBaseUrl();
-    if (!base) throw new Error('Support is unavailable right now.');
+    if (!base) throw new Error(i18n.t('ui.help.screens.support.is.unavailable.right.now'));
     const response = await fetch(`${base}${path}`, {
       method: write?.method ?? 'GET',
       headers: {
@@ -65,9 +70,12 @@ function useHelpApi() {
     });
     if (response.status === 401 || response.status === 403) {
       setSupportToken(null);
-      throw new Error('Verify your account again to use support.');
+      throw new SupportVerificationRequiredError(
+        i18n.t('ui.help.screens.verify.your.account.again.to.use.support'),
+      );
     }
-    if (!response.ok) throw new Error('Could not complete the request. Try again.');
+    if (!response.ok)
+      throw new Error(i18n.t('ui.help.screens.could.not.complete.the.request.try.again'));
     return response.json();
   }
 
@@ -75,7 +83,7 @@ function useHelpApi() {
 }
 
 function rows(value: JsonValue) {
-  if (!Array.isArray(value)) throw new Error('Could not read the response.');
+  if (!Array.isArray(value)) throw new Error(i18n.t('ui.help.screens.could.not.read.the.response'));
   return value.filter(isJsonRecord);
 }
 
@@ -85,18 +93,19 @@ function text(value: JsonValue | undefined) {
 
 function date(value: JsonValue | undefined) {
   const timestamp = text(value);
-  return timestamp ? new Date(timestamp).toLocaleDateString() : '';
+  return timestamp ? new Date(timestamp).toLocaleDateString(i18n.locale) : '';
 }
 
 const reasons = [
-  ['harassment', 'Harassment'],
-  ['spam_or_scam', 'Spam or scam'],
-  ['inappropriate_content', 'Inappropriate content'],
-  ['impersonation', 'Impersonation'],
-  ['other', 'Other'],
+  ['harassment', i18n.t('ui.help.screens.harassment')],
+  ['spam_or_scam', i18n.t('ui.help.screens.spam.or.scam')],
+  ['inappropriate_content', i18n.t('ui.help.screens.inappropriate.content')],
+  ['impersonation', i18n.t('ui.help.screens.impersonation')],
+  ['other', i18n.t('ui.account.deletion.api.other')],
 ] as const;
 
 export function ReportScreen() {
+  useAppLocale();
   const { targetType, targetId } = useLocalSearchParams<{
     targetType?: string;
     targetId?: string;
@@ -121,9 +130,14 @@ export function ReportScreen() {
       }),
     onSuccess: () => {
       router.back();
-      alert('Report sent', 'The moderation team will review your report.', undefined, {
-        tone: 'success',
-      });
+      alert(
+        i18n.t('ui.help.screens.report.sent'),
+        i18n.t('ui.help.screens.the.moderation.team.will.review.your.report'),
+        undefined,
+        {
+          tone: 'success',
+        },
+      );
     },
   });
 
@@ -131,11 +145,15 @@ export function ReportScreen() {
     <Screen variant="full">
       <AppHeader
         icon="back"
-        title={targetType === 'message' ? 'Report message' : 'Report profile'}
+        title={
+          targetType === 'message'
+            ? i18n.t('ui.conversation.screen.report.message')
+            : i18n.t('ui.help.screens.report.profile')
+        }
       />
       <View style={styles.content}>
         <View style={styles.card}>
-          <Text style={styles.heading}>Why are you reporting this?</Text>
+          <Text style={styles.heading}>{i18n.t('ui.help.screens.why.are.you.reporting.this')}</Text>
           {reasons.map(([id, label]) => (
             <Pressable
               key={id}
@@ -148,7 +166,7 @@ export function ReportScreen() {
             </Pressable>
           ))}
           <TextField
-            label="Details (optional)"
+            label={i18n.t('ui.help.screens.details.optional')}
             multiline
             maxLength={1500}
             value={details}
@@ -156,11 +174,11 @@ export function ReportScreen() {
           />
           {submit.isError && (
             <Text accessibilityRole="alert" style={styles.error}>
-              Could not send the report. Try again.
+              {i18n.t('ui.help.screens.could.not.send.the.report.try.again')}
             </Text>
           )}
           <Button
-            label="Send report"
+            label={i18n.t('ui.help.screens.send.report')}
             disabled={!api.session || !targetId || !reason}
             isLoading={submit.isPending}
             onPress={() => submit.mutate()}
@@ -172,6 +190,7 @@ export function ReportScreen() {
 }
 
 export function MyWarningsScreen() {
+  useAppLocale();
   const api = useHelpApi();
   const warnings = useQuery({
     queryKey: ['moderation', 'my-warnings', api.session?.user.id],
@@ -181,16 +200,18 @@ export function MyWarningsScreen() {
 
   return (
     <Screen variant="full">
-      <AppHeader icon="back" title="My Warnings" />
+      <AppHeader icon="back" title={i18n.t('profile.setting.warnings')} />
       <View style={styles.content}>
         {api.isPending || (warnings.isPending && api.session) ? (
           <LoadingIndicator />
         ) : !api.session ? (
           <View style={styles.card}>
-            <Text style={styles.body}>Sign in to view your warnings.</Text>
+            <Text style={styles.body}>
+              {i18n.t('ui.help.screens.sign.in.to.view.your.warnings')}
+            </Text>
           </View>
         ) : warnings.isError ? (
-          <Button label="Try again" onPress={() => void warnings.refetch()} />
+          <Button label={i18n.t('account.retry')} onPress={() => void warnings.refetch()} />
         ) : warnings.data?.length ? (
           warnings.data.map((warning) => (
             <View key={String(warning.id)} style={styles.card}>
@@ -203,7 +224,7 @@ export function MyWarningsScreen() {
           ))
         ) : (
           <View style={styles.card}>
-            <Text style={styles.body}>No warnings on your account.</Text>
+            <Text style={styles.body}>{i18n.t('ui.help.screens.no.warnings.on.your.account')}</Text>
           </View>
         )}
       </View>
@@ -214,16 +235,20 @@ export function MyWarningsScreen() {
 const supportPath = '/users/me/support/';
 
 function TicketStatus({ resolved }: { resolved: boolean }) {
+  useAppLocale();
   const color = resolved ? '#087650' : '#5D3C93';
   return (
     <View style={[styles.ticketStatus, resolved && styles.resolvedStatus]}>
       <AppIcon icon={resolved ? CheckmarkCircle02Icon : Clock01Icon} size={14} color={color} />
-      <Text style={[styles.statusLabel, { color }]}>{resolved ? 'Resolved' : 'Open'}</Text>
+      <Text style={[styles.statusLabel, { color }]}>
+        {resolved ? i18n.t('support.status.resolved') : i18n.t('support.status.open')}
+      </Text>
     </View>
   );
 }
 
 export function SupportScreen() {
+  useAppLocale();
   const router = useRouter();
   const focused = useIsFocused();
   const api = useHelpApi();
@@ -252,7 +277,8 @@ export function SupportScreen() {
     gcTime: 0,
     queryFn: async () => {
       const value = await api.request(detailPath);
-      if (!isJsonRecord(value)) throw new Error('Could not read the support request.');
+      if (!isJsonRecord(value))
+        throw new Error(i18n.t('ui.help.screens.could.not.read.the.support.request'));
       return value;
     },
   });
@@ -293,8 +319,12 @@ export function SupportScreen() {
 
   const current = selected ? detail.data : undefined;
   const error = submit.error ?? (selected ? detail.error : creating ? null : tickets.error);
-  const verifyAgain = !access || error?.message.includes('Verify your account');
-  const ticketTitle = creating ? 'New request' : selected ? 'Support request' : 'Support';
+  const verifyAgain = !access || error instanceof SupportVerificationRequiredError;
+  const ticketTitle = creating
+    ? i18n.t('ui.help.screens.new.request')
+    : selected
+      ? i18n.t('ui.help.screens.support.request')
+      : i18n.t('ui.profile.home.support');
   const replies = current && Array.isArray(current.replies) ? rows(current.replies) : [];
 
   return (
@@ -314,10 +344,15 @@ export function SupportScreen() {
               <AppIcon icon={LockKeyholeIcon} color={colors.secondary} size={25} />
             </IconBubble>
             <Text accessibilityRole="header" style={styles.ticketHeading}>
-              Verify your account
+              {i18n.t('ui.help.screens.verify.your.account')}
             </Text>
-            <Text style={styles.emptyCopy}>Sign in to view or send support requests.</Text>
-            <Button label="Back to sign-in" onPress={() => router.replace(APP_ROUTES.register)} />
+            <Text style={styles.emptyCopy}>
+              {i18n.t('ui.help.screens.sign.in.to.view.or.send.support.requests')}
+            </Text>
+            <Button
+              label={i18n.t('ui.help.screens.back.to.sign.in')}
+              onPress={() => router.replace(APP_ROUTES.register)}
+            />
           </View>
         ) : (
           <>
@@ -330,21 +365,21 @@ export function SupportScreen() {
                     </IconBubble>
                     <View style={styles.grow}>
                       <Text accessibilityRole="header" style={styles.ticketHeading}>
-                        How can we help?
+                        {i18n.t('ui.help.screens.how.can.we.help')}
                       </Text>
                       <Text style={styles.supportMuted}>
-                        Send a request to the Kanya support team.
+                        {i18n.t('ui.help.screens.send.a.request.to.the.kanya.support.team')}
                       </Text>
                     </View>
                   </View>
                   <Button
-                    label="New support request"
+                    label={i18n.t('ui.help.screens.new.support.request')}
                     leadingContent={<AppIcon icon={Add01Icon} color={colors.surface} size={19} />}
                     onPress={() => changeView('', true)}
                   />
                 </View>
                 <Text accessibilityRole="header" style={styles.sectionHeading}>
-                  Your requests
+                  {i18n.t('ui.help.screens.your.requests')}
                 </Text>
                 {tickets.isPending ? (
                   <LoadingIndicator />
@@ -377,9 +412,11 @@ export function SupportScreen() {
                       <IconBubble size={50} color={colors.secondaryLight}>
                         <AppIcon icon={Ticket01Icon} color={colors.secondary} size={24} />
                       </IconBubble>
-                      <Text style={styles.heading}>No support requests yet</Text>
+                      <Text style={styles.heading}>
+                        {i18n.t('ui.help.screens.no.support.requests.yet')}
+                      </Text>
                       <Text style={styles.emptyCopy}>
-                        Your requests and replies will appear here.
+                        {i18n.t('ui.help.screens.your.requests.and.replies.will.appear.here')}
                       </Text>
                     </View>
                   )
@@ -404,7 +441,8 @@ export function SupportScreen() {
                         <View style={styles.ticketMeta}>
                           <TicketStatus resolved={current.resolved === true} />
                           <Text style={styles.supportMuted}>
-                            Updated {date(current.updated_at)}
+                            {i18n.t('ui.help.screens.updated')}
+                            {date(current.updated_at)}
                           </Text>
                         </View>
                       </View>
@@ -430,7 +468,7 @@ export function SupportScreen() {
                             style={[styles.replyBubble, !reply.from_staff && styles.ownReplyBubble]}
                           >
                             <Text style={styles.replyAuthor}>
-                              {reply.from_staff ? 'Kanya Support' : 'You'}
+                              {reply.from_staff ? i18n.t('ui.HelpScreens.kanya.support') : 'You'}
                             </Text>
                             <Text selectable style={styles.body}>
                               {text(reply.body)}
@@ -444,7 +482,9 @@ export function SupportScreen() {
                   {current.resolved === true && (
                     <View style={styles.resolvedNotice}>
                       <AppIcon icon={CheckmarkCircle02Icon} color="#087650" size={20} />
-                      <Text style={styles.grow}>This request is resolved.</Text>
+                      <Text style={styles.grow}>
+                        {i18n.t('ui.help.screens.this.request.is.resolved')}
+                      </Text>
                     </View>
                   )}
                 </>
@@ -457,13 +497,13 @@ export function SupportScreen() {
                   <AppIcon icon={AlertCircleIcon} color={colors.error} size={21} />
                   <Text accessibilityRole="alert" style={[styles.error, styles.grow]}>
                     {submit.isError
-                      ? 'Your message couldn’t be sent. Try again.'
-                      : 'Could not load support requests.'}
+                      ? i18n.t('ui.HelpScreens.your.message.couldn.t.be.sent.try.again')
+                      : i18n.t('ui.HelpScreens.could.not.load.support.requests')}
                   </Text>
                 </View>
                 {!submit.isError && (
                   <Button
-                    label="Try again"
+                    label={i18n.t('account.retry')}
                     variant="outline"
                     onPress={() => void (selected ? detail : tickets).refetch()}
                   />
@@ -482,24 +522,30 @@ export function SupportScreen() {
                     />
                   </IconBubble>
                   <Text accessibilityRole="header" style={[styles.ticketHeading, styles.grow]}>
-                    {creating ? 'Tell us what happened' : 'Write a reply'}
+                    {creating
+                      ? i18n.t('ui.delete.account.screen.tell.us.what.happened')
+                      : i18n.t('ui.HelpScreens.write.a.reply')}
                   </Text>
                 </View>
                 {creating && (
                   <TextField
-                    label="Subject"
-                    placeholder="e.g. Trouble with a payment"
+                    label={i18n.t('ui.help.screens.subject')}
+                    placeholder={i18n.t('ui.help.screens.e.g.trouble.with.a.payment')}
                     maxLength={120}
                     value={subject}
                     onChangeText={setSubject}
                   />
                 )}
                 <TextField
-                  label={creating ? 'Details' : 'Message'}
+                  label={
+                    creating
+                      ? i18n.t('ui.creator.home.screen.details')
+                      : i18n.t('ui.android-dfd-poc.message')
+                  }
                   placeholder={
                     creating
-                      ? 'Include anything that can help us look into it.'
-                      : 'Type your reply…'
+                      ? i18n.t('ui.help.screens.include.anything.that.can.help.us.look.into.it')
+                      : i18n.t('ui.help.screens.type.your.reply')
                   }
                   maxLength={3000}
                   multiline
@@ -509,7 +555,11 @@ export function SupportScreen() {
                   onChangeText={setBody}
                 />
                 <Button
-                  label={creating ? 'Send request' : 'Send reply'}
+                  label={
+                    creating
+                      ? i18n.t('ui.help.screens.send.request')
+                      : i18n.t('ui.help.screens.send.reply')
+                  }
                   leadingContent={<AppIcon icon={Sent02Icon} color={colors.surface} size={18} />}
                   disabled={!body.trim() || (creating && !subject.trim())}
                   isLoading={submit.isPending}

@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n';
 import { Wallet01Icon } from '@hugeicons/core-free-icons';
 import { useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -30,7 +31,7 @@ export function useStartCall() {
       callType: 'audio' | 'video';
       name: string;
     }) => {
-      if (!session) throw new Error('An authenticated session is required.');
+      if (!session) throw new Error(i18n.t('auth.session.required'));
       let activeSession = session;
       const onSessionUpdate: AuthSessionUpdateHandler = (nextSession: AuthSession | null) => {
         if (nextSession) activeSession = nextSession;
@@ -64,7 +65,7 @@ export function useStartCall() {
         error instanceof ApiRequestError && error.status === 503
           ? 'The calling service is unavailable. Please try again later.'
           : 'Could not start this call. Please try again.';
-      showAlert('Call unavailable', message);
+      showAlert(i18n.t('ui.use.start.call.call.unavailable'), message);
     },
   });
 
@@ -78,11 +79,21 @@ export function useStartCall() {
       if (!quote.isSufficient) {
         isStartingRef.current = false;
         showAlert(
-          'Low coin balance',
-          `${callType === 'video' ? 'Video' : 'Audio'} calls cost ${quote.coinsPerMinute} coins per minute. Your balance is ${quote.balance} coins.`,
+          i18n.t('ui.use.start.call.low.coin.balance'),
+          i18n.t(
+            'ui.use.start.call.value1.calls.cost.coinsperminute.coins.per.minute.your.balance',
+            {
+              value1: String(callType === 'video' ? 'Video' : 'Audio'),
+              coinsPerMinute: String(quote.coinsPerMinute),
+              balance: String(quote.balance),
+            },
+          ),
           [
-            { text: 'Cancel', style: 'cancel' },
-            { text: 'Open wallet', onPress: () => router.push(APP_ROUTES.wallet) },
+            { text: i18n.t('publicProfile.cancel'), style: 'cancel' },
+            {
+              text: i18n.t('ui.use.start.call.open.wallet'),
+              onPress: () => router.push(APP_ROUTES.wallet),
+            },
           ],
           { icon: Wallet01Icon },
         );
@@ -91,7 +102,10 @@ export function useStartCall() {
     } catch (error) {
       isStartingRef.current = false;
       logAuthWarning('calls.wallet_quote_failed', error);
-      showAlert('Could not check balance', 'Please try again before starting the call.');
+      showAlert(
+        i18n.t('ui.use.start.call.could.not.check.balance'),
+        i18n.t('ui.use.start.call.please.try.again.before.starting.the.call'),
+      );
       return;
     }
     startCallMutation.mutate(

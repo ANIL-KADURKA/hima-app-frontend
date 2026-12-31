@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { AUTH_QUERY_KEYS } from '@/auth/constants/query';
@@ -11,7 +12,7 @@ export function useContactProfile(userId: string, enabled = true) {
   return useQuery({
     queryKey: SOCIAL_QUERY_KEYS.profile(session?.user.id, userId),
     queryFn: () => {
-      if (!session) throw new Error('An authenticated session is required.');
+      if (!session) throw new Error(i18n.t('auth.session.required'));
       return getPublicUserProfile(session, userId, (nextSession) =>
         queryClient.setQueryData(AUTH_QUERY_KEYS.session, nextSession),
       );

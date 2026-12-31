@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { AUTH_QUERY_KEYS } from '@/auth/constants/query';
@@ -20,7 +21,7 @@ export function useContactBlock(userId: string) {
   };
 
   function requireSession() {
-    if (!session) throw new Error('An authenticated session is required.');
+    if (!session) throw new Error(i18n.t('auth.session.required'));
     return session;
   }
 

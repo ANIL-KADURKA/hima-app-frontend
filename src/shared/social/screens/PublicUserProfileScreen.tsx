@@ -1,3 +1,4 @@
+import { useAppLocale } from '@/shared/i18n';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,6 +21,7 @@ type PublicUserProfileScreenProps = {
 };
 
 export function PublicUserProfileScreen({ userId }: PublicUserProfileScreenProps) {
+  useAppLocale();
   const router = useRouter();
   const openChat = useOpenFriendChat();
   const confirmRequest = useConfirmFriendRequest();
@@ -113,6 +115,7 @@ export function PublicUserProfileScreen({ userId }: PublicUserProfileScreenProps
 }
 
 function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  useAppLocale();
   return (
     <SafeAreaView style={styles.errorScreen}>
       <Text accessibilityRole="alert" style={styles.errorText}>

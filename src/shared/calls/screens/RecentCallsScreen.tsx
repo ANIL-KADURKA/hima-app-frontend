@@ -1,3 +1,4 @@
+import { useAppLocale } from '@/shared/i18n';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,6 +19,7 @@ import type { CallHistoryCategory } from '@/shared/calls/api/callsApi';
 import { colors, elevation, radius, spacing, typography } from '@/shared/theme';
 
 export function RecentCallsScreen() {
+  useAppLocale();
   const openChat = useOpenFriendChat();
   const { startCall, isStarting } = useStartCall();
   const [activeFilter, setActiveFilter] = useState<CallFilter>('all');

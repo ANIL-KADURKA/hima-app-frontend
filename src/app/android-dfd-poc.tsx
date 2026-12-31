@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -89,6 +90,7 @@ function progressText(state: InstallState | null): string {
 }
 
 export default function AndroidDfdPocScreen() {
+  useAppLocale();
   const { data: session } = useAuthSession();
   const queryClient = useQueryClient();
   const [probeInstalled, setProbeInstalled] = useState(false);
@@ -323,40 +325,55 @@ export default function AndroidDfdPocScreen() {
   };
 
   if (Platform.OS !== 'android') {
-    return <Text>This proof of concept is Android-only.</Text>;
+    return <Text>{i18n.t('ui.android-dfd-poc.this.proof.of.concept.is.android.only')}</Text>;
   }
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Android on-demand feature POC</Text>
+      <Text style={styles.title}>{i18n.t('ui.android-dfd-poc.android.on.demand.feature.poc')}</Text>
 
-      <Text style={styles.sectionTitle}>Generic dynamic-feature test</Text>
+      <Text style={styles.sectionTitle}>
+        {i18n.t('ui.android-dfd-poc.generic.dynamic.feature.test')}
+      </Text>
       {!dfdProbe ? (
-        <Text>The generic feature bridge is missing. Build a new Android development client.</Text>
+        <Text>
+          {i18n.t('ui.android-dfd-poc.the.generic.feature.bridge.is.missing.build.a.new')}
+        </Text>
       ) : (
         <>
-          <Text>Probe installed: {probeInstalled ? 'yes' : 'no'}</Text>
+          <Text>
+            {i18n.t('ui.android-dfd-poc.probe.installed')}
+            {probeInstalled ? 'yes' : 'no'}
+          </Text>
           {probeInstallState ? (
             <Text>
-              Status: {probeInstallState.status}; {progressText(probeInstallState)}
+              {i18n.t('ui.android-dfd-poc.status')}
+              {probeInstallState.status}; {progressText(probeInstallState)}
             </Text>
           ) : null}
           {probeInstalling ? <ActivityIndicator /> : null}
           <View style={styles.button}>
             <Button
-              title={probeInstalled ? 'Probe already installed' : 'Download probe'}
+              title={
+                probeInstalled
+                  ? i18n.t('ui.android-dfd-poc.probe.already.installed')
+                  : i18n.t('ui.android-dfd-poc.download.probe')
+              }
               onPress={() => void installProbe()}
               disabled={probeInstalling || probeInstalled}
             />
           </View>
           {probeInstalling ? (
             <View style={styles.button}>
-              <Button title="Cancel probe download" onPress={() => void cancelProbeInstall()} />
+              <Button
+                title={i18n.t('ui.android-dfd-poc.cancel.probe.download')}
+                onPress={() => void cancelProbeInstall()}
+              />
             </View>
           ) : null}
           <View style={styles.button}>
             <Button
-              title="Invoke installed probe"
+              title={i18n.t('ui.android-dfd-poc.invoke.installed.probe')}
               onPress={() => void invokeProbe()}
               disabled={!probeInstalled}
             />
@@ -366,33 +383,46 @@ export default function AndroidDfdPocScreen() {
         </>
       )}
 
-      <Text style={styles.sectionTitle}>Agora Chat on-demand feature</Text>
+      <Text style={styles.sectionTitle}>
+        {i18n.t('ui.android-dfd-poc.agora.chat.on.demand.feature')}
+      </Text>
       {!dfdAgoraChat ? (
-        <Text>The Agora Chat bridge is missing. Build a new Android development client.</Text>
+        <Text>{i18n.t('ui.android-dfd-poc.the.agora.chat.bridge.is.missing.build.a.new')}</Text>
       ) : (
         <>
-          <Text>Agora Chat feature installed: {chatInstalled ? 'yes' : 'no'}</Text>
+          <Text>
+            {i18n.t('ui.android-dfd-poc.agora.chat.feature.installed')}
+            {chatInstalled ? 'yes' : 'no'}
+          </Text>
           {chatInstallState ? (
             <Text>
-              Status: {chatInstallState.status}; {progressText(chatInstallState)}
+              {i18n.t('ui.android-dfd-poc.status')}
+              {chatInstallState.status}; {progressText(chatInstallState)}
             </Text>
           ) : null}
           {chatInstalling ? <ActivityIndicator /> : null}
           <View style={styles.button}>
             <Button
-              title={chatInstalled ? 'Agora Chat already installed' : 'Download Agora Chat'}
+              title={
+                chatInstalled
+                  ? i18n.t('ui.android-dfd-poc.agora.chat.already.installed')
+                  : i18n.t('ui.android-dfd-poc.download.agora.chat')
+              }
               onPress={() => void installChatFeature()}
               disabled={chatInstalling || chatInstalled}
             />
           </View>
           {chatInstalling ? (
             <View style={styles.button}>
-              <Button title="Cancel Agora Chat download" onPress={() => void cancelChatInstall()} />
+              <Button
+                title={i18n.t('ui.android-dfd-poc.cancel.agora.chat.download')}
+                onPress={() => void cancelChatInstall()}
+              />
             </View>
           ) : null}
           <View style={styles.button}>
             <Button
-              title="Get token and log in"
+              title={i18n.t('ui.android-dfd-poc.get.token.and.log.in')}
               onPress={() => void loginToChat()}
               disabled={!chatInstalled || !session || chatLoggedIn}
             />
@@ -402,25 +432,28 @@ export default function AndroidDfdPocScreen() {
               <TextInput
                 autoCapitalize="none"
                 onChangeText={setRecipientId}
-                placeholder="Agora Chat recipient user ID"
+                placeholder={i18n.t('ui.android-dfd-poc.agora.chat.recipient.user.id')}
                 style={styles.input}
                 value={recipientId}
               />
               <TextInput
                 onChangeText={setDraft}
-                placeholder="Message"
+                placeholder={i18n.t('ui.android-dfd-poc.message')}
                 style={styles.input}
                 value={draft}
               />
               <View style={styles.button}>
                 <Button
-                  title="Send Agora Chat message"
+                  title={i18n.t('ui.android-dfd-poc.send.agora.chat.message')}
                   onPress={() => void sendChatMessage()}
                   disabled={!recipientId.trim() || !draft.trim()}
                 />
               </View>
               <View style={styles.button}>
-                <Button title="Log out of Agora Chat" onPress={() => void logoutFromChat()} />
+                <Button
+                  title={i18n.t('ui.android-dfd-poc.log.out.of.agora.chat')}
+                  onPress={() => void logoutFromChat()}
+                />
               </View>
             </>
           ) : null}
@@ -430,33 +463,46 @@ export default function AndroidDfdPocScreen() {
           ))}
           {chatError ? <Text style={styles.error}>{chatError}</Text> : null}
           <Text style={styles.note}>
-            Test accounts must already exist in Agora Chat. This screen does not provision users.
+            {i18n.t('ui.android-dfd-poc.test.accounts.must.already.exist.in.agora.chat.this')}
           </Text>
         </>
       )}
 
-      <Text style={styles.sectionTitle}>Daily video and in-call chat on demand</Text>
+      <Text style={styles.sectionTitle}>
+        {i18n.t('ui.android-dfd-poc.daily.video.and.in.call.chat.on.demand')}
+      </Text>
       {!dfdDaily ? (
-        <Text>The Daily bridge is missing. Build a new Android development client.</Text>
+        <Text>{i18n.t('ui.android-dfd-poc.the.daily.bridge.is.missing.build.a.new.android')}</Text>
       ) : (
         <>
-          <Text>Daily feature installed: {dailyInstalled ? 'yes' : 'no'}</Text>
+          <Text>
+            {i18n.t('ui.android-dfd-poc.daily.feature.installed')}
+            {dailyInstalled ? 'yes' : 'no'}
+          </Text>
           {dailyInstallState ? (
             <Text>
-              Status: {dailyInstallState.status}; {progressText(dailyInstallState)}
+              {i18n.t('ui.android-dfd-poc.status')}
+              {dailyInstallState.status}; {progressText(dailyInstallState)}
             </Text>
           ) : null}
           {dailyInstalling ? <ActivityIndicator /> : null}
           <View style={styles.button}>
             <Button
-              title={dailyInstalled ? 'Daily feature already installed' : 'Download Daily feature'}
+              title={
+                dailyInstalled
+                  ? i18n.t('ui.android-dfd-poc.daily.feature.already.installed')
+                  : i18n.t('ui.android-dfd-poc.download.daily.feature')
+              }
               onPress={() => void installDailyFeature()}
               disabled={dailyInstalling || dailyInstalled}
             />
           </View>
           {dailyInstalling ? (
             <View style={styles.button}>
-              <Button title="Cancel Daily download" onPress={() => void cancelDailyInstall()} />
+              <Button
+                title={i18n.t('ui.android-dfd-poc.cancel.daily.download')}
+                onPress={() => void cancelDailyInstall()}
+              />
             </View>
           ) : null}
           <TextInput
@@ -464,29 +510,28 @@ export default function AndroidDfdPocScreen() {
             autoCorrect={false}
             keyboardType="url"
             onChangeText={setDailyRoomUrl}
-            placeholder="Public HTTPS Daily room URL"
+            placeholder={i18n.t('ui.android-dfd-poc.public.https.daily.room.url')}
             style={styles.input}
             value={dailyRoomUrl}
           />
           <View style={styles.button}>
             <Button
-              title="Open Daily video call"
+              title={i18n.t('ui.android-dfd-poc.open.daily.video.call')}
               onPress={() => void openDailyCall()}
               disabled={!dailyInstalled || !dailyRoomUrl.trim()}
             />
           </View>
           {dailyError ? <Text style={styles.error}>{dailyError}</Text> : null}
           <Text style={styles.note}>
-            Daily in-call messages are transient, limited to 4 KB, and only reach participants
-            currently in the room. This POC uses public rooms; private-room token delivery is not
-            connected to the backend.
+            {i18n.t('ui.android-dfd-poc.daily.in.call.messages.are.transient.limited.to.4')}
           </Text>
         </>
       )}
 
       <Text style={styles.note}>
-        On-demand installation requires an AAB installed through Google Play internal testing. A
-        sideloaded APK cannot validate the download flow.
+        {i18n.t(
+          'ui.android-dfd-poc.on.demand.installation.requires.an.aab.installed.through.google',
+        )}
       </Text>
     </ScrollView>
   );

@@ -16,7 +16,7 @@ export function useOpenFriendChat() {
 
   return useMutation({
     mutationFn: ({ userId }: { userId: string; name: string }) => {
-      if (!session) throw new Error('An authenticated session is required.');
+      if (!session) throw new Error(i18n.t('auth.session.required'));
       return getOrCreateConversation(session, userId, (nextSession) =>
         queryClient.setQueryData(AUTH_QUERY_KEYS.session, nextSession),
       );

@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
 
@@ -28,7 +29,7 @@ export function useFriendConnections() {
   const outgoingKey = SOCIAL_QUERY_KEYS.requests(viewerId, 'outgoing');
 
   function requireSession() {
-    if (!session) throw new Error('An authenticated session is required.');
+    if (!session) throw new Error(i18n.t('auth.session.required'));
     return session;
   }
 

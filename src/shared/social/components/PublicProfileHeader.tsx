@@ -1,3 +1,4 @@
+import { useAppLocale } from '@/shared/i18n';
 import FavouriteIcon from '@hugeicons/core-free-icons/FavouriteIcon';
 import { AppIcon } from '@/shared/components/AppIcon';
 import { Pressable, StyleSheet } from 'react-native';
@@ -21,6 +22,7 @@ export function PublicProfileHeader({
   onBack,
   onToggleFollow,
 }: PublicProfileHeaderProps) {
+  useAppLocale();
   return (
     <AppHeader
       icon="back"
@@ -46,6 +48,7 @@ export function PublicProfileHeader({
 }
 
 function HeartIcon({ filled }: { filled: boolean }) {
+  useAppLocale();
   return (
     <AppIcon icon={FavouriteIcon} color={colors.surface} fill={filled ? colors.surface : 'none'} />
   );

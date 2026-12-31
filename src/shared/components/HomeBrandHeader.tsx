@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { i18n } from '@/shared/i18n';
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { colors, elevation, radius, spacing, typography } from '@/shared/theme';
 
 export function HomeBrandHeader({ right }: { right?: ReactNode } = {}) {
+  useAppLocale();
   return (
     <View style={styles.header}>
       <Text

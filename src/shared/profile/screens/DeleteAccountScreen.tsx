@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import Delete02Icon from '@hugeicons/core-free-icons/Delete02Icon';
 import { Wallet01Icon } from '@hugeicons/core-free-icons';
 import { useState } from 'react';
@@ -16,9 +17,10 @@ import {
 import { useAccountDeletion } from '@/shared/profile/hooks/useAccountDeletion';
 import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
-const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
+const currency = () => new Intl.NumberFormat(i18n.locale, { style: 'currency', currency: 'INR' });
 
 export function DeleteAccountScreen() {
+  useAppLocale();
   const { status, submit, cancel } = useAccountDeletion();
   const [reason, setReason] = useState<AccountDeletionReason>();
   const [details, setDetails] = useState<string>();
@@ -52,10 +54,14 @@ export function DeleteAccountScreen() {
   const forfeitures = dialog
     ? [
         dialog.submission.balances.coins > 0
-          ? `${dialog.submission.balances.coins.toLocaleString('en-IN')} coins`
+          ? i18n.t('common.coins', {
+              amount: dialog.submission.balances.coins.toLocaleString(i18n.locale),
+            })
           : null,
         dialog.submission.balances.earningsPaise > 0
-          ? `${currency.format(dialog.submission.balances.earningsPaise / 100)} in earnings`
+          ? i18n.t('account.deletion.earnings', {
+              amount: currency().format(dialog.submission.balances.earningsPaise / 100),
+            })
           : null,
       ]
         .filter(Boolean)
@@ -69,33 +75,43 @@ export function DeleteAccountScreen() {
       backgroundColor={colors.background}
       contentContainerStyle={styles.content}
     >
-      <AppHeader icon="back" title="Delete account" backDisabled={busy} />
+      <AppHeader
+        icon="back"
+        title={i18n.t('ui.account.management.screen.delete.account')}
+        backDisabled={busy}
+      />
       {status.isPending ? (
         <LoadingIndicator />
       ) : !data ? (
         <View style={styles.card}>
           <Text accessibilityRole="alert" style={styles.error}>
-            Could not load deletion options.
+            {i18n.t('ui.delete.account.screen.could.not.load.deletion.options')}
           </Text>
-          <Button label="Try again" variant="outline" onPress={() => void status.refetch()} />
+          <Button
+            label={i18n.t('account.retry')}
+            variant="outline"
+            onPress={() => void status.refetch()}
+          />
         </View>
       ) : (
         <>
           {pending ? (
             <View style={styles.notice}>
               <Text accessibilityRole="header" style={styles.heading}>
-                Deletion requested
+                {i18n.t('ui.delete.account.screen.deletion.requested')}
               </Text>
               <Text style={styles.body}>
                 {needsSettlement
-                  ? 'Your account will stay open until the pending settlement is resolved.'
-                  : 'You can now finish deleting your account.'}
+                  ? i18n.t(
+                      'ui.DeleteAccountScreen.your.account.will.stay.open.until.the.pending.settlement',
+                    )
+                  : i18n.t('ui.DeleteAccountScreen.you.can.now.finish.deleting.your.account')}
               </Text>
             </View>
           ) : (
             <View accessibilityRole="radiogroup" style={styles.card}>
               <Text accessibilityRole="header" style={styles.heading}>
-                Why do you want to delete your account?
+                {i18n.t('ui.delete.account.screen.why.do.you.want.to.delete.your.account')}
               </Text>
               {deletionReasons.map((option) => {
                 const checked = selected === option.value;
@@ -119,10 +135,12 @@ export function DeleteAccountScreen() {
           )}
           {selected === 'other' && (
             <View style={[styles.card, styles.reasonCard]}>
-              <Text style={styles.reasonLabel}>Tell us what happened</Text>
+              <Text style={styles.reasonLabel}>
+                {i18n.t('ui.delete.account.screen.tell.us.what.happened')}
+              </Text>
               <TextInput
-                accessibilityLabel="Tell us what happened"
-                placeholder="Describe your issue"
+                accessibilityLabel={i18n.t('ui.delete.account.screen.tell.us.what.happened')}
+                placeholder={i18n.t('ui.delete.account.screen.describe.your.issue')}
                 placeholderTextColor={colors.textSecondary}
                 value={reasonDetails}
                 onChangeText={setDetails}
@@ -131,18 +149,23 @@ export function DeleteAccountScreen() {
                 maxLength={500}
                 style={styles.details}
               />
-              <Text style={styles.body}>At least 20 characters · {detailLength}/500</Text>
+              <Text style={styles.body}>
+                {i18n.t('ui.delete.account.screen.at.least.20.characters')}
+                {detailLength}/500
+              </Text>
             </View>
           )}
           {needsSettlement ? (
             <View style={styles.card}>
               <Text style={styles.body}>
                 {data.paymentPending
-                  ? 'A payment or refund is pending. Check its status before deleting your account.'
-                  : 'Your earnings balance requires review before you can delete your account.'}
+                  ? i18n.t('ui.DeleteAccountScreen.a.payment.or.refund.is.pending.check.its.status')
+                  : i18n.t(
+                      'ui.DeleteAccountScreen.your.earnings.balance.requires.review.before.you.can.delete',
+                    )}
               </Text>
               <Button
-                label="Check status"
+                label={i18n.t('ui.delete.account.screen.check.status')}
                 variant="outline"
                 isLoading={status.isRefetching}
                 disabled={busy}
@@ -151,7 +174,7 @@ export function DeleteAccountScreen() {
             </View>
           ) : (
             <Button
-              label="Delete"
+              label={i18n.t('ui.delete.account.screen.delete')}
               disabled={!canDelete}
               onPress={beginDeletion}
               style={canDelete ? styles.deleteButton : undefined}
@@ -159,7 +182,7 @@ export function DeleteAccountScreen() {
           )}
           {pending && (
             <Button
-              label="Cancel deletion request"
+              label={i18n.t('ui.delete.account.screen.cancel.deletion.request')}
               variant="outline"
               isLoading={cancel.isPending}
               disabled={busy}
@@ -168,7 +191,7 @@ export function DeleteAccountScreen() {
           )}
           {(submit.isError || cancel.isError) && (
             <Text accessibilityRole="alert" style={styles.error}>
-              Could not update your deletion request. Try again.
+              {i18n.t('ui.delete.account.screen.could.not.update.your.deletion.request.try.again')}
             </Text>
           )}
           <AlertModal
@@ -179,16 +202,28 @@ export function DeleteAccountScreen() {
                     destructive: true,
                     title:
                       dialog.step === 'balance'
-                        ? 'You’ll lose your remaining balance'
-                        : 'Permanently delete your account?',
+                        ? i18n.t('ui.delete.account.screen.you.ll.lose.your.remaining.balance')
+                        : i18n.t('ui.delete.account.screen.permanently.delete.your.account'),
                     description:
                       dialog.step === 'balance'
-                        ? `You’ll lose ${forfeitures} when your account is deleted. You won’t be able to recover this balance.`
-                        : 'Your profile and sign-in access will be removed. Past messages remain visible to their recipients, and payment records are retained.',
+                        ? i18n.t(
+                            'ui.delete.account.screen.you.ll.lose.forfeitures.when.your.account.is.deleted',
+                            { forfeitures: String(forfeitures) },
+                          )
+                        : i18n.t(
+                            'ui.delete.account.screen.your.profile.and.sign.in.access.will.be.removed',
+                          ),
                     actions: [
-                      { text: 'Cancel', style: 'cancel', onPress: () => setDialog(null) },
                       {
-                        text: dialog.step === 'balance' ? 'Continue' : 'Delete',
+                        text: i18n.t('publicProfile.cancel'),
+                        style: 'cancel',
+                        onPress: () => setDialog(null),
+                      },
+                      {
+                        text:
+                          dialog.step === 'balance'
+                            ? i18n.t('auth.gender.continue')
+                            : i18n.t('ui.delete.account.screen.delete'),
                         onPress: () => {
                           if (dialog.step === 'balance') {
                             setDialog({ ...dialog, step: 'confirm' });

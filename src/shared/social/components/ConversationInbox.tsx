@@ -17,7 +17,7 @@ import { CallGlyph } from '@/shared/calls/components/CallGlyph';
 import { Button } from '@/shared/components/Button';
 import { AppIcon } from '@/shared/components/AppIcon';
 import { IconBubble } from '@/shared/components/IconBubble';
-import { i18n } from '@/shared/i18n';
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { useConversationInbox } from '@/shared/social/hooks/useConversationInbox';
 import type { InboxConversation } from '@/shared/social/api/chatApi';
 import { DirectoryPortrait } from '@/shared/social/components/DirectoryPortrait';
@@ -34,8 +34,8 @@ function activityLabel(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
   return date.toDateString() === new Date().toDateString()
-    ? date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
-    : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    ? date.toLocaleTimeString(i18n.locale, { hour: 'numeric', minute: '2-digit' })
+    : date.toLocaleDateString(i18n.locale, { month: 'short', day: 'numeric' });
 }
 
 function conversationTitle(item: InboxConversation) {
@@ -51,6 +51,7 @@ export function ConversationInbox({
   search: string;
   compactUnread?: boolean;
 }) {
+  useAppLocale();
   const router = useRouter();
   const [menuTarget, setMenuTarget] = useState<ConversationListMenuTarget | null>(null);
   const [pullRefreshing, setPullRefreshing] = useState(false);

@@ -1,3 +1,4 @@
+import { useAppLocale } from '@/shared/i18n';
 import { useLayoutEffect, useRef, useState, type ComponentRef } from 'react';
 import { Platform, StyleSheet, TextInput, View } from 'react-native';
 
@@ -9,6 +10,7 @@ import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 type OtpInputProps = { value: string; onChange: (value: string) => void };
 
 export function OtpInput({ value, onChange }: OtpInputProps) {
+  useAppLocale();
   const inputs = useRef<(ComponentRef<typeof TextInput> | null)[]>([]);
   const pendingFocus = useRef<number | null>(null);
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null);

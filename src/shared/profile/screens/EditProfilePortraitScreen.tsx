@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -33,9 +34,24 @@ import { DirectoryPortrait } from '@/shared/social/components/DirectoryPortrait'
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
 const modes = [
-  { id: 'photo', label: 'Custom photo' },
-  { id: 'avatar', label: 'Custom avatar' },
-  { id: 'default', label: 'KANYA default' },
+  {
+    id: 'photo',
+    get label() {
+      return i18n.t('ui.edit.profile.portrait.screen.custom.photo');
+    },
+  },
+  {
+    id: 'avatar',
+    get label() {
+      return i18n.t('ui.edit.profile.portrait.screen.custom.avatar');
+    },
+  },
+  {
+    id: 'default',
+    get label() {
+      return i18n.t('ui.edit.profile.portrait.screen.kanya.default');
+    },
+  },
 ] as const;
 
 async function pickPhoto(
@@ -45,12 +61,21 @@ async function pickPhoto(
   if (camera) {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
     if (!permission.granted) {
-      showAlert('Camera access needed', 'You can still choose a photo from your gallery.', [
-        { text: 'Cancel', style: 'cancel' },
-        ...(permission.canAskAgain
-          ? []
-          : [{ text: 'Open Settings', onPress: () => void Linking.openSettings() }]),
-      ]);
+      showAlert(
+        i18n.t('ui.edit.profile.portrait.screen.camera.access.needed'),
+        i18n.t('ui.edit.profile.portrait.screen.you.can.still.choose.a.photo.from.your.gallery'),
+        [
+          { text: i18n.t('publicProfile.cancel'), style: 'cancel' },
+          ...(permission.canAskAgain
+            ? []
+            : [
+                {
+                  text: i18n.t('ui.edit.profile.portrait.screen.open.settings'),
+                  onPress: () => void Linking.openSettings(),
+                },
+              ]),
+        ],
+      );
       return null;
     }
   }
@@ -73,6 +98,7 @@ async function pickPhoto(
 }
 
 export function EditProfilePortraitScreen() {
+  useAppLocale();
   const router = useRouter();
   const { userId, profile, save } = useProfilePortrait();
 
@@ -83,11 +109,15 @@ export function EditProfilePortraitScreen() {
       <Screen variant="full">
         <Text accessibilityRole="alert">
           {throttled
-            ? 'Too many profile requests. Wait a moment and try again.'
-            : 'Could not load your profile.'}
+            ? i18n.t('ui.EditProfilePortraitScreen.too.many.profile.requests.wait.a.moment.and.try')
+            : i18n.t('ui.EditProfilePortraitScreen.could.not.load.your.profile')}
         </Text>
-        <Button label="Try again" onPress={() => void profile.refetch()} />
-        <AppHeader icon="back" title="Edit profile" onBack={() => router.back()} />
+        <Button label={i18n.t('account.retry')} onPress={() => void profile.refetch()} />
+        <AppHeader
+          icon="back"
+          title={i18n.t('ui.edit.profile.portrait.screen.edit.profile')}
+          onBack={() => router.back()}
+        />
       </Screen>
     );
   }
@@ -122,6 +152,7 @@ function PortraitForm({
   onBack: () => void;
   onSave: (update: ProfilePortraitUpdate, photoUri: string | null) => void;
 }) {
+  useAppLocale();
   const showAlert = useAppAlert();
   const [mode, setMode] = useState<PortraitMode>(initial.mode);
   const [username, setUsername] = useState(initial.username ?? '');
@@ -207,11 +238,14 @@ function PortraitForm({
       return;
     }
     showAlert(
-      'Confirm phone number',
-      `You entered ${phoneNumber.trim()}. This phone number cannot be changed after you save it.`,
+      i18n.t('ui.edit.profile.portrait.screen.confirm.phone.number'),
+      i18n.t(
+        'ui.edit.profile.portrait.screen.you.entered.value1.this.phone.number.cannot.be.changed',
+        { value1: String(phoneNumber.trim()) },
+      ),
       [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Okay', onPress: save },
+        { text: i18n.t('publicProfile.cancel'), style: 'cancel' },
+        { text: i18n.t('ui.confirmation.modal.okay'), onPress: save },
       ],
     );
   }
@@ -228,7 +262,11 @@ function PortraitForm({
             </Text>
           )}
           <Button
-            label={isSaving ? 'Saving…' : 'Save profile'}
+            label={
+              isSaving
+                ? i18n.t('auth.gender.saving')
+                : i18n.t('ui.edit.profile.portrait.screen.save.profile')
+            }
             disabled={!canSave}
             onPress={submit}
           />
@@ -238,7 +276,7 @@ function PortraitForm({
       <View style={styles.content}>
         <AppHeader
           icon="back"
-          title="Edit profile"
+          title={i18n.t('ui.edit.profile.portrait.screen.edit.profile')}
           backDisabled={isSaving}
           onBack={onBack}
           style={styles.header}
@@ -300,7 +338,7 @@ function PortraitForm({
             />
           ))}
         <TextField
-          label="Username"
+          label={i18n.t('client.profile.username')}
           value={username}
           maxLength={15}
           autoCapitalize="none"
@@ -310,19 +348,21 @@ function PortraitForm({
         />
         {!usernameValid && (
           <Text accessibilityRole="alert" style={styles.error}>
-            Use 4–10 letters, numbers, or underscores.
+            {i18n.t('ui.edit.profile.portrait.screen.use.4.10.letters.numbers.or.underscores')}
           </Text>
         )}
         <TextField
-          label="Display name"
+          label={i18n.t('ui.edit.profile.portrait.screen.display.name')}
           value={displayName}
           maxLength={100}
           editable={!isSaving}
           onChangeText={setDisplayName}
-          helper="Shown on your public profile when a username is unavailable."
+          helper={i18n.t(
+            'ui.edit.profile.portrait.screen.shown.on.your.public.profile.when.a.username.is',
+          )}
         />
         <TextField
-          label="Full name"
+          label={i18n.t('ui.edit.profile.portrait.screen.full.name')}
           value={fullName}
           maxLength={150}
           autoCapitalize="words"
@@ -331,23 +371,27 @@ function PortraitForm({
         />
         {!initial.phoneNumber ? (
           <TextField
-            label="Phone number"
+            label={i18n.t('ui.edit.profile.portrait.screen.phone.number')}
             value={phoneNumber}
             keyboardType="phone-pad"
             autoCapitalize="none"
             editable={!isSaving}
             onChangeText={setPhoneNumber}
-            helper="Optional. Include country code, for example +919876543210. It cannot be edited later."
+            helper={i18n.t(
+              'ui.edit.profile.portrait.screen.optional.include.country.code.for.example.919876543210.it.cannot',
+            )}
           />
         ) : null}
         {!phoneValid && (
           <Text accessibilityRole="alert" style={styles.error}>
-            Enter a valid phone number with its country code.
+            {i18n.t(
+              'ui.edit.profile.portrait.screen.enter.a.valid.phone.number.with.its.country.code',
+            )}
           </Text>
         )}
         <ProfileDateField value={dateOfBirth} disabled={isSaving} onChange={setDateOfBirth} />
         <TextField
-          label="Bio"
+          label={i18n.t('ui.edit.profile.portrait.screen.bio')}
           value={bio}
           maxLength={500}
           multiline
@@ -355,8 +399,10 @@ function PortraitForm({
           onChangeText={setBio}
         />
         <ProfileLanguageField
-          title="Languages spoken"
-          helper="Choose every language you can use for conversations."
+          title={i18n.t('ui.edit.profile.portrait.screen.languages.spoken')}
+          helper={i18n.t(
+            'ui.edit.profile.portrait.screen.choose.every.language.you.can.use.for.conversations',
+          )}
           languages={initial.availableLanguages}
           selectedIds={spokenLanguageIds}
           multiple
@@ -370,34 +416,38 @@ function PortraitForm({
           }
         />
         <View style={styles.lockedFields}>
-          <Text style={styles.lockedFieldsTitle}>Account details</Text>
+          <Text style={styles.lockedFieldsTitle}>
+            {i18n.t('ui.edit.profile.portrait.screen.account.details')}
+          </Text>
           <TextField
-            label="Email"
-            value={initial.email ?? 'Not provided'}
+            label={i18n.t('ui.edit.profile.portrait.screen.email')}
+            value={initial.email ?? i18n.t('client.profile.notProvided')}
             editable={false}
             locked
-            helper="Email cannot be changed."
+            helper={i18n.t('ui.edit.profile.portrait.screen.email.cannot.be.changed')}
           />
           <TextField
-            label="Gender"
-            value={initial.gender ?? 'Not provided'}
+            label={i18n.t('client.profile.gender')}
+            value={initial.gender ?? i18n.t('client.profile.notProvided')}
             editable={false}
             locked
-            helper="Gender cannot be changed."
+            helper={i18n.t('ui.edit.profile.portrait.screen.gender.cannot.be.changed')}
           />
           {initial.phoneNumber ? (
             <TextField
-              label="Phone number"
+              label={i18n.t('ui.edit.profile.portrait.screen.phone.number')}
               value={initial.phoneNumber}
               editable={false}
               locked
-              helper="Phone number cannot be changed after it is added."
+              helper={i18n.t(
+                'ui.edit.profile.portrait.screen.phone.number.cannot.be.changed.after.it.is.added',
+              )}
             />
           ) : null}
         </View>
         {pickError && (
           <Text accessibilityRole="alert" style={styles.error}>
-            Could not open that photo. Try another image.
+            {i18n.t('ui.edit.profile.portrait.screen.could.not.open.that.photo.try.another.image')}
           </Text>
         )}
       </View>
@@ -408,29 +458,38 @@ function PortraitForm({
 function profileSaveError(error: Error): string {
   if (error instanceof ApiRequestError) {
     if (error.code === 'network_error')
-      return 'Could not reach the server. Check your connection and try again.';
-    if (error.status === 413) return 'This photo is too large. Choose a smaller image.';
-    if (error.status === 429) return 'Too many profile updates. Try again later.';
-    if (error.status === 503) return 'Photo uploads are temporarily unavailable.';
+      return i18n.t(
+        'ui.EditProfilePortraitScreen.could.not.reach.the.server.check.your.connection.and',
+      );
+    if (error.status === 413)
+      return i18n.t('ui.EditProfilePortraitScreen.this.photo.is.too.large.choose.a.smaller.image');
+    if (error.status === 429)
+      return i18n.t('ui.EditProfilePortraitScreen.too.many.profile.updates.try.again.later');
+    if (error.status === 503)
+      return i18n.t('ui.EditProfilePortraitScreen.photo.uploads.are.temporarily.unavailable');
     if (error.status === 400) {
       const details = error.details;
       if (details !== undefined && isJsonRecord(details) && 'user_name' in details) {
-        return 'This username is already taken.';
+        return i18n.t('ui.EditProfilePortraitScreen.this.username.is.already.taken');
       }
       if (details !== undefined && isJsonRecord(details) && 'phone_number' in details) {
-        return 'This phone number is invalid, already in use, or cannot be changed.';
+        return i18n.t(
+          'ui.EditProfilePortraitScreen.this.phone.number.is.invalid.already.in.use.or',
+        );
       }
       if (details !== undefined && isJsonRecord(details) && 'date_of_birth' in details) {
-        return 'Enter a valid date of birth.';
+        return i18n.t('ui.EditProfilePortraitScreen.enter.a.valid.date.of.birth');
       }
       if (details !== undefined && isJsonRecord(details)) {
         const photoErrors = details.photo;
         if (Array.isArray(photoErrors) && typeof photoErrors[0] === 'string') return photoErrors[0];
       }
-      return 'Check your photo or avatar choices and try again.';
+      return i18n.t(
+        'ui.EditProfilePortraitScreen.check.your.photo.or.avatar.choices.and.try.again',
+      );
     }
   }
-  return 'Could not save your profile. Try again.';
+  return i18n.t('ui.EditProfilePortraitScreen.could.not.save.your.profile.try.again');
 }
 
 function Choice({
@@ -444,6 +503,7 @@ function Choice({
   disabled: boolean;
   onPress: () => void;
 }) {
+  useAppLocale();
   return (
     <Pressable
       accessibilityRole="button"

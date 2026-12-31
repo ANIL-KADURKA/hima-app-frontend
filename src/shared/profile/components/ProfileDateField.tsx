@@ -1,25 +1,10 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import Calendar03Icon from '@hugeicons/core-free-icons/Calendar03Icon';
 import { AppIcon } from '@/shared/components/AppIcon';
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
-
-const weekDays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
-const months = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
 
 function parseDate(value: string): Date | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -57,6 +42,7 @@ export function ProfileDateField({
   disabled: boolean;
   onChange: (value: string) => void;
 }) {
+  useAppLocale();
   const [visible, setVisible] = useState(false);
   const [visibleMonth, setVisibleMonth] = useState(() => initialCalendarDate(value));
   const selectedDate = parseDate(value);
@@ -75,6 +61,11 @@ export function ProfileDateField({
     setVisibleMonth((current) => new Date(current.getFullYear() + offset, current.getMonth(), 1));
   }
 
+  const weekdayFormat = new Intl.DateTimeFormat(i18n.locale, { weekday: 'short' });
+  const weekDays = [0, 1, 2, 3, 4, 5, 6].map((day) =>
+    weekdayFormat.format(new Date(2024, 0, 7 + day)),
+  );
+  const monthName = new Intl.DateTimeFormat(i18n.locale, { month: 'long' }).format(visibleMonth);
   const firstDay = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1).getDay();
   const daysInMonth = new Date(
     visibleMonth.getFullYear(),
@@ -88,16 +79,18 @@ export function ProfileDateField({
 
   return (
     <View style={styles.field}>
-      <Text style={styles.label}>Date of birth</Text>
+      <Text style={styles.label}>{i18n.t('ui.profile.date.field.date.of.birth')}</Text>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Choose date of birth"
+        accessibilityLabel={i18n.t('ui.profile.date.field.choose.date.of.birth')}
         accessibilityState={{ disabled }}
         disabled={disabled}
         onPress={openCalendar}
         style={({ pressed }) => [styles.input, pressed && styles.pressed]}
       >
-        <Text style={[styles.value, !value && styles.placeholder]}>{value || 'Choose date'}</Text>
+        <Text style={[styles.value, !value && styles.placeholder]}>
+          {value || i18n.t('profile.chooseDate')}
+        </Text>
         <CalendarIcon />
       </Pressable>
 
@@ -109,20 +102,36 @@ export function ProfileDateField({
       >
         <View style={styles.overlay}>
           <Pressable
-            accessibilityLabel="Close calendar"
+            accessibilityLabel={i18n.t('ui.profile.date.field.close.calendar')}
             onPress={() => setVisible(false)}
             style={StyleSheet.absoluteFill}
           />
           <View style={styles.calendar}>
             <View style={styles.yearRow}>
-              <CalendarArrow label="Previous year" symbol="‹‹" onPress={() => changeYear(-1)} />
+              <CalendarArrow
+                label={i18n.t('ui.profile.date.field.previous.year')}
+                symbol="‹‹"
+                onPress={() => changeYear(-1)}
+              />
               <Text style={styles.year}>{visibleMonth.getFullYear()}</Text>
-              <CalendarArrow label="Next year" symbol="››" onPress={() => changeYear(1)} />
+              <CalendarArrow
+                label={i18n.t('ui.profile.date.field.next.year')}
+                symbol="››"
+                onPress={() => changeYear(1)}
+              />
             </View>
             <View style={styles.monthRow}>
-              <CalendarArrow label="Previous month" symbol="‹" onPress={() => changeMonth(-1)} />
-              <Text style={styles.month}>{months[visibleMonth.getMonth()]}</Text>
-              <CalendarArrow label="Next month" symbol="›" onPress={() => changeMonth(1)} />
+              <CalendarArrow
+                label={i18n.t('ui.profile.date.field.previous.month')}
+                symbol="‹"
+                onPress={() => changeMonth(-1)}
+              />
+              <Text style={styles.month}>{monthName}</Text>
+              <CalendarArrow
+                label={i18n.t('ui.profile.date.field.next.month')}
+                symbol="›"
+                onPress={() => changeMonth(1)}
+              />
             </View>
             <View style={styles.weekRow}>
               {weekDays.map((day) => (
@@ -175,7 +184,7 @@ export function ProfileDateField({
                   }}
                   style={styles.action}
                 >
-                  <Text style={styles.clear}>Clear</Text>
+                  <Text style={styles.clear}>{i18n.t('ui.profile.date.field.clear')}</Text>
                 </Pressable>
               ) : null}
               <Pressable
@@ -183,7 +192,7 @@ export function ProfileDateField({
                 onPress={() => setVisible(false)}
                 style={styles.action}
               >
-                <Text style={styles.cancel}>Cancel</Text>
+                <Text style={styles.cancel}>{i18n.t('publicProfile.cancel')}</Text>
               </Pressable>
             </View>
           </View>
@@ -202,6 +211,7 @@ function CalendarArrow({
   symbol: string;
   onPress: () => void;
 }) {
+  useAppLocale();
   return (
     <Pressable
       accessibilityRole="button"
@@ -215,6 +225,7 @@ function CalendarArrow({
 }
 
 function CalendarIcon() {
+  useAppLocale();
   return <AppIcon icon={Calendar03Icon} size={22} color={colors.primary} />;
 }
 

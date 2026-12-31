@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,17 +21,20 @@ export function PurchaseReceiptModal({
   purchase: CoinPurchase | null;
   onClose: () => void;
 }) {
+  useAppLocale();
   if (!purchase) return null;
   return <PurchaseReceipt key={purchase.id} purchase={purchase} onClose={onClose} />;
 }
 
 function PurchaseReceipt({ purchase, onClose }: { purchase: CoinPurchase; onClose: () => void }) {
+  useAppLocale();
   const { alert, showAlert, dismissAlert } = useAlertDialog();
   const receiptRef = useRef<ComponentRef<typeof View>>(null);
   const [action, setAction] = useState<'download' | 'share' | null>(null);
 
   async function captureReceipt(): Promise<string> {
-    if (!receiptRef.current) throw new Error('Receipt is not ready yet.');
+    if (!receiptRef.current)
+      throw new Error(i18n.t('ui.purchase.receipt.modal.receipt.is.not.ready.yet'));
     return captureRef(receiptRef, { format: 'png', quality: 1, result: 'tmpfile' });
   }
 
@@ -40,19 +44,31 @@ function PurchaseReceipt({ purchase, onClose }: { purchase: CoinPurchase; onClos
       const uri = await captureReceipt();
       if (kind === 'download') {
         const permission = await MediaLibrary.requestPermissionsAsync();
-        if (!permission.granted) throw new Error('Allow photo access to save the receipt image.');
+        if (!permission.granted)
+          throw new Error(
+            i18n.t('ui.purchase.receipt.modal.allow.photo.access.to.save.the.receipt.image'),
+          );
         await MediaLibrary.saveToLibraryAsync(uri);
-        showAlert('Receipt saved', 'The receipt image was saved to your gallery.');
+        showAlert(
+          i18n.t('ui.purchase.receipt.modal.receipt.saved'),
+          i18n.t('ui.purchase.receipt.modal.the.receipt.image.was.saved.to.your.gallery'),
+        );
       } else {
-        if (!(await Sharing.isAvailableAsync())) throw new Error('Sharing is unavailable.');
+        if (!(await Sharing.isAvailableAsync()))
+          throw new Error(i18n.t('ui.purchase.receipt.modal.sharing.is.unavailable'));
         await Sharing.shareAsync(uri, {
-          dialogTitle: `Share KANYA receipt ${purchase.receiptNumber}`,
+          dialogTitle: i18n.t('ui.purchase.receipt.modal.share.kanya.receipt.receiptnumber', {
+            receiptNumber: String(purchase.receiptNumber),
+          }),
           mimeType: 'image/png',
           UTI: 'public.png',
         });
       }
     } catch (error) {
-      showAlert('Receipt unavailable', error instanceof Error ? error.message : 'Try again.');
+      showAlert(
+        i18n.t('ui.purchase.receipt.modal.receipt.unavailable'),
+        error instanceof Error ? error.message : i18n.t('ui.purchase.receipt.modal.try.again'),
+      );
     } finally {
       setAction(null);
     }
@@ -63,14 +79,14 @@ function PurchaseReceipt({ purchase, onClose }: { purchase: CoinPurchase; onClos
       <SafeAreaView style={styles.safeArea}>
         <View style={styles.header}>
           <Pressable
-            accessibilityLabel="Close transaction details"
+            accessibilityLabel={i18n.t('ui.purchase.receipt.modal.close.transaction.details')}
             onPress={onClose}
             style={styles.back}
           >
             <AppBackIcon color={colors.secondary} size={26} />
           </Pressable>
           <Text accessibilityRole="header" style={styles.title}>
-            Transaction Details
+            {i18n.t('ui.purchase.receipt.modal.transaction.details')}
           </Text>
           <View style={styles.spacer} />
         </View>
@@ -81,14 +97,14 @@ function PurchaseReceipt({ purchase, onClose }: { purchase: CoinPurchase; onClos
         </ScrollView>
         <View style={styles.actions}>
           <Button
-            label="Download Receipt"
+            label={i18n.t('ui.purchase.receipt.modal.download.receipt')}
             variant="outline"
             isLoading={action === 'download'}
             onPress={() => void runAction('download')}
             style={styles.actionButton}
           />
           <Button
-            label="Share"
+            label={i18n.t('ui.purchase.receipt.modal.share')}
             isLoading={action === 'share'}
             onPress={() => void runAction('share')}
             style={styles.actionButton}

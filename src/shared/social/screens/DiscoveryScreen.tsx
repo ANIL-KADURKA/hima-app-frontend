@@ -13,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { APP_ROUTES } from '@/routes';
 import { CallGlyph } from '@/shared/calls/components/CallGlyph';
-import { i18n } from '@/shared/i18n';
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { useConversationInbox } from '@/shared/social/hooks/useConversationInbox';
 import { useConfirmFriendRequest } from '@/shared/social/hooks/useConfirmFriendRequest';
 import { useOpenFriendChat } from '@/shared/social/hooks/useOpenFriendChat';
@@ -31,6 +31,7 @@ import { getDirectorySearchText, type DiscoveryFilter } from '@/shared/social/ut
 import { colors, elevation, radius, spacing, typography } from '@/shared/theme';
 
 export function DiscoveryScreen() {
+  useAppLocale();
   const router = useRouter();
   const openChat = useOpenFriendChat();
   const confirmRequest = useConfirmFriendRequest();

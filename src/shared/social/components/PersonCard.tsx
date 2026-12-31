@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type PressableProps } from 'react-native';
 
@@ -25,10 +26,11 @@ export function PersonCard({
   accessibilityLabel?: string;
   previewed?: boolean;
 }) {
+  useAppLocale();
   const displayName = getContactDisplayName(user);
   const identityLabel = accessibilityLabel
     ? `${accessibilityLabel}, ${displayName}`
-    : `View profile of ${displayName}`;
+    : i18n.t('social.home.viewProfile', { name: displayName });
   const identity = (
     <>
       <ContactPortrait user={user} compact />

@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -7,6 +8,7 @@ import { floatingTabOptions } from '@/shared/navigation/floatingTabs';
 import { colors } from '@/shared/theme';
 
 export default function CreatorTabsLayout() {
+  useAppLocale();
   const { bottom } = useSafeAreaInsets();
   const { unreadChats } = useConversationInbox();
 
@@ -15,7 +17,7 @@ export default function CreatorTabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
+          title: i18n.t('client.tabs.home'),
           tabBarIcon: ({ color, size, focused }) => (
             <ClientTabBarIcon name="home" color={color} size={size} focused={focused} />
           ),
@@ -24,7 +26,7 @@ export default function CreatorTabsLayout() {
       <Tabs.Screen
         name="recent"
         options={{
-          title: 'Recent',
+          title: i18n.t('client.tabs.recent'),
           tabBarIcon: ({ color, size, focused }) => (
             <ClientTabBarIcon name="recent" color={color} size={size} focused={focused} />
           ),
@@ -33,7 +35,7 @@ export default function CreatorTabsLayout() {
       <Tabs.Screen
         name="friends"
         options={{
-          title: 'Friends',
+          title: i18n.t('social.friends.friends'),
           tabBarBadge: unreadChats > 0 ? (unreadChats > 99 ? '99+' : unreadChats) : undefined,
           tabBarBadgeStyle: { backgroundColor: colors.primaryDark, color: colors.surface },
           tabBarIcon: ({ color, size, focused }) => (
@@ -44,7 +46,7 @@ export default function CreatorTabsLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profile',
+          title: i18n.t('client.profile.title'),
           tabBarIcon: ({ color, size, focused }) => (
             <ClientTabBarIcon name="profile" color={color} size={size} focused={focused} />
           ),

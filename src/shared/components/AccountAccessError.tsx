@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/shared/components/Button';
 import { Screen } from '@/shared/components/Screen';
-import { i18n } from '@/shared/i18n';
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { colors, spacing, typography } from '@/shared/theme';
 
 type AccountAccessErrorProps = {
@@ -16,6 +16,7 @@ export function AccountAccessError({
   onRetry,
   isRetrying = false,
 }: AccountAccessErrorProps) {
+  useAppLocale();
   return (
     <Screen>
       <View style={styles.content}>

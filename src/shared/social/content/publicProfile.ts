@@ -1,42 +1,118 @@
 import { i18n } from '@/shared/i18n';
 
 export const publicProfileContent = {
-  languages: i18n.t('publicProfile.languages'),
-  interests: i18n.t('publicProfile.interests'),
-  about: i18n.t('publicProfile.about'),
-  noLanguages: i18n.t('publicProfile.noLanguages'),
-  noInterests: i18n.t('publicProfile.noInterests'),
-  noBio: i18n.t('publicProfile.noBio'),
-  notes: i18n.t('publicProfile.notes'),
-  private: i18n.t('publicProfile.private'),
-  notesHint: i18n.t('publicProfile.notesHint'),
-  notePrompt: i18n.t('publicProfile.notePrompt'),
-  addNote: i18n.t('publicProfile.addNote'),
-  editNote: i18n.t('publicProfile.editNote'),
-  saveNote: i18n.t('publicProfile.saveNote'),
-  cancel: i18n.t('publicProfile.cancel'),
-  notePlaceholder: i18n.t('publicProfile.notePlaceholder'),
-  noteSaveFailed: i18n.t('publicProfile.noteSaveFailed'),
-  noteLoadFailed: i18n.t('publicProfile.noteLoadFailed'),
-  notifyTitle: i18n.t('publicProfile.notifyTitle'),
-  notifyDescription: i18n.t('publicProfile.notifyDescription'),
-  enableNotifications: i18n.t('publicProfile.enableNotifications'),
-  report: i18n.t('publicProfile.report'),
-  block: i18n.t('publicProfile.block'),
-  blockDescription: i18n.t('publicProfile.blockDescription'),
-  requestSent: i18n.t('publicProfile.requestSent'),
-  sendRequest: i18n.t('publicProfile.sendRequest'),
-  cancelRequest: i18n.t('publicProfile.cancelRequest'),
-  acceptRequest: i18n.t('publicProfile.acceptRequest'),
-  startChat: i18n.t('publicProfile.startChat'),
-  loadFailed: i18n.t('publicProfile.loadFailed'),
-  statusLoadFailed: i18n.t('publicProfile.statusLoadFailed'),
-  retry: i18n.t('publicProfile.retry'),
-  unavailableTitle: i18n.t('publicProfile.unavailableTitle'),
-  unavailable: i18n.t('publicProfile.unavailable'),
-  followFailed: i18n.t('publicProfile.followFailed'),
-  requestFailed: i18n.t('publicProfile.requestFailed'),
-  back: i18n.t('publicProfile.back'),
-  follow: i18n.t('publicProfile.follow'),
-  unfollow: i18n.t('publicProfile.unfollow'),
+  get languages() {
+    return i18n.t('publicProfile.languages');
+  },
+  get interests() {
+    return i18n.t('publicProfile.interests');
+  },
+  get about() {
+    return i18n.t('publicProfile.about');
+  },
+  get noLanguages() {
+    return i18n.t('publicProfile.noLanguages');
+  },
+  get noInterests() {
+    return i18n.t('publicProfile.noInterests');
+  },
+  get noBio() {
+    return i18n.t('publicProfile.noBio');
+  },
+  get notes() {
+    return i18n.t('publicProfile.notes');
+  },
+  get private() {
+    return i18n.t('publicProfile.private');
+  },
+  get notesHint() {
+    return i18n.t('publicProfile.notesHint');
+  },
+  get notePrompt() {
+    return i18n.t('publicProfile.notePrompt');
+  },
+  get addNote() {
+    return i18n.t('publicProfile.addNote');
+  },
+  get editNote() {
+    return i18n.t('publicProfile.editNote');
+  },
+  get saveNote() {
+    return i18n.t('publicProfile.saveNote');
+  },
+  get cancel() {
+    return i18n.t('publicProfile.cancel');
+  },
+  get notePlaceholder() {
+    return i18n.t('publicProfile.notePlaceholder');
+  },
+  get noteSaveFailed() {
+    return i18n.t('publicProfile.noteSaveFailed');
+  },
+  get noteLoadFailed() {
+    return i18n.t('publicProfile.noteLoadFailed');
+  },
+  get notifyTitle() {
+    return i18n.t('publicProfile.notifyTitle');
+  },
+  get notifyDescription() {
+    return i18n.t('publicProfile.notifyDescription');
+  },
+  get enableNotifications() {
+    return i18n.t('publicProfile.enableNotifications');
+  },
+  get report() {
+    return i18n.t('publicProfile.report');
+  },
+  get block() {
+    return i18n.t('publicProfile.block');
+  },
+  get blockDescription() {
+    return i18n.t('publicProfile.blockDescription');
+  },
+  get requestSent() {
+    return i18n.t('publicProfile.requestSent');
+  },
+  get sendRequest() {
+    return i18n.t('publicProfile.sendRequest');
+  },
+  get cancelRequest() {
+    return i18n.t('publicProfile.cancelRequest');
+  },
+  get acceptRequest() {
+    return i18n.t('publicProfile.acceptRequest');
+  },
+  get startChat() {
+    return i18n.t('publicProfile.startChat');
+  },
+  get loadFailed() {
+    return i18n.t('publicProfile.loadFailed');
+  },
+  get statusLoadFailed() {
+    return i18n.t('publicProfile.statusLoadFailed');
+  },
+  get retry() {
+    return i18n.t('publicProfile.retry');
+  },
+  get unavailableTitle() {
+    return i18n.t('publicProfile.unavailableTitle');
+  },
+  get unavailable() {
+    return i18n.t('publicProfile.unavailable');
+  },
+  get followFailed() {
+    return i18n.t('publicProfile.followFailed');
+  },
+  get requestFailed() {
+    return i18n.t('publicProfile.requestFailed');
+  },
+  get back() {
+    return i18n.t('publicProfile.back');
+  },
+  get follow() {
+    return i18n.t('publicProfile.follow');
+  },
+  get unfollow() {
+    return i18n.t('publicProfile.unfollow');
+  },
 } as const;

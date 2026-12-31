@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import {
@@ -38,10 +39,11 @@ const tiers = [
 
 function joinedLabel(joinedAt: string) {
   const minutes = Math.max(0, Math.floor((Date.now() - Date.parse(joinedAt)) / 60_000));
-  if (minutes < 1) return 'Just now';
-  if (minutes < 60) return `${minutes} min ago`;
-  if (minutes < 1_440) return `${Math.floor(minutes / 60)} hr ago`;
-  return `${Math.floor(minutes / 1_440)} days ago`;
+  if (minutes < 1) return i18n.t('ui.CreatorHomeScreen.just.now');
+  if (minutes < 60) return i18n.t('creator.joined.minutesAgo', { count: minutes });
+  if (minutes < 1_440)
+    return i18n.t('creator.joined.hoursAgo', { count: Math.floor(minutes / 60) });
+  return i18n.t('creator.joined.daysAgo', { count: Math.floor(minutes / 1_440) });
 }
 
 function ProgressRow({
@@ -53,6 +55,7 @@ function ProgressRow({
   value: string;
   progress: number;
 }) {
+  useAppLocale();
   return (
     <View style={styles.progressRow}>
       <View style={styles.spaceBetween}>
@@ -75,6 +78,7 @@ function ProgressRow({
 }
 
 export function CreatorHomeScreen() {
+  useAppLocale();
   const router = useRouter();
   const earnings = useCreatorEarnings();
   const history = useRecentCalls('all');
@@ -117,7 +121,13 @@ export function CreatorHomeScreen() {
         right={
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={balanceText === undefined ? 'Earnings' : `Earnings, ${balanceText}`}
+            accessibilityLabel={
+              balanceText === undefined
+                ? i18n.t('ui.creator.earnings.screen.earnings')
+                : i18n.t('ui.creator.home.screen.earnings.balancetext', {
+                    balanceText: String(balanceText),
+                  })
+            }
             onPress={() => router.push(APP_ROUTES.creatorEarnings)}
             style={styles.balance}
           >
@@ -140,13 +150,15 @@ export function CreatorHomeScreen() {
       >
         <View style={styles.card}>
           <Text accessibilityRole="header" style={styles.heading}>
-            Availability Status
+            {i18n.t('ui.creator.home.screen.availability.status')}
           </Text>
-          <Text style={styles.subtitle}>Set your call availability</Text>
+          <Text style={styles.subtitle}>
+            {i18n.t('ui.creator.home.screen.set.your.call.availability')}
+          </Text>
           <View style={styles.availabilityRows}>
             {(['audio', 'video'] as const).map((type) => {
               const audio = type === 'audio';
-              const label = audio ? 'Audio' : 'Video';
+              const label = audio ? i18n.t('calls.audio') : i18n.t('calls.video');
               const saved = audio
                 ? preferencesQuery.data?.audioCallsEnabled
                 : preferencesQuery.data?.videoCallsEnabled;
@@ -161,10 +173,16 @@ export function CreatorHomeScreen() {
                   </View>
                   <View style={styles.rowCopy}>
                     <Text style={styles.rowTitle}>{label}</Text>
-                    <Text style={styles.subtitle}>Toggle {type} call availability</Text>
+                    <Text style={styles.subtitle}>
+                      {i18n.t('ui.creator.home.screen.toggle')}
+                      {type}
+                      {i18n.t('ui.creator.home.screen.call.availability')}
+                    </Text>
                   </View>
                   <Switch
-                    accessibilityLabel={`${label} call availability`}
+                    accessibilityLabel={i18n.t('ui.creator.home.screen.label.call.availability', {
+                      label: String(label),
+                    })}
                     disabled={saved == null || availabilityMutation.isPending}
                     onValueChange={(enabled) => availabilityMutation.mutate({ type, enabled })}
                     thumbColor="#FFFFFF"
@@ -179,12 +197,12 @@ export function CreatorHomeScreen() {
           {(preferencesQuery.isError ||
             (preferencesQuery.data && preferencesQuery.data.audioCallsEnabled === null)) && (
             <Text accessibilityRole="alert" style={styles.error}>
-              Call availability could not be loaded.
+              {i18n.t('ui.creator.home.screen.call.availability.could.not.be.loaded')}
             </Text>
           )}
           {availabilityMutation.isError && (
             <Text accessibilityRole="alert" style={styles.error}>
-              Could not update call availability. Try again.
+              {i18n.t('ui.creator.home.screen.could.not.update.call.availability.try.again')}
             </Text>
           )}
         </View>
@@ -192,24 +210,27 @@ export function CreatorHomeScreen() {
         <View style={styles.tip}>
           <CreatorDashboardIcon name="tip" color="#A97018" size={23} />
           <Text style={styles.tipText}>
-            If you are not available, please disable audio or video sessions. Once you are
-            available, you can enable them again.
+            {i18n.t('ui.creator.home.screen.if.you.are.not.available.please.disable.audio.or')}
           </Text>
         </View>
 
         <View style={styles.card}>
           <Text accessibilityRole="header" style={styles.heading}>
-            Today&apos;s Activity
+            {i18n.t('ui.creator.home.screen.today.apos.s.activity')}
           </Text>
-          <Text style={styles.subtitle}>Your performance summary for today</Text>
+          <Text style={styles.subtitle}>
+            {i18n.t('ui.creator.home.screen.your.performance.summary.for.today')}
+          </Text>
           <View style={styles.activityRows}>
             <View style={styles.activityRow}>
               <View style={[styles.activityIcon, styles.greenIcon]}>
                 <CreatorDashboardIcon name="wallet" color={green} />
               </View>
-              <Text style={styles.activityLabel}>Call earnings</Text>
+              <Text style={styles.activityLabel}>
+                {i18n.t('ui.creator.home.screen.call.earnings')}
+              </Text>
               <Text
-                accessibilityLabel="Call earnings unavailable"
+                accessibilityLabel={i18n.t('ui.creator.home.screen.call.earnings.unavailable')}
                 style={[styles.activityValue, { color: green }]}
               >
                 —
@@ -219,7 +240,9 @@ export function CreatorHomeScreen() {
               <View style={[styles.activityIcon, styles.pinkIcon]}>
                 <CreatorDashboardIcon name="audio" color={pink} />
               </View>
-              <Text style={styles.activityLabel}>Total Sessions</Text>
+              <Text style={styles.activityLabel}>
+                {i18n.t('ui.creator.home.screen.total.sessions')}
+              </Text>
               <Text style={[styles.activityValue, { color: pink }]}>
                 {history.data ? sessionsToday.length : '—'}
               </Text>
@@ -230,39 +253,46 @@ export function CreatorHomeScreen() {
         <View style={styles.card}>
           <View style={styles.spaceBetween}>
             <Text accessibilityRole="header" style={styles.heading}>
-              Daily Bonus
+              {i18n.t('ui.creator.home.screen.daily.bonus')}
             </Text>
-            <Text style={styles.bonusBadge}>PREVIEW</Text>
+            <Text style={styles.bonusBadge}>{i18n.t('ui.creator.home.screen.preview')}</Text>
           </View>
           <View style={[styles.spaceBetween, styles.bonusSummary]}>
             <View style={styles.rowCopy}>
               <Text style={styles.bonusMinutes}>{history.data ? `${minutes}m` : '—'}</Text>
-              <Text style={styles.smallMuted}>Talk-time · calls over 2 min only</Text>
+              <Text style={styles.smallMuted}>
+                {i18n.t('ui.creator.home.screen.talk.time.calls.over.2.min.only')}
+              </Text>
             </View>
             <Text style={styles.targetBadge}>
-              {target.hours * 60} min → {target.medal} ₹{target.amount}
+              {target.hours * 60}
+              {i18n.t('ui.creator.home.screen.min')}
+              {target.medal} ₹{target.amount}
             </Text>
           </View>
           <View style={styles.tierRow}>
             {tiers.map(({ hours, amount, medal, color }) => (
               <View key={hours} style={styles.tier}>
                 <Text style={styles.medal}>{medal}</Text>
-                <Text style={styles.tierHours}>{hours} hrs</Text>
+                <Text style={styles.tierHours}>
+                  {hours}
+                  {i18n.t('ui.creator.home.screen.hrs')}
+                </Text>
                 <Text style={[styles.tierAmount, { color }]}>₹{amount}</Text>
               </View>
             ))}
           </View>
           <Text style={[styles.smallMuted, styles.centered]}>
-            Every tier also needs 60% quality
+            {i18n.t('ui.creator.home.screen.every.tier.also.needs.60.quality')}
           </Text>
           <View style={styles.progressCard}>
             <ProgressRow
-              label="Talk-time"
+              label={i18n.t('ui.creator.home.screen.talk.time')}
               value={`${history.data ? `${minutes}m` : '—'} of ${target.hours}h`}
               progress={minutes / (target.hours * 60)}
             />
             <ProgressRow
-              label="Calls over 2 min"
+              label={i18n.t('ui.creator.home.screen.calls.over.2.min')}
               value={`${bonusCalls.length ? `${Math.round(quality * 100)}%` : '—'} · need 60%`}
               progress={quality / 0.6}
             />
@@ -273,24 +303,27 @@ export function CreatorHomeScreen() {
             >
               <Text style={styles.progressTitle}>
                 {qualifying.length
-                  ? 'View recent calls'
-                  : 'Take your first call past 2 min to start'}
+                  ? i18n.t('ui.CreatorHomeScreen.view.recent.calls')
+                  : i18n.t('ui.CreatorHomeScreen.take.your.first.call.past.2.min.to.start')}
               </Text>
               <CreatorDashboardIcon name="arrow" color="#8290A2" size={16} />
             </Pressable>
           </View>
           <Text style={[styles.smallMuted, styles.bonusFootnote]}>
-            Resets at 3 AM · bonus payouts are unavailable
+            {i18n.t('ui.creator.home.screen.resets.at.3.am.bonus.payouts.are.unavailable')}
           </Text>
         </View>
 
         <View style={styles.card}>
           <View style={styles.spaceBetween}>
             <Text accessibilityRole="header" style={styles.heading}>
-              Creators Joining Now
+              {i18n.t('ui.creator.home.screen.creators.joining.now')}
             </Text>
             {Boolean(creators.data?.length) && (
-              <Text style={styles.joinBadge}>{creators.data?.length} recent</Text>
+              <Text style={styles.joinBadge}>
+                {creators.data?.length}
+                {i18n.t('ui.creator.home.screen.recent')}
+              </Text>
             )}
           </View>
           <ScrollView
@@ -304,7 +337,7 @@ export function CreatorHomeScreen() {
                 <Pressable
                   key={creator.id}
                   accessibilityRole="button"
-                  accessibilityLabel={`View profile of ${name}`}
+                  accessibilityLabel={i18n.t('social.home.viewProfile', { name: String(name) })}
                   onPress={() => router.push(APP_ROUTES.publicProfile('creator', creator.id))}
                   style={styles.creator}
                 >
@@ -314,7 +347,7 @@ export function CreatorHomeScreen() {
                   <Text numberOfLines={1} style={styles.creatorName}>
                     {name}
                   </Text>
-                  <Text style={styles.joined}>● Joined</Text>
+                  <Text style={styles.joined}>{i18n.t('ui.creator.home.screen.joined')}</Text>
                   <Text style={styles.smallMuted}>{joinedLabel(creator.joinedAt)}</Text>
                 </Pressable>
               );
@@ -322,10 +355,10 @@ export function CreatorHomeScreen() {
             {!creators.data?.length && (
               <Text style={styles.subtitle}>
                 {creators.isPending
-                  ? 'Loading creators…'
+                  ? i18n.t('ui.CreatorHomeScreen.loading.creators')
                   : creators.isError
-                    ? 'Could not load recent creators.'
-                    : 'New creators will appear here.'}
+                    ? i18n.t('ui.CreatorHomeScreen.could.not.load.recent.creators')
+                    : i18n.t('ui.CreatorHomeScreen.new.creators.will.appear.here')}
               </Text>
             )}
           </ScrollView>
@@ -336,8 +369,8 @@ export function CreatorHomeScreen() {
           onPress={() => router.push(APP_ROUTES.creatorEarnings)}
           style={styles.earnings}
         >
-          <Text style={styles.earningsTitle}>Earnings</Text>
-          <Text style={styles.earningsDetails}>Details</Text>
+          <Text style={styles.earningsTitle}>{i18n.t('ui.creator.earnings.screen.earnings')}</Text>
+          <Text style={styles.earningsDetails}>{i18n.t('ui.creator.home.screen.details')}</Text>
         </Pressable>
       </ScrollView>
     </SafeAreaView>

@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { useState } from 'react';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Keyboard, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -22,6 +23,7 @@ import { phoneCountry, symbols } from '@/shared/content/common';
 import { colors, spacing, typography } from '@/shared/theme';
 
 export function RegistrationScreen() {
+  useAppLocale();
   const router = useRouter();
   const { referralCode } = useLocalSearchParams<{ referralCode?: string }>();
   const { data: session, isPending: isSessionPending, error: sessionError } = useAuthSession();
@@ -165,7 +167,7 @@ export function RegistrationScreen() {
         )}
         {googleSignIn.error instanceof AuthApiError && googleSignIn.error.supportAvailable && (
           <Button
-            label="Contact support"
+            label={i18n.t('ui.otp.screen.contact.support')}
             variant="outline"
             onPress={() => router.push(APP_ROUTES.support)}
           />
@@ -189,7 +191,7 @@ export function RegistrationScreen() {
           disabled={isSendingCode}
           leadingContent={
             <View style={styles.googleMark}>
-              <Text style={styles.googleText}>G</Text>
+              <Text style={styles.googleText}>{i18n.t('ui.registration.screen.g')}</Text>
             </View>
           }
           onPress={() => {

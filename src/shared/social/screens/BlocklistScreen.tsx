@@ -7,7 +7,7 @@ import { AppHeader } from '@/shared/components/AppHeader';
 import { AppIcon } from '@/shared/components/AppIcon';
 import { Button } from '@/shared/components/Button';
 import { SearchField } from '@/shared/components/SearchField';
-import { i18n } from '@/shared/i18n';
+import { i18n, useAppLocale } from '@/shared/i18n';
 import type { BlockedContact, BlockScope } from '@/shared/social/api/contactBlockApi';
 import { BlockUserContent } from '@/shared/social/components/BlockUserContent';
 import { ContactPortrait } from '@/shared/social/components/ContactPortrait';
@@ -26,14 +26,16 @@ const scopeStyles = {
   messages: { label: 'contactBlock.messages', backgroundColor: '#E4EEFF', color: '#365EAC' },
 } as const;
 
-const blockedDate = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' });
+const blockedDate = () => new Intl.DateTimeFormat(i18n.locale, { day: 'numeric', month: 'short' });
 
 function ScopeBadge({ scope }: { scope: BlockScope }) {
+  useAppLocale();
   const { label, backgroundColor, color } = scopeStyles[scope];
   return <Text style={[styles.badge, { backgroundColor, color }]}>{i18n.t(label)}</Text>;
 }
 
 function ManageBlock({ contact, onDismiss }: { contact: BlockedContact; onDismiss: () => void }) {
+  useAppLocale();
   const state = useContactBlock(contact.user.id);
   return (
     <Modal
@@ -54,6 +56,7 @@ function ManageBlock({ contact, onDismiss }: { contact: BlockedContact; onDismis
 }
 
 export function BlocklistScreen() {
+  useAppLocale();
   const blocklist = useContactBlockList();
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<BlockedContact | null>(null);
@@ -124,7 +127,7 @@ export function BlocklistScreen() {
                 </Text>
                 <Text style={styles.secondary}>
                   {i18n.t('blocklist.blockedOn', {
-                    date: blockedDate.format(new Date(item.blockedAt)),
+                    date: blockedDate().format(new Date(item.blockedAt)),
                   })}
                 </Text>
                 <ScopeBadge scope={item.scope} />

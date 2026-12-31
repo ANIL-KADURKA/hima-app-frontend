@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n';
 import { Avatar, Style } from '@dicebear/core/lite';
 import definition from '@dicebear/styles/jonna.json';
 
@@ -22,8 +23,18 @@ const labels: Readonly<Record<string, string>> = {
   hearingAid: 'Hearing aids',
   mouth: 'Mouth & expression',
 };
-const auto = { value: '', label: 'Auto' };
-const none = { value: 'none', label: 'None' };
+const auto = {
+  value: '',
+  get label() {
+    return i18n.t('ui.jonna.avatar.auto');
+  },
+};
+const none = {
+  value: 'none',
+  get label() {
+    return i18n.t('ui.jonna.avatar.none');
+  },
+};
 
 function labelFor(name: string) {
   return name.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase());
@@ -48,7 +59,10 @@ const componentOrder = [
 function colorCategory(key: string, values: readonly string[]): JonnaCategory {
   return {
     key: `${key}Color`,
-    label: key === 'skin' ? 'Skin tone' : `${labelFor(key)} color`,
+    label:
+      key === 'skin'
+        ? i18n.t('ui.avatar.option.grid.skin.tone')
+        : i18n.t('ui.jonna.avatar.value1.color', { value1: String(labelFor(key)) }),
     options: [
       auto,
       ...values.map((color) => ({ value: color, label: color.toUpperCase(), color })),

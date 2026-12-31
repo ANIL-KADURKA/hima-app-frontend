@@ -15,133 +15,187 @@ type PolicyDocument = {
 export const policies = {
   privacy: {
     icon: 'privacy',
-    title: i18n.t('profile.shortcut.privacy'),
-    summary:
-      'Learn what information Kanya uses and where to manage your profile, contacts, and account.',
+    get title() {
+      return i18n.t('profile.shortcut.privacy');
+    },
+    get summary() {
+      return i18n.t('ui.policies.learn.what.information.kanya.uses.and.where.to.manage');
+    },
     accent: '#1659A1',
     tint: '#EAF4FF',
     sections: [
       {
-        title: 'Account and profile',
-        paragraphs: [
-          'Kanya uses account details such as your name and sign-in contact information. Your display name, profile picture or avatar, and details you add to your public profile can be visible to other members.',
-        ],
+        get title() {
+          return i18n.t('ui.policies.account.and.profile');
+        },
+        get paragraphs() {
+          return [i18n.t('ui.policies.kanya.uses.account.details.such.as.your.name.and')];
+        },
       },
       {
-        title: 'Chats and calls',
-        paragraphs: [
-          'Kanya uses messages, conversation activity, and call history to provide chats, calls, and the Recents list. Your messages are visible to the people in the conversation.',
-        ],
+        get title() {
+          return i18n.t('ui.policies.chats.and.calls');
+        },
+        get paragraphs() {
+          return [
+            i18n.t('ui.policies.kanya.uses.messages.conversation.activity.and.call.history.to'),
+          ];
+        },
       },
       {
-        title: 'Payments and earnings',
-        paragraphs: [
-          'Kanya uses transaction information, such as order IDs, amounts, and payment status, to maintain client coin balances and purchase history. Creator accounts can view their earnings balance and transactions.',
-        ],
+        get title() {
+          return i18n.t('ui.policies.payments.and.earnings');
+        },
+        get paragraphs() {
+          return [
+            i18n.t('ui.policies.kanya.uses.transaction.information.such.as.order.ids.amounts'),
+          ];
+        },
       },
       {
-        title: 'Your privacy controls',
-        paragraphs: [
-          'Use Edit Profile to change the information on your profile. You can block calls, messages, or both, and review those choices in My Blocklist.',
-          'To delete your account, go to Profile → Account Management. Messages you previously sent remain visible to other conversation participants with your profile marked as deleted.',
-        ],
+        get title() {
+          return i18n.t('ui.policies.your.privacy.controls');
+        },
+        get paragraphs() {
+          return [
+            i18n.t('ui.policies.use.edit.profile.to.change.the.information.on.your'),
+            i18n.t('ui.policies.to.delete.your.account.go.to.profile.account.management'),
+          ];
+        },
       },
     ],
   },
   refund: {
     icon: 'refund',
-    title: i18n.t('profile.setting.refund'),
-    summary:
-      'Check a coin purchase, understand its status, and gather the details for a payment issue.',
+    get title() {
+      return i18n.t('profile.setting.refund');
+    },
+    get summary() {
+      return i18n.t('ui.policies.check.a.coin.purchase.understand.its.status.and.gather');
+    },
     accent: '#087650',
     tint: '#E8FBF5',
     sections: [
       {
-        title: 'Cancel a checkout',
-        paragraphs: [
-          'If you haven’t authorized the payment, close the checkout to stop. If you already authorized it, check the purchase status before starting another payment.',
-        ],
+        get title() {
+          return i18n.t('ui.policies.cancel.a.checkout');
+        },
+        get paragraphs() {
+          return [i18n.t('ui.policies.if.you.haven.t.authorized.the.payment.close.the')];
+        },
       },
       {
-        title: 'Check a payment',
-        paragraphs: [
-          'Open Payments → Transactions → Purchase History to review your order. If a purchase is pending, check its status before trying again to avoid a duplicate payment.',
-        ],
+        get title() {
+          return i18n.t('ui.policies.check.a.payment');
+        },
+        get paragraphs() {
+          return [
+            i18n.t('ui.policies.open.payments.transactions.purchase.history.to.review.your.order'),
+          ];
+        },
       },
       {
-        title: 'Ask about a charge or refund',
-        paragraphs: [
-          'For a duplicate charge, missing coins, or a refund question, have your order ID, payment date, and amount ready when contacting support.',
-          'Keep your payment receipt. Never share your OTP, UPI PIN, password, or full card number.',
-        ],
+        get title() {
+          return i18n.t('ui.policies.ask.about.a.charge.or.refund');
+        },
+        get paragraphs() {
+          return [
+            i18n.t('ui.policies.for.a.duplicate.charge.missing.coins.or.a.refund'),
+            i18n.t('ui.policies.keep.your.payment.receipt.never.share.your.otp.upi'),
+          ];
+        },
       },
     ],
   },
   community: {
     icon: 'community',
-    title: i18n.t('profile.setting.community'),
-    summary:
-      'Treat people with respect, protect their privacy, and respect their boundaries in chats and calls.',
+    get title() {
+      return i18n.t('profile.setting.community');
+    },
+    get summary() {
+      return i18n.t('ui.policies.treat.people.with.respect.protect.their.privacy.and.respect');
+    },
     accent: '#1659A1',
     tint: '#EAF4FF',
     sections: [
       {
-        title: 'Respect people and their boundaries',
-        paragraphs: [
-          'Do not harass, threaten, discriminate against, or pressure anyone. If someone declines a request or ends a conversation, respect their decision.',
-        ],
+        get title() {
+          return i18n.t('ui.policies.respect.people.and.their.boundaries');
+        },
+        get paragraphs() {
+          return [
+            i18n.t('ui.policies.do.not.harass.threaten.discriminate.against.or.pressure.anyone'),
+          ];
+        },
       },
       {
-        title: 'Keep conversations safe',
-        paragraphs: [
-          'Do not send unsolicited sexual content, use someone else’s identity, spam others, or ask for passwords, OTPs, or money outside the app.',
-        ],
+        get title() {
+          return i18n.t('ui.policies.keep.conversations.safe');
+        },
+        get paragraphs() {
+          return [i18n.t('ui.policies.do.not.send.unsolicited.sexual.content.use.someone.else')];
+        },
       },
       {
-        title: 'Protect personal information',
-        paragraphs: [
-          'Do not share someone else’s contact details, private messages, photos, or recordings without their permission.',
-        ],
+        get title() {
+          return i18n.t('ui.policies.protect.personal.information');
+        },
+        get paragraphs() {
+          return [i18n.t('ui.policies.do.not.share.someone.else.s.contact.details.private')];
+        },
       },
       {
-        title: 'Manage unwanted contact',
-        paragraphs: [
-          'Use the chat menu to block calls, messages, or both. You can change your choices in Profile → My Blocklist.',
-        ],
+        get title() {
+          return i18n.t('ui.policies.manage.unwanted.contact');
+        },
+        get paragraphs() {
+          return [i18n.t('ui.policies.use.the.chat.menu.to.block.calls.messages.or')];
+        },
       },
     ],
   },
   terms: {
     icon: 'terms',
-    title: i18n.t('profile.setting.terms'),
-    summary:
-      'Use your own account, respect other members, and review the details of any purchase you make.',
+    get title() {
+      return i18n.t('profile.setting.terms');
+    },
+    get summary() {
+      return i18n.t('ui.policies.use.your.own.account.respect.other.members.and.review');
+    },
     accent: '#875209',
     tint: '#FFF3C7',
     sections: [
       {
-        title: 'Your account',
-        paragraphs: [
-          'Use accurate account information and keep your sign-in details secure. Do not use another person’s account or share your verification codes.',
-        ],
+        get title() {
+          return i18n.t('ui.policies.your.account');
+        },
+        get paragraphs() {
+          return [i18n.t('ui.policies.use.accurate.account.information.and.keep.your.sign.in')];
+        },
       },
       {
-        title: 'Using Kanya',
-        paragraphs: [
-          'Follow the Community Guidelines when using chats, calls, and profiles. Only share content that you have permission to use.',
-        ],
+        get title() {
+          return i18n.t('ui.policies.using.kanya');
+        },
+        get paragraphs() {
+          return [i18n.t('ui.policies.follow.the.community.guidelines.when.using.chats.calls.and')];
+        },
       },
       {
-        title: 'Coins and creator earnings',
-        paragraphs: [
-          'Review the coin quantity and price shown at checkout before authorizing a purchase. Clients can review their coin balance in Payments. Creators can review their balance and transactions in Earnings.',
-        ],
+        get title() {
+          return i18n.t('ui.policies.coins.and.creator.earnings');
+        },
+        get paragraphs() {
+          return [i18n.t('ui.policies.review.the.coin.quantity.and.price.shown.at.checkout')];
+        },
       },
       {
-        title: 'Manage your account',
-        paragraphs: [
-          'Use Profile to manage your settings. If you choose to delete your account, review the balance and deletion information shown before confirming.',
-        ],
+        get title() {
+          return i18n.t('ui.policies.manage.your.account');
+        },
+        get paragraphs() {
+          return [i18n.t('ui.policies.use.profile.to.manage.your.settings.if.you.choose')];
+        },
       },
     ],
   },

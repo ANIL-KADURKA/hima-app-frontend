@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { createContext, useCallback, useContext, useState, type PropsWithChildren } from 'react';
 import { AlertModal, type AlertAction, type AlertOptions } from '@/shared/ConfirmationModal';
 
@@ -36,11 +37,13 @@ const AlertContext = createContext<ReturnType<typeof useAlertDialog>['showAlert'
 
 export function useAppAlert() {
   const showAlert = useContext(AlertContext);
-  if (!showAlert) throw new Error('useAppAlert requires an AlertProvider.');
+  if (!showAlert)
+    throw new Error(i18n.t('ui.alert.provider.useappalert.requires.an.alertprovider'));
   return showAlert;
 }
 
 export function AlertProvider({ children }: PropsWithChildren) {
+  useAppLocale();
   const { alert, showAlert, dismissAlert } = useAlertDialog();
   return (
     <AlertContext.Provider value={showAlert}>

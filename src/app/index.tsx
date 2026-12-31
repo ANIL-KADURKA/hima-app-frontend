@@ -4,10 +4,11 @@ import { AuthenticatedUserBoundary } from '@/auth/components/AuthenticatedUserBo
 import { APP_ROUTES } from '@/routes';
 import { getAccountDestination } from '@/auth/utils/accountDestination';
 import { AccountAccessError } from '@/shared/components/AccountAccessError';
-import { i18n } from '@/shared/i18n';
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { InterestRequiredBoundary } from '@/auth/components/InterestRequiredBoundary';
 
 export default function Index() {
+  useAppLocale();
   return (
     <AuthenticatedUserBoundary>
       {({ currentUser, refetchCurrentUser }) => {

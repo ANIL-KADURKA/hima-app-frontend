@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n';
 import { useIsFocused } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -14,7 +15,7 @@ export function useContactBlockList() {
   return useQuery({
     queryKey: SOCIAL_QUERY_KEYS.blocklist(session?.user.id),
     queryFn: () => {
-      if (!session) throw new Error('An authenticated session is required.');
+      if (!session) throw new Error(i18n.t('auth.session.required'));
       return getContactBlockList(session, (next) =>
         queryClient.setQueryData(AUTH_QUERY_KEYS.session, next),
       );

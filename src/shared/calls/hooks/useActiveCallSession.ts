@@ -48,14 +48,14 @@ export function useActiveCallSession(callId: string) {
   const sessionId = session?.session_id;
   const joinCurrentCall = useEffectEvent((targetCallId: string, expectedSessionId: string) => {
     if (!session || session.session_id !== expectedSessionId) {
-      throw new Error('An authenticated session is required.');
+      throw new Error(i18n.t('auth.session.required'));
     }
     return joinCall(session, targetCallId, sessionUpdate);
   });
   const callQuery = useQuery({
     queryKey: ['communications', 'call', session?.user.id, callId],
     queryFn: () => {
-      if (!session) throw new Error('An authenticated session is required.');
+      if (!session) throw new Error(i18n.t('auth.session.required'));
       return getCallSession(session, callId, sessionUpdate);
     },
     enabled: Boolean(session && callId),

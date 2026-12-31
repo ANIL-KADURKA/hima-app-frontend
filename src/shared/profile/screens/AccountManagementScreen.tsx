@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -15,6 +16,7 @@ import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 type Confirmation = 'logout' | null;
 
 export function AccountManagementScreen() {
+  useAppLocale();
   const router = useRouter();
   const { data: session } = useAuthSession();
   const logout = useLogoutMutation();
@@ -33,21 +35,29 @@ export function AccountManagementScreen() {
       backgroundColor={colors.background}
       contentContainerStyle={styles.content}
     >
-      <AppHeader icon="back" title="Account management" onBack={() => router.back()} />
+      <AppHeader
+        icon="back"
+        title={i18n.t('ui.profile.home.account.management')}
+        onBack={() => router.back()}
+      />
       <View style={styles.body}>
         <Text style={styles.description}>
-          Manage access to your KANYA account and account-level actions.
+          {i18n.t(
+            'ui.account.management.screen.manage.access.to.your.kanya.account.and.account.level',
+          )}
         </Text>
         <View style={styles.card}>
           <AccountAction
-            title="Logout"
-            description="Sign out of KANYA on this device"
+            title={i18n.t('social.home.logout')}
+            description={i18n.t('ui.account.management.screen.sign.out.of.kanya.on.this.device')}
             onPress={() => setConfirmation('logout')}
           />
           <View style={styles.separator} />
           <AccountAction
-            title="Delete account"
-            description="Permanently remove your KANYA account"
+            title={i18n.t('ui.account.management.screen.delete.account')}
+            description={i18n.t(
+              'ui.account.management.screen.permanently.remove.your.kanya.account',
+            )}
             destructive
             onPress={() => router.push(APP_ROUTES.deleteAccount)}
           />
@@ -79,6 +89,7 @@ function AccountAction({
   destructive?: boolean;
   onPress: () => void;
 }) {
+  useAppLocale();
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={styles.action}>
       <View style={[styles.actionIcon, destructive && styles.destructiveIcon]}>

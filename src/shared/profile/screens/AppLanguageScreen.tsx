@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -12,6 +13,7 @@ import type { ProfilePortrait } from '@/shared/profile/api/portraitApi';
 import { colors, spacing, typography } from '@/shared/theme';
 
 export function AppLanguageScreen() {
+  useAppLocale();
   const router = useRouter();
   const { profile, save } = useProfilePortrait();
 
@@ -19,12 +21,16 @@ export function AppLanguageScreen() {
   if (!profile.data) {
     return (
       <Screen variant="full" edges={['top', 'left', 'right']}>
-        <AppHeader icon="back" title="App language" onBack={() => router.back()} />
+        <AppHeader
+          icon="back"
+          title={i18n.t('ui.profile.home.app.language')}
+          onBack={() => router.back()}
+        />
         <View style={styles.message}>
           <Text accessibilityRole="alert" style={styles.error}>
-            Could not load language settings.
+            {i18n.t('ui.app.language.screen.could.not.load.language.settings')}
           </Text>
-          <Button label="Try again" onPress={() => void profile.refetch()} />
+          <Button label={i18n.t('account.retry')} onPress={() => void profile.refetch()} />
         </View>
       </Screen>
     );
@@ -63,6 +69,7 @@ function AppLanguageForm({
   onBack: () => void;
   onSave: (languageId: string) => void;
 }) {
+  useAppLocale();
   const [selectedId, setSelectedId] = useState(profile.preferredLanguage?.id ?? null);
   const changed = selectedId !== (profile.preferredLanguage?.id ?? null);
 
@@ -76,25 +83,34 @@ function AppLanguageForm({
         <View style={styles.footer}>
           {failed ? (
             <Text accessibilityRole="alert" style={styles.error}>
-              Could not save your app language. Please try again.
+              {i18n.t('ui.app.language.screen.could.not.save.your.app.language.please.try.again')}
             </Text>
           ) : null}
           <Button
-            label={isSaving ? 'Saving…' : 'Save language'}
+            label={
+              isSaving
+                ? i18n.t('auth.gender.saving')
+                : i18n.t('ui.app.language.screen.save.language')
+            }
             disabled={!selectedId || !changed || isSaving}
             onPress={() => selectedId && onSave(selectedId)}
           />
         </View>
       }
     >
-      <AppHeader icon="back" title="App language" onBack={onBack} style={styles.header} />
+      <AppHeader
+        icon="back"
+        title={i18n.t('ui.profile.home.app.language')}
+        onBack={onBack}
+        style={styles.header}
+      />
       <View style={styles.body}>
         <Text style={styles.description}>
-          Choose the language you want KANYA to use for app content and controls.
+          {i18n.t('ui.app.language.screen.choose.the.language.you.want.kanya.to.use.for')}
         </Text>
         <ProfileLanguageField
-          title="Choose a language"
-          helper="You can change this whenever you want."
+          title={i18n.t('ui.app.language.screen.choose.a.language')}
+          helper={i18n.t('ui.app.language.screen.you.can.change.this.whenever.you.want')}
           languages={profile.availableLanguages}
           selectedIds={selectedId ? [selectedId] : []}
           disabled={isSaving}
