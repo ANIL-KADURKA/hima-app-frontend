@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -18,6 +19,7 @@ import { PaymentSuccessReceipt } from '@/shared/wallet/components/PaymentSuccess
 import { usePurchaseHistory } from '@/shared/wallet/hooks/useWalletData';
 
 export function PaymentSuccessScreen() {
+  useAppLocale();
   const showAlert = useAppAlert();
   const router = useRouter();
   const { currentUser } = useCurrentUser();
@@ -44,7 +46,8 @@ export function PaymentSuccessScreen() {
   );
 
   async function captureReceipt(): Promise<string> {
-    if (!receiptRef.current) throw new Error('Receipt is not ready yet.');
+    if (!receiptRef.current)
+      throw new Error(i18n.t('ui.purchase.receipt.modal.receipt.is.not.ready.yet'));
     return captureRef(receiptRef, { format: 'png', quality: 1, result: 'tmpfile' });
   }
 
@@ -52,12 +55,21 @@ export function PaymentSuccessScreen() {
     setAction('download');
     try {
       const permission = await MediaLibrary.requestPermissionsAsync();
-      if (!permission.granted) throw new Error('Allow photo access to save the receipt image.');
+      if (!permission.granted)
+        throw new Error(
+          i18n.t('ui.purchase.receipt.modal.allow.photo.access.to.save.the.receipt.image'),
+        );
       const uri = await captureReceipt();
       await MediaLibrary.saveToLibraryAsync(uri);
-      showAlert('Receipt saved', 'The receipt image was saved to your gallery.');
+      showAlert(
+        i18n.t('ui.purchase.receipt.modal.receipt.saved'),
+        i18n.t('ui.purchase.receipt.modal.the.receipt.image.was.saved.to.your.gallery'),
+      );
     } catch (error) {
-      showAlert('Could not save receipt', error instanceof Error ? error.message : 'Try again.');
+      showAlert(
+        i18n.t('ui.payment.success.screen.could.not.save.receipt'),
+        error instanceof Error ? error.message : i18n.t('ui.purchase.receipt.modal.try.again'),
+      );
     } finally {
       setAction(null);
     }
@@ -66,15 +78,19 @@ export function PaymentSuccessScreen() {
   async function shareReceipt() {
     setAction('share');
     try {
-      if (!(await Sharing.isAvailableAsync())) throw new Error('Sharing is unavailable.');
+      if (!(await Sharing.isAvailableAsync()))
+        throw new Error(i18n.t('ui.purchase.receipt.modal.sharing.is.unavailable'));
       const uri = await captureReceipt();
       await Sharing.shareAsync(uri, {
-        dialogTitle: 'Share KANYA payment receipt',
+        dialogTitle: i18n.t('ui.payment.success.screen.share.kanya.payment.receipt'),
         mimeType: 'image/png',
         UTI: 'public.png',
       });
     } catch (error) {
-      showAlert('Could not share receipt', error instanceof Error ? error.message : 'Try again.');
+      showAlert(
+        i18n.t('ui.payment.success.screen.could.not.share.receipt'),
+        error instanceof Error ? error.message : i18n.t('ui.purchase.receipt.modal.try.again'),
+      );
     } finally {
       setAction(null);
     }
@@ -93,7 +109,7 @@ export function PaymentSuccessScreen() {
     >
       <View style={styles.topBar}>
         <Pressable
-          accessibilityLabel="Back to wallet"
+          accessibilityLabel={i18n.t('ui.payment.success.screen.back.to.wallet')}
           onPress={goToWallet}
           style={styles.backButton}
         >
@@ -104,9 +120,13 @@ export function PaymentSuccessScreen() {
       </View>
       {!purchase ? (
         <View style={styles.messageCard}>
-          <Text style={styles.messageTitle}>Payment completed</Text>
-          <Text style={styles.messageCopy}>Your receipt is currently unavailable.</Text>
-          <Button label="Go to wallet" onPress={goToWallet} />
+          <Text style={styles.messageTitle}>
+            {i18n.t('ui.payment.success.screen.payment.completed')}
+          </Text>
+          <Text style={styles.messageCopy}>
+            {i18n.t('ui.payment.success.screen.your.receipt.is.currently.unavailable')}
+          </Text>
+          <Button label={i18n.t('ui.payment.success.screen.go.to.wallet')} onPress={goToWallet} />
         </View>
       ) : (
         <>
@@ -115,14 +135,14 @@ export function PaymentSuccessScreen() {
           </View>
           <View style={styles.actions}>
             <Button
-              label="Download Receipt"
+              label={i18n.t('ui.purchase.receipt.modal.download.receipt')}
               variant="outline"
               isLoading={action === 'download'}
               onPress={() => void downloadReceipt()}
               style={styles.actionButton}
             />
             <Button
-              label="Share"
+              label={i18n.t('ui.purchase.receipt.modal.share')}
               isLoading={action === 'share'}
               onPress={() => void shareReceipt()}
               style={styles.actionButton}

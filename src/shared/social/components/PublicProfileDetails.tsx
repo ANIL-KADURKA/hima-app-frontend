@@ -1,3 +1,4 @@
+import { useAppLocale } from '@/shared/i18n';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -13,6 +14,7 @@ export function PublicProfileDetails({
   profile: PublicUserProfile;
   name: string;
 }) {
+  useAppLocale();
   return (
     <>
       <View style={styles.hero}>
@@ -41,6 +43,7 @@ export function PublicProfileDetails({
 }
 
 function InfoCard({ title, children }: { title: string; children: ReactNode }) {
+  useAppLocale();
   return (
     <View style={styles.infoCard}>
       <Text style={styles.cardTitle}>{title}</Text>
@@ -50,6 +53,7 @@ function InfoCard({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function ProfileTags({ values, emptyLabel }: { values: string[]; emptyLabel: string }) {
+  useAppLocale();
   if (values.length === 0) {
     return <Text style={styles.mutedText}>{emptyLabel}</Text>;
   }

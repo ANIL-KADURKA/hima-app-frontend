@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
@@ -44,7 +45,7 @@ export function useCashfreeCheckout() {
       order.verifying = true;
       setPhase('verifying');
       try {
-        if (!session) throw new Error('Sign in again to check the status of your payment.');
+        if (!session) throw new Error(i18n.t('wallet.payment.verifySignIn'));
         const result = await verifyPaymentOrder(session, updateSession, order.id);
         if (result.status === 'paid') {
           void queryClient.invalidateQueries({ queryKey: ['payments'] });
@@ -88,9 +89,9 @@ export function useCashfreeCheckout() {
   const checkout = useMutation({
     mutationFn: async (packageId: string) => {
       if (activeOrder.current) return;
-      if (!session) throw new Error('Sign in again to continue.');
+      if (!session) throw new Error(i18n.t('wallet.payment.signIn'));
       if (needsPhoneNumber) return;
-      if (!sdkReady.current) throw new Error('Install the latest KANYA development build to pay.');
+      if (!sdkReady.current) throw new Error(i18n.t('wallet.payment.appRequired'));
       setMessage(null);
       const order = await createPaymentOrder(
         session,

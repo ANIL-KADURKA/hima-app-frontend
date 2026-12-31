@@ -1,3 +1,4 @@
+import { useAppLocale } from '@/shared/i18n';
 import CallIcon from '@hugeicons/core-free-icons/CallIcon';
 import FavouriteIcon from '@hugeicons/core-free-icons/FavouriteIcon';
 import Infinity01Icon from '@hugeicons/core-free-icons/Infinity01Icon';
@@ -29,10 +30,12 @@ const featureIcons: Record<HeroIconName, typeof Message02Icon> = {
 };
 
 function FeatureIcon({ name, color, size }: { name: HeroIconName; color: string; size: number }) {
+  useAppLocale();
   return <AppIcon icon={featureIcons[name]} color={color} size={size} />;
 }
 
 function FeatureTile({ feature, size }: { feature: HeroFeature; size: number }) {
+  useAppLocale();
   const gradientId = useId();
   return (
     <View style={styles.feature}>
@@ -70,6 +73,7 @@ function Decoration({
   background: string;
   style: { top: number; left?: number; right?: number };
 }) {
+  useAppLocale();
   return (
     <View style={[styles.decoration, { backgroundColor: background }, style]}>
       <FeatureIcon name={icon} color={color} size={22} />
@@ -78,6 +82,7 @@ function Decoration({
 }
 
 export function RegistrationHero({ width }: { width: number }) {
+  useAppLocale();
   const scale = width / 390;
   return (
     <View style={[styles.hero, { paddingTop: 52 * scale, paddingBottom: 30 * scale }]}>

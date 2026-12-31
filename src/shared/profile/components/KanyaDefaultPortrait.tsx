@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { Image, StyleSheet } from 'react-native';
 
 import { colors, radius } from '@/shared/theme';
@@ -19,10 +20,11 @@ export function KanyaDefaultPortrait({
   variant?: DefaultPortraitVariant;
   size: number;
 }) {
+  useAppLocale();
   const portrait = variant ?? (gender?.toLowerCase() === 'female' ? 'female' : 'male');
   return (
     <Image
-      accessibilityLabel="KANYA default profile picture"
+      accessibilityLabel={i18n.t('ui.kanya.default.portrait.kanya.default.profile.picture')}
       resizeMode={portrait === 'neutral' ? 'contain' : 'cover'}
       source={defaultPortraits[portrait]}
       style={[styles.portrait, { width: size, height: size }]}

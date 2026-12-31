@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { i18n } from '@/shared/i18n';
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { Button } from '@/shared/components/Button';
 import type { FriendRequest } from '@/shared/social/api/socialApi';
 import { publicProfileContent as content } from '@/shared/social/content/publicProfile';
@@ -39,6 +39,7 @@ export function PublicProfileConnectionActions({
   onDeclineRequest,
   onCancelRequest,
 }: PublicProfileConnectionActionsProps) {
+  useAppLocale();
   const primaryLabel = isFriend
     ? i18n.t('calls.chat')
     : incomingRequest

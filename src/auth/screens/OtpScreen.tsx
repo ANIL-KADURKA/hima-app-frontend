@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { useState } from 'react';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Keyboard, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
@@ -21,6 +22,7 @@ import { getAuthErrorMessage } from '@/auth/utils/authErrorMessage';
 import { logAuthDebug, logAuthWarning } from '@/auth/utils/authDebug';
 
 export function OtpScreen() {
+  useAppLocale();
   const router = useRouter();
   const { data: session, isPending: isSessionPending, error: sessionError } = useAuthSession();
   const verificationReady = useAuthStore((state) => state.verificationReady);
@@ -185,7 +187,7 @@ export function OtpScreen() {
         )}
         {error instanceof AuthApiError && error.supportAvailable && (
           <Button
-            label="Contact support"
+            label={i18n.t('ui.otp.screen.contact.support')}
             variant="outline"
             onPress={() => router.push(APP_ROUTES.support)}
           />

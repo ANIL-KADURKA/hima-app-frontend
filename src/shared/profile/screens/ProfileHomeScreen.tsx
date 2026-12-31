@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import type { ReactNode } from 'react';
 import { useRouter } from 'expo-router';
 
@@ -18,6 +19,7 @@ import { useProfilePreferences } from '@/shared/profile/hooks/useProfilePreferen
 import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 function ShortcutTile({ shortcut, onPress }: { shortcut: Shortcut; onPress: () => void }) {
+  useAppLocale();
   return (
     <Pressable
       accessibilityRole="button"
@@ -36,6 +38,7 @@ function ShortcutTile({ shortcut, onPress }: { shortcut: Shortcut; onPress: () =
 }
 
 function SettingIcon({ name }: { name: ProfileAction['icon'] }) {
+  useAppLocale();
   const colorsByIcon: Record<ProfileAction['icon'], { icon: string; background: string }> = {
     support: { icon: '#1659A1', background: '#EAF4FF' },
     terms: { icon: '#D98900', background: '#FFF3C7' },
@@ -57,6 +60,7 @@ function SettingIcon({ name }: { name: ProfileAction['icon'] }) {
 }
 
 function SettingRow({ item, onPress }: { item: ProfileAction; onPress: () => void }) {
+  useAppLocale();
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={styles.settingRow}>
       <SettingIcon name={item.icon} />
@@ -86,6 +90,7 @@ export function ProfileHomeScreen({
   onManageAppLanguage?: () => void;
   onManageAccount?: () => void;
 }) {
+  useAppLocale();
   const router = useRouter();
   const showAlert = useAppAlert();
   const { user, preferencesQuery, dndMutation, dndSaveError, dndEnabled, toggleDnd } =
@@ -163,8 +168,12 @@ export function ProfileHomeScreen({
             style={styles.interestsButton}
           >
             <View style={styles.interestsCopy}>
-              <Text style={styles.interestsTitle}>My interests</Text>
-              <Text style={styles.interestsSubtitle}>Choose what you want to see on Home</Text>
+              <Text style={styles.interestsTitle}>
+                {i18n.t('ui.profile.home.screen.my.interests')}
+              </Text>
+              <Text style={styles.interestsSubtitle}>
+                {i18n.t('ui.profile.home.screen.choose.what.you.want.to.see.on.home')}
+              </Text>
             </View>
             <AppChevronIcon color={colors.textMuted} />
           </Pressable>

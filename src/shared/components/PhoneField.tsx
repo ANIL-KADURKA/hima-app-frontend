@@ -1,3 +1,4 @@
+import { useAppLocale } from '@/shared/i18n';
 import { StyleSheet, Text, View, type TextInputProps } from 'react-native';
 
 import { TextField } from '@/shared/components/TextField';
@@ -7,6 +8,7 @@ import { colors, typography } from '@/shared/theme';
 type PhoneFieldProps = TextInputProps & { label: string; helper?: string };
 
 export function PhoneField(props: PhoneFieldProps) {
+  useAppLocale();
   return (
     <TextField
       {...props}

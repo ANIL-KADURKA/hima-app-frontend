@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -10,13 +11,15 @@ import { useAppAlert } from '@/shared/AlertProvider';
 import { Button } from '@/shared/components/Button';
 import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
-const transactionDate = new Intl.DateTimeFormat('en-IN', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-});
+const transactionDate = () =>
+  new Intl.DateTimeFormat(i18n.locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
 
 export function CreatorEarningsScreen() {
+  useAppLocale();
   const earnings = useCreatorEarnings();
   const showAlert = useAppAlert();
   const balance = earnings.data?.balancePaise;
@@ -26,7 +29,7 @@ export function CreatorEarningsScreen() {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={styles.screen}>
-      <AppHeader icon="back" title="Earnings" />
+      <AppHeader icon="back" title={i18n.t('ui.creator.earnings.screen.earnings')} />
       <FlatList
         data={earnings.data?.transactions ?? []}
         keyExtractor={(item) => item.id}
@@ -36,26 +39,36 @@ export function CreatorEarningsScreen() {
         ListHeaderComponent={
           <>
             <View style={styles.balanceCard}>
-              <Text style={styles.balanceLabel}>Earnings balance</Text>
+              <Text style={styles.balanceLabel}>
+                {i18n.t('ui.creator.earnings.screen.earnings.balance')}
+              </Text>
               <Text style={styles.balance}>
                 {balance === undefined ? '—' : formatCreatorEarnings(balance)}
               </Text>
               <Button
-                label="Withdraw"
+                label={i18n.t('ui.creator.earnings.screen.withdraw')}
                 disabled={!meetsMinimum}
-                onPress={() => showAlert('Withdraw', 'Payouts are not available yet.')}
+                onPress={() =>
+                  showAlert(
+                    i18n.t('ui.creator.earnings.screen.withdraw'),
+                    i18n.t('ui.creator.earnings.screen.payouts.are.not.available.yet'),
+                  )
+                }
                 style={styles.withdrawButton}
               />
               {minimum != null ? (
                 <Text style={styles.balanceLabel}>
-                  Minimum withdrawal {formatCreatorEarnings(minimum)}
+                  {i18n.t('ui.creator.earnings.screen.minimum.withdrawal')}
+                  {formatCreatorEarnings(minimum)}
                 </Text>
               ) : earnings.data ? (
-                <Text style={styles.balanceLabel}>Withdrawal minimum unavailable</Text>
+                <Text style={styles.balanceLabel}>
+                  {i18n.t('ui.creator.earnings.screen.withdrawal.minimum.unavailable')}
+                </Text>
               ) : null}
             </View>
             <Text accessibilityRole="header" style={styles.heading}>
-              Transactions
+              {i18n.t('profile.shortcut.transactions')}
             </Text>
           </>
         }
@@ -65,13 +78,19 @@ export function CreatorEarningsScreen() {
           ) : earnings.isError ? (
             <View style={styles.message}>
               <Text accessibilityRole="alert" style={styles.secondary}>
-                Could not load earnings.
+                {i18n.t('ui.creator.earnings.screen.could.not.load.earnings')}
               </Text>
-              <Button label="Try again" variant="outline" onPress={() => void earnings.refetch()} />
+              <Button
+                label={i18n.t('account.retry')}
+                variant="outline"
+                onPress={() => void earnings.refetch()}
+              />
             </View>
           ) : (
             <View style={styles.message}>
-              <Text style={styles.secondary}>Your earnings transactions will appear here.</Text>
+              <Text style={styles.secondary}>
+                {i18n.t('ui.creator.earnings.screen.your.earnings.transactions.will.appear.here')}
+              </Text>
             </View>
           )
         }
@@ -80,7 +99,7 @@ export function CreatorEarningsScreen() {
             <View style={styles.transactionDetails}>
               <Text style={styles.description}>{item.description}</Text>
               <Text style={styles.secondary}>
-                {transactionDate.format(new Date(item.createdAt))}
+                {transactionDate().format(new Date(item.createdAt))}
               </Text>
             </View>
             <Text style={[styles.amount, item.amountPaise > 0 && styles.credit]}>

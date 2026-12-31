@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import ArrowDown01Icon from '@hugeicons/core-free-icons/ArrowDown01Icon';
 import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
 import CheckmarkCircle02Icon from '@hugeicons/core-free-icons/CheckmarkCircle02Icon';
@@ -21,6 +22,7 @@ type PurchaseFilter = 'all' | 'completed' | 'pending' | 'other';
 type PurchaseSort = 'newest' | 'oldest' | 'amount';
 
 export function PurchaseHistoryScreen() {
+  useAppLocale();
   const router = useRouter();
   const query = usePurchaseHistory();
   const [filter, setFilter] = useState<PurchaseFilter>('all');
@@ -50,20 +52,28 @@ export function PurchaseHistoryScreen() {
     >
       <AppHeader
         icon="back"
-        title="Purchase history"
-        subtitle="Payments and receipts for your KANYA coin packages."
+        title={i18n.t('ui.payments.tab.screen.purchase.history')}
+        subtitle={i18n.t(
+          'ui.wallet.history.screens.payments.and.receipts.for.your.kanya.coin.packages',
+        )}
         onBack={() => router.back()}
         style={styles.appHeader}
       />
       {query.isError ? (
         <View style={styles.messageCard}>
-          <Text style={styles.error}>Could not load purchase history.</Text>
-          <Button label="Try again" onPress={() => void query.refetch()} />
+          <Text style={styles.error}>
+            {i18n.t('ui.wallet.history.screens.could.not.load.purchase.history')}
+          </Text>
+          <Button label={i18n.t('account.retry')} onPress={() => void query.refetch()} />
         </View>
       ) : !query.data?.length ? (
         <View style={styles.messageCard}>
-          <Text style={styles.emptyTitle}>No purchases yet</Text>
-          <Text style={styles.description}>Your coin-package payments will appear here.</Text>
+          <Text style={styles.emptyTitle}>
+            {i18n.t('ui.wallet.history.screens.no.purchases.yet')}
+          </Text>
+          <Text style={styles.description}>
+            {i18n.t('ui.wallet.history.screens.your.coin.package.payments.will.appear.here')}
+          </Text>
         </View>
       ) : (
         <>
@@ -74,10 +84,10 @@ export function PurchaseHistoryScreen() {
           >
             {(
               [
-                ['all', 'All'],
-                ['completed', 'Completed'],
-                ['pending', 'Pending'],
-                ['other', 'Failed / refunded'],
+                ['all', i18n.t('calls.filter.all')],
+                ['completed', i18n.t('ui.wallet.history.screens.completed')],
+                ['pending', i18n.t('social.friends.pending')],
+                ['other', i18n.t('ui.wallet.history.screens.failed.refunded')],
               ] as const
             ).map(([value, label]) => (
               <FilterChip
@@ -89,7 +99,10 @@ export function PurchaseHistoryScreen() {
             ))}
           </ScrollView>
           <View style={styles.sortRow}>
-            <Text style={styles.resultCount}>{purchases.length} payments</Text>
+            <Text style={styles.resultCount}>
+              {purchases.length}
+              {i18n.t('ui.wallet.history.screens.payments')}
+            </Text>
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ expanded: sortOpen }}
@@ -99,10 +112,10 @@ export function PurchaseHistoryScreen() {
               <HistoryIcon name="sort" color={colors.primary} size={17} />
               <Text style={styles.sortText}>
                 {sort === 'newest'
-                  ? 'Newest first'
+                  ? i18n.t('ui.wallet.history.screens.newest.first')
                   : sort === 'oldest'
-                    ? 'Oldest first'
-                    : 'Highest amount'}
+                    ? i18n.t('ui.wallet.history.screens.oldest.first')
+                    : i18n.t('ui.wallet.history.screens.highest.amount')}
               </Text>
               <HistoryIcon name="down" color={colors.primary} size={16} />
             </Pressable>
@@ -119,12 +132,18 @@ export function PurchaseHistoryScreen() {
                     <CoinGlyph />
                   </View>
                   <View style={styles.rowCopy}>
-                    <Text style={styles.rowTitle}>Coin Recharge</Text>
+                    <Text style={styles.rowTitle}>
+                      {i18n.t('ui.wallet.history.screens.coin.recharge')}
+                    </Text>
                     <Text style={styles.purchaseDescription}>
-                      {item.coins} coins · {item.paymentMethod || item.provider || 'Online payment'}
+                      {item.coins}
+                      {i18n.t('ui.wallet.history.screens.coins')}
+                      {item.paymentMethod ||
+                        item.provider ||
+                        i18n.t('wallet.history.onlinePayment')}
                     </Text>
                     <Text style={styles.detail}>
-                      {new Date(item.paidAt ?? item.createdAt).toLocaleString('en-IN', {
+                      {new Date(item.paidAt ?? item.createdAt).toLocaleString(i18n.locale, {
                         dateStyle: 'medium',
                         timeStyle: 'short',
                       })}
@@ -140,8 +159,12 @@ export function PurchaseHistoryScreen() {
             </View>
           ) : (
             <View style={styles.messageCard}>
-              <Text style={styles.emptyTitle}>No matching payments</Text>
-              <Text style={styles.description}>Choose another status filter.</Text>
+              <Text style={styles.emptyTitle}>
+                {i18n.t('ui.wallet.history.screens.no.matching.payments')}
+              </Text>
+              <Text style={styles.description}>
+                {i18n.t('ui.wallet.history.screens.choose.another.status.filter')}
+              </Text>
             </View>
           )}
         </>
@@ -171,20 +194,23 @@ function SortDropdown({
   onClose: () => void;
   onSelect: (value: PurchaseSort) => void;
 }) {
+  useAppLocale();
   const options: { value: PurchaseSort; label: string }[] = [
-    { value: 'newest', label: 'Newest first' },
-    { value: 'oldest', label: 'Oldest first' },
-    { value: 'amount', label: 'Highest amount' },
+    { value: 'newest', label: i18n.t('ui.wallet.history.screens.newest.first') },
+    { value: 'oldest', label: i18n.t('ui.wallet.history.screens.oldest.first') },
+    { value: 'amount', label: i18n.t('ui.wallet.history.screens.highest.amount') },
   ];
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
       <Pressable
-        accessibilityLabel="Close sort options"
+        accessibilityLabel={i18n.t('ui.wallet.history.screens.close.sort.options')}
         onPress={onClose}
         style={styles.dropdownBackdrop}
       >
         <Pressable style={styles.dropdown}>
-          <Text style={styles.dropdownTitle}>Sort payments</Text>
+          <Text style={styles.dropdownTitle}>
+            {i18n.t('ui.wallet.history.screens.sort.payments')}
+          </Text>
           {options.map((option) => (
             <Pressable
               key={option.value}
@@ -231,6 +257,7 @@ function HistoryIcon({
   color: string;
   size: number;
 }) {
+  useAppLocale();
   return <AppIcon icon={historyIcons[name]} color={color} size={size} />;
 }
 
@@ -243,6 +270,7 @@ function FilterChip({
   selected: boolean;
   onPress: () => void;
 }) {
+  useAppLocale();
   return (
     <Pressable
       accessibilityRole="button"
@@ -256,11 +284,12 @@ function FilterChip({
 }
 
 export function CoinActivityScreen() {
+  useAppLocale();
   const query = useCoinActivity();
   return (
     <HistoryLayout
-      title="Coin activity"
-      description="A complete record of coins added to or spent from your wallet."
+      title={i18n.t('ui.payments.tab.screen.coin.activity')}
+      description={i18n.t('ui.wallet.history.screens.a.complete.record.of.coins.added.to.or.spent')}
       pending={query.isPending}
       failed={query.isError}
       empty={!query.data?.length}
@@ -270,7 +299,10 @@ export function CoinActivityScreen() {
         <HistoryRow
           key={item.id}
           title={item.description}
-          detail={`${new Date(item.createdAt).toLocaleDateString()} · Balance ${item.balanceAfter}`}
+          detail={i18n.t('wallet.history.balance', {
+            date: new Date(item.createdAt).toLocaleDateString(i18n.locale),
+            balance: item.balanceAfter.toLocaleString(i18n.locale),
+          })}
           amount={`${item.amount > 0 ? '+' : ''}${item.amount} coins`}
           debit={item.amount < 0}
         />
@@ -296,6 +328,7 @@ function HistoryLayout({
   retry: () => void;
   children: ReactNode;
 }) {
+  useAppLocale();
   const router = useRouter();
   if (pending) return <LoadingIndicator />;
   return (
@@ -314,14 +347,20 @@ function HistoryLayout({
       />
       {failed ? (
         <View style={styles.messageCard}>
-          <Text style={styles.error}>Could not load this history.</Text>
-          <Button label="Try again" onPress={retry} />
+          <Text style={styles.error}>
+            {i18n.t('ui.wallet.history.screens.could.not.load.this.history')}
+          </Text>
+          <Button label={i18n.t('account.retry')} onPress={retry} />
         </View>
       ) : empty ? (
         <View style={styles.messageCard}>
-          <Text style={styles.emptyTitle}>Nothing here yet</Text>
+          <Text style={styles.emptyTitle}>
+            {i18n.t('ui.wallet.history.screens.nothing.here.yet')}
+          </Text>
           <Text style={styles.description}>
-            Your activity will appear here when you start using coins.
+            {i18n.t(
+              'ui.wallet.history.screens.your.activity.will.appear.here.when.you.start.using',
+            )}
           </Text>
         </View>
       ) : (
@@ -342,6 +381,7 @@ function HistoryRow({
   amount: string;
   debit?: boolean;
 }) {
+  useAppLocale();
   return (
     <View style={styles.row}>
       <View style={styles.rowCopy}>

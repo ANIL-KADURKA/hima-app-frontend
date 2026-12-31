@@ -1,3 +1,4 @@
+import { useAppLocale } from '@/shared/i18n';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { AppHeader } from '@/shared/components/AppHeader';
@@ -8,6 +9,7 @@ import { policies, type PolicyKey } from '@/shared/profile/content/policies';
 import { colors, elevation, radius, spacing, typography } from '@/shared/theme';
 
 export function PolicyScreen({ policy }: { policy: PolicyKey }) {
+  useAppLocale();
   const document = policies[policy];
 
   return (

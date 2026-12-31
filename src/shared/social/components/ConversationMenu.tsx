@@ -38,7 +38,7 @@ import { BlockUserContent } from '@/shared/social/components/BlockUserContent';
 import { useContactProfile } from '@/shared/social/hooks/useContactProfile';
 import { getUserDisplayName } from '@/shared/social/utils/publicProfile';
 import { useContactBlock } from '@/shared/social/hooks/useContactBlock';
-import { i18n } from '@/shared/i18n';
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 const actions = [
@@ -57,6 +57,7 @@ type ConversationMenuProps = {
 };
 
 export function ConversationMenu(props: ConversationMenuProps) {
+  useAppLocale();
   const [visible, setVisible] = useState(false);
 
   return (
@@ -92,6 +93,7 @@ export function ConversationListMenu({
   target: ConversationListMenuTarget;
   onDismiss: () => void;
 }) {
+  useAppLocale();
   const canBlock = Boolean(target.participantId && !target.participantDeleted);
   const blockState = useContactBlock(canBlock ? target.participantId : '');
 
@@ -121,6 +123,7 @@ function ConversationMenuModal({
   onDismiss: () => void;
   listTarget?: ConversationListMenuTarget;
 }) {
+  useAppLocale();
   const [showBlock, setShowBlock] = useState(false);
   const { data: participant } = useContactProfile(participantId, showBlock);
   const menuAlert = useAlertDialog();
@@ -144,7 +147,8 @@ function ConversationMenuModal({
   const pinLabel = i18n.t(pinned ? 'chat.menu.unpin' : 'chat.menu.pin');
   const pinMutation = useMutation({
     mutationFn: async (isPinned: boolean) => {
-      if (!session) throw new Error('An authenticated session is required.');
+      if (!session)
+        throw new Error(i18n.t('ui.incoming.call.overlay.an.authenticated.session.is.required'));
       const updateSession: Parameters<typeof setConversationPinned>[3] = (next) =>
         queryClient.setQueryData(AUTH_QUERY_KEYS.session, next);
       const id =
@@ -166,7 +170,8 @@ function ConversationMenuModal({
   const messagesKey = SOCIAL_QUERY_KEYS.messages(viewerId, conversationId);
   const historyMutation = useMutation({
     mutationFn: async (action: ConversationHistoryAction) => {
-      if (!session) throw new Error('An authenticated session is required.');
+      if (!session)
+        throw new Error(i18n.t('ui.incoming.call.overlay.an.authenticated.session.is.required'));
       await changeConversationHistory(session, conversationId, action, (next) =>
         queryClient.setQueryData(AUTH_QUERY_KEYS.session, next),
       );
@@ -204,7 +209,7 @@ function ConversationMenuModal({
       i18n.t(deleting ? 'chat.menu.deleteTitle' : 'chat.menu.clearTitle'),
       i18n.t(deleting ? 'chat.menu.deleteDescription' : 'chat.menu.clearDescription'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: i18n.t('publicProfile.cancel'), style: 'cancel' },
         {
           text: i18n.t(deleting ? 'chat.menu.delete' : 'chat.menu.clear'),
           onPress: () => historyMutation.mutate(action),

@@ -9,7 +9,7 @@ import { CallGlyph, type CallGlyphName } from '@/shared/calls/components/CallGly
 import { APP_ROUTES } from '@/routes';
 import { Button } from '@/shared/components/Button';
 import { useActiveCallSession } from '@/shared/calls/hooks/useActiveCallSession';
-import { i18n } from '@/shared/i18n';
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
 function ActionButton({
@@ -25,6 +25,7 @@ function ActionButton({
   disabled?: boolean;
   onPress: () => void;
 }) {
+  useAppLocale();
   return (
     <Pressable
       accessibilityRole="button"
@@ -41,6 +42,7 @@ function ActionButton({
 }
 
 export function ActiveCallScreen({ callId, name }: { callId: string; name: string }) {
+  useAppLocale();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const {

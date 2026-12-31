@@ -20,9 +20,15 @@ export const registrationFields = [
   {
     type: REGISTRATION_FIELD_TYPE.PHONE,
     name: 'phone',
-    label: content.phoneLabel,
-    placeholder: content.phonePlaceholder,
-    helper: content.phoneHelper,
+    get label() {
+      return content.phoneLabel;
+    },
+    get placeholder() {
+      return content.phonePlaceholder;
+    },
+    get helper() {
+      return content.phoneHelper;
+    },
     required: true,
     pattern: PHONE_NUMBER_PATTERN.source,
     inputProps: {
@@ -32,20 +38,34 @@ export const registrationFields = [
       maxLength: 10,
     },
   },
-  { type: REGISTRATION_FIELD_TYPE.CHECKBOX, name: 'hasReferral', label: content.referralToggle },
+  {
+    type: REGISTRATION_FIELD_TYPE.CHECKBOX,
+    name: 'hasReferral',
+    get label() {
+      return content.referralToggle;
+    },
+  },
   {
     type: REGISTRATION_FIELD_TYPE.TEXT,
     name: 'referralCode',
-    label: content.referralLabel,
-    placeholder: content.referralPlaceholder,
+    get label() {
+      return content.referralLabel;
+    },
+    get placeholder() {
+      return content.referralPlaceholder;
+    },
     visibleWhen: { name: 'hasReferral', equals: true },
     inputProps: { autoCapitalize: 'characters', autoCorrect: false },
   },
   {
     type: REGISTRATION_FIELD_TYPE.CHECKBOX,
     name: 'accepted',
-    label: content.consentLabel,
+    get label() {
+      return content.consentLabel;
+    },
     required: true,
-    segments: content.consent,
+    get segments() {
+      return content.consent;
+    },
   },
 ] as const satisfies readonly RegistrationField[];

@@ -1,3 +1,4 @@
+import { useAppLocale } from '@/shared/i18n';
 import { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -22,6 +23,7 @@ export function PublicProfilePrivateNote({
   hasSaveError,
   onSave,
 }: PublicProfilePrivateNoteProps) {
+  useAppLocale();
   const [modalVisible, setModalVisible] = useState(false);
   const [draft, setDraft] = useState('');
 

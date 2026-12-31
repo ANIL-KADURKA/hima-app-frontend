@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n';
 import { useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as SecureStore from 'expo-secure-store';
@@ -28,7 +29,7 @@ export function usePublicUserProfile(targetUserId: string) {
     [queryClient],
   );
   const requireSession = useCallback((): AuthSession => {
-    if (!session) throw new Error('An authenticated session is required.');
+    if (!session) throw new Error(i18n.t('auth.session.required'));
     return session;
   }, [session]);
 
@@ -47,7 +48,7 @@ export function usePublicUserProfile(targetUserId: string) {
   const noteQuery = useQuery({
     queryKey: SOCIAL_QUERY_KEYS.privateNote(viewerId, targetUserId),
     queryFn: () => {
-      if (!viewerId) throw new Error('An authenticated session is required.');
+      if (!viewerId) throw new Error(i18n.t('auth.session.required'));
       return SecureStore.getItemAsync(getPrivateNoteKey(viewerId, targetUserId));
     },
     enabled: Boolean(viewerId && targetUserId),
@@ -55,7 +56,7 @@ export function usePublicUserProfile(targetUserId: string) {
   });
   const noteMutation = useMutation({
     mutationFn: async (note: string) => {
-      if (!viewerId) throw new Error('An authenticated session is required.');
+      if (!viewerId) throw new Error(i18n.t('auth.session.required'));
       await SecureStore.setItemAsync(getPrivateNoteKey(viewerId, targetUserId), note);
       return note;
     },

@@ -1,28 +1,68 @@
 import { i18n } from '@/shared/i18n';
 
 export const recentCallsContent = {
-  title: i18n.t('calls.title'),
-  subtitle: i18n.t('calls.subtitle'),
-  all: i18n.t('calls.filter.all'),
-  missed: i18n.t('calls.filter.missed'),
-  talkTime: i18n.t('calls.filter.talkTime'),
-  alphabetical: i18n.t('calls.filter.alphabetical'),
-  search: i18n.t('calls.search'),
-  chooseRange: i18n.t('calls.range.title'),
-  dismiss: i18n.t('calls.range.dismiss'),
+  get title() {
+    return i18n.t('calls.title');
+  },
+  get subtitle() {
+    return i18n.t('calls.subtitle');
+  },
+  get all() {
+    return i18n.t('calls.filter.all');
+  },
+  get missed() {
+    return i18n.t('calls.filter.missed');
+  },
+  get talkTime() {
+    return i18n.t('calls.filter.talkTime');
+  },
+  get alphabetical() {
+    return i18n.t('calls.filter.alphabetical');
+  },
+  get search() {
+    return i18n.t('calls.search');
+  },
+  get chooseRange() {
+    return i18n.t('calls.range.title');
+  },
+  get dismiss() {
+    return i18n.t('calls.range.dismiss');
+  },
   lastDays: (days: number) => i18n.t('calls.range.lastDays', { days }),
   durationSeconds: (seconds: number) => i18n.t('calls.durationSeconds', { seconds }),
-  audio: i18n.t('calls.audio'),
-  video: i18n.t('calls.video'),
-  chat: i18n.t('calls.chat'),
-  direction: {
-    incoming: i18n.t('calls.direction.incoming'),
-    outgoing: i18n.t('calls.direction.outgoing'),
-    group: i18n.t('calls.direction.group'),
+  get audio() {
+    return i18n.t('calls.audio');
   },
-  empty: i18n.t('calls.empty'),
-  noResults: i18n.t('calls.noResults'),
-  unknownCaller: i18n.t('calls.unknownCaller'),
-  loadFailed: i18n.t('calls.loadFailed'),
-  retry: i18n.t('calls.retry'),
+  get video() {
+    return i18n.t('calls.video');
+  },
+  get chat() {
+    return i18n.t('calls.chat');
+  },
+  direction: {
+    get incoming() {
+      return i18n.t('calls.direction.incoming');
+    },
+    get outgoing() {
+      return i18n.t('calls.direction.outgoing');
+    },
+    get group() {
+      return i18n.t('calls.direction.group');
+    },
+  },
+  get empty() {
+    return i18n.t('calls.empty');
+  },
+  get noResults() {
+    return i18n.t('calls.noResults');
+  },
+  get unknownCaller() {
+    return i18n.t('calls.unknownCaller');
+  },
+  get loadFailed() {
+    return i18n.t('calls.loadFailed');
+  },
+  get retry() {
+    return i18n.t('calls.retry');
+  },
 } as const;

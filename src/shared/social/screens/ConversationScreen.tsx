@@ -33,13 +33,13 @@ import type { ChatMessage, InboxConversation } from '@/shared/social/api/chatApi
 import { SOCIAL_QUERY_KEYS } from '@/shared/social/queryKeys';
 import { useContactBlock } from '@/shared/social/hooks/useContactBlock';
 import { useConversationData } from '@/shared/social/hooks/useConversationData';
-import { i18n } from '@/shared/i18n';
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 
 function messageTime(sentAt: string) {
   const date = new Date(sentAt);
   if (Number.isNaN(date.getTime())) return '';
-  return new Intl.DateTimeFormat('en', {
+  return new Intl.DateTimeFormat(i18n.locale, {
     hour: 'numeric',
     minute: '2-digit',
   }).format(date);
@@ -76,6 +76,7 @@ export function ConversationScreen({
   readOnly?: boolean;
   name: string;
 }) {
+  useAppLocale();
   const router = useRouter();
   const showAlert = useAppAlert();
   const queryClient = useQueryClient();
@@ -194,12 +195,12 @@ ${current}`
                 ? undefined
                 : () =>
                     showAlert(
-                      'Message options',
+                      i18n.t('ui.conversation.screen.message.options'),
                       undefined,
                       [
-                        { text: 'Cancel', style: 'cancel' },
+                        { text: i18n.t('publicProfile.cancel'), style: 'cancel' },
                         {
-                          text: 'Report message',
+                          text: i18n.t('ui.conversation.screen.report.message'),
                           onPress: () => router.push(APP_ROUTES.report('message', item.id)),
                         },
                       ],

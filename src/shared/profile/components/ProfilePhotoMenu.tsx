@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import Camera01Icon from '@hugeicons/core-free-icons/Camera01Icon';
 import Delete02Icon from '@hugeicons/core-free-icons/Delete02Icon';
 import Image01Icon from '@hugeicons/core-free-icons/Image01Icon';
@@ -14,14 +15,30 @@ const icons = {
 };
 
 const choices = [
-  { id: 'gallery', label: 'Choose from gallery' },
-  { id: 'camera', label: 'Take photo' },
-  { id: 'remove', label: 'Remove photo' },
+  {
+    id: 'gallery',
+    get label() {
+      return i18n.t('ui.profile.photo.menu.choose.from.gallery');
+    },
+  },
+  {
+    id: 'camera',
+    get label() {
+      return i18n.t('ui.profile.photo.menu.take.photo');
+    },
+  },
+  {
+    id: 'remove',
+    get label() {
+      return i18n.t('ui.profile.photo.menu.remove.photo');
+    },
+  },
 ] as const;
 
 type PhotoAction = keyof typeof icons;
 
 function PhotoIcon({ name, color }: { name: PhotoAction; color: string }) {
+  useAppLocale();
   return <AppIcon icon={icons[name]} size={20} color={color} />;
 }
 
@@ -40,6 +57,7 @@ export function ProfilePhotoMenu({
   onPick: (camera: boolean) => void;
   onRemove: () => void;
 }) {
+  useAppLocale();
   const pendingPick = useRef<'gallery' | 'camera' | null>(null);
 
   function onDismiss() {
@@ -69,7 +87,7 @@ export function ProfilePhotoMenu({
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Photo options"
+        accessibilityLabel={i18n.t('ui.profile.photo.menu.photo.options')}
         accessibilityState={{ disabled, expanded: visible }}
         disabled={disabled}
         onPress={() => onVisibilityChange(true)}
@@ -87,13 +105,13 @@ export function ProfilePhotoMenu({
         <View style={styles.overlay}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Dismiss photo options"
+            accessibilityLabel={i18n.t('ui.profile.photo.menu.dismiss.photo.options')}
             onPress={() => onVisibilityChange(false)}
             style={[StyleSheet.absoluteFill, styles.backdrop]}
           />
           <View accessibilityViewIsModal style={styles.menu}>
             <Text accessibilityRole="header" style={styles.heading}>
-              Profile photo
+              {i18n.t('ui.profile.photo.menu.profile.photo')}
             </Text>
             {choices
               .filter(({ id }) => id !== 'remove' || canRemove)

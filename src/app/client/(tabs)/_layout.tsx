@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -7,6 +8,7 @@ import { floatingTabOptions } from '@/shared/navigation/floatingTabs';
 import { useConversationInbox } from '@/shared/social/hooks/useConversationInbox';
 
 export default function ClientTabsLayout() {
+  useAppLocale();
   const { bottom } = useSafeAreaInsets();
   useConversationInbox();
 
@@ -42,7 +44,7 @@ export default function ClientTabsLayout() {
       <Tabs.Screen
         name="payments"
         options={{
-          title: 'Payments',
+          title: i18n.t('ui._layout.payments'),
           tabBarIcon: ({ color, size, focused }) => (
             <ClientTabBarIcon name="payments" color={color} size={size} focused={focused} />
           ),

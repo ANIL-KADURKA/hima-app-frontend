@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -13,6 +14,7 @@ import { SOCIAL_QUERY_KEYS } from '@/shared/social/queryKeys';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
 export function InterestSelectionScreen() {
+  useAppLocale();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { mode } = useLocalSearchParams<{ mode?: string }>();
@@ -70,15 +72,19 @@ export function InterestSelectionScreen() {
       footer={
         <View style={styles.footer}>
           <Button
-            label={editing ? 'Save interests' : 'Continue'}
-            loadingLabel="Saving…"
+            label={
+              editing
+                ? i18n.t('ui.interest.selection.screen.save.interests')
+                : i18n.t('auth.gender.continue')
+            }
+            loadingLabel={i18n.t('auth.gender.saving')}
             isLoading={saveMutation.isPending}
             disabled={!hasSelection || loadFailed}
             onPress={save}
           />
           {!editing ? (
             <Button
-              label="Skip for now"
+              label={i18n.t('ui.interest.selection.screen.skip.for.now')}
               variant="outline"
               disabled={saveMutation.isPending}
               onPress={() => {
@@ -95,8 +101,12 @@ export function InterestSelectionScreen() {
     >
       <AppHeader
         icon={editing ? 'back' : <Text style={styles.interestIcon}>✦</Text>}
-        title={editing ? 'Edit your interests' : 'What are you interested in?'}
-        subtitle="Choose at least one. We’ll use these to personalise your Home categories."
+        title={
+          editing
+            ? i18n.t('ui.interest.selection.screen.edit.your.interests')
+            : i18n.t('ui.interest.selection.screen.what.are.you.interested.in')
+        }
+        subtitle={i18n.t('ui.interest.selection.screen.choose.at.least.one.we.ll.use.these.to')}
         onBack={() => router.back()}
         style={styles.header}
       />
@@ -104,10 +114,10 @@ export function InterestSelectionScreen() {
       {loadFailed ? (
         <View style={styles.errorCard}>
           <Text accessibilityRole="alert" style={styles.errorText}>
-            Could not load interests. Please try again.
+            {i18n.t('ui.interest.selection.screen.could.not.load.interests.please.try.again')}
           </Text>
           <Button
-            label="Try again"
+            label={i18n.t('account.retry')}
             variant="outline"
             onPress={() => {
               void categoriesQuery.refetch();
@@ -141,11 +151,13 @@ export function InterestSelectionScreen() {
       )}
 
       {!loadFailed && orderedCategories.length === 0 ? (
-        <Text style={styles.empty}>No interests are available yet.</Text>
+        <Text style={styles.empty}>
+          {i18n.t('ui.interest.selection.screen.no.interests.are.available.yet')}
+        </Text>
       ) : null}
       {saveMutation.isError ? (
         <Text accessibilityRole="alert" style={styles.saveError}>
-          Could not save your interests. Please try again.
+          {i18n.t('ui.interest.selection.screen.could.not.save.your.interests.please.try.again')}
         </Text>
       ) : null}
     </Screen>

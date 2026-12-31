@@ -13,18 +13,29 @@ import { getCallHistory, type CallHistoryEntry } from '@/shared/calls/api/callsA
 import { CallGlyph } from '@/shared/calls/components/CallGlyph';
 import { DirectoryPortrait } from '@/shared/social/components/DirectoryPortrait';
 import { setActiveCallCredentials } from '@/shared/calls/callSessionStore';
-import { i18n } from '@/shared/i18n';
+import { i18n, useAppLocale } from '@/shared/i18n';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
 const text = {
-  incoming: i18n.t('calls.incoming.title'),
-  accept: i18n.t('calls.incoming.accept'),
-  reject: i18n.t('calls.incoming.reject'),
-  failed: i18n.t('calls.incoming.failed'),
-  unknown: i18n.t('calls.unknownCaller'),
+  get incoming() {
+    return i18n.t('calls.incoming.title');
+  },
+  get accept() {
+    return i18n.t('calls.incoming.accept');
+  },
+  get reject() {
+    return i18n.t('calls.incoming.reject');
+  },
+  get failed() {
+    return i18n.t('calls.incoming.failed');
+  },
+  get unknown() {
+    return i18n.t('calls.unknownCaller');
+  },
 } as const;
 
 export function IncomingCallOverlay() {
+  useAppLocale();
   const { alert, showAlert, dismissAlert } = useAlertDialog();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -34,7 +45,8 @@ export function IncomingCallOverlay() {
   const incomingCalls = useQuery({
     queryKey: incomingQueryKey,
     queryFn: () => {
-      if (!session) throw new Error('An authenticated session is required.');
+      if (!session)
+        throw new Error(i18n.t('ui.incoming.call.overlay.an.authenticated.session.is.required'));
       return getCallHistory(session, 'incoming', (nextSession) =>
         queryClient.setQueryData(AUTH_QUERY_KEYS.session, nextSession),
       );
@@ -58,7 +70,8 @@ export function IncomingCallOverlay() {
   }, [incomingCalls.isError, showAlert]);
   const joinMutation = useMutation({
     mutationFn: async (callId: string) => {
-      if (!session) throw new Error('An authenticated session is required.');
+      if (!session)
+        throw new Error(i18n.t('ui.incoming.call.overlay.an.authenticated.session.is.required'));
       return joinCall(session, callId, (nextSession) =>
         queryClient.setQueryData(AUTH_QUERY_KEYS.session, nextSession),
       );
@@ -79,7 +92,8 @@ export function IncomingCallOverlay() {
   });
   const rejectMutation = useMutation({
     mutationFn: async (callId: string) => {
-      if (!session) throw new Error('An authenticated session is required.');
+      if (!session)
+        throw new Error(i18n.t('ui.incoming.call.overlay.an.authenticated.session.is.required'));
       await rejectCall(session, callId, (nextSession) =>
         queryClient.setQueryData(AUTH_QUERY_KEYS.session, nextSession),
       );

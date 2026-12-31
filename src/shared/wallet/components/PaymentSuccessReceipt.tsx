@@ -1,3 +1,4 @@
+import { i18n, useAppLocale } from '@/shared/i18n';
 import Coins01Icon from '@hugeicons/core-free-icons/Coins01Icon';
 import Tick01Icon from '@hugeicons/core-free-icons/Tick01Icon';
 import { AppIcon } from '@/shared/components/AppIcon';
@@ -7,7 +8,8 @@ import { colors, radius, spacing, typography, elevation } from '@/shared/theme';
 import type { CoinPurchase } from '@/shared/wallet/api/walletApi';
 
 export function PaymentSuccessReceipt({ purchase }: { purchase: CoinPurchase }) {
-  const paidOn = new Date(purchase.paidAt ?? purchase.createdAt).toLocaleString('en-IN', {
+  useAppLocale();
+  const paidOn = new Date(purchase.paidAt ?? purchase.createdAt).toLocaleString(i18n.locale, {
     dateStyle: 'medium',
     timeStyle: 'short',
   });
@@ -17,47 +19,68 @@ export function PaymentSuccessReceipt({ purchase }: { purchase: CoinPurchase }) 
       <View style={styles.successIcon}>
         <AppIcon icon={Tick01Icon} size={42} color={colors.surface} strokeWidth={3} />
       </View>
-      <Text style={styles.title}>Payment Successful</Text>
-      <Text style={styles.subtitle}>Your coins have been added to your wallet.</Text>
+      <Text style={styles.title}>{i18n.t('ui.payment.success.receipt.payment.successful')}</Text>
+      <Text style={styles.subtitle}>
+        {i18n.t('ui.payment.success.receipt.your.coins.have.been.added.to.your.wallet')}
+      </Text>
       <Text style={styles.amount}>₹{purchase.amountInr}</Text>
-      <Text style={styles.receiptPill}>Transaction Receipt</Text>
+      <Text style={styles.receiptPill}>
+        {i18n.t('ui.payment.success.receipt.transaction.receipt')}
+      </Text>
 
       <View style={styles.detailsCard}>
-        <DetailRow label="Receipt ID" value={purchase.receiptNumber} />
-        <DetailRow label="Paid on" value={paidOn} />
-        <DetailRow label="Payment method" value={purchase.paymentMethod || 'Online payment'} />
+        <DetailRow
+          label={i18n.t('ui.payment.success.receipt.receipt.id')}
+          value={purchase.receiptNumber}
+        />
+        <DetailRow label={i18n.t('ui.payment.success.receipt.paid.on')} value={paidOn} />
+        <DetailRow
+          label={i18n.t('ui.payment.success.receipt.payment.method')}
+          value={purchase.paymentMethod || i18n.t('wallet.history.onlinePayment')}
+        />
         <View style={styles.detailRow}>
-          <Text style={styles.detailLabel}>Status</Text>
-          <Text style={styles.status}>Success</Text>
+          <Text style={styles.detailLabel}>{i18n.t('ui.payment.success.receipt.status')}</Text>
+          <Text style={styles.status}>{i18n.t('ui.payment.success.receipt.success')}</Text>
         </View>
       </View>
 
       <View style={styles.coinsCard}>
         <CoinGlyph />
         <View style={styles.coinsCopy}>
-          <Text style={styles.coinsTitle}>Coins Added</Text>
-          <Text style={styles.coinsSubtitle}>Credited to your KANYA wallet</Text>
+          <Text style={styles.coinsTitle}>{i18n.t('ui.payment.success.receipt.coins.added')}</Text>
+          <Text style={styles.coinsSubtitle}>
+            {i18n.t('ui.payment.success.receipt.credited.to.your.kanya.wallet')}
+          </Text>
         </View>
-        <Text style={styles.coinsAmount}>+ {purchase.coins} Coins</Text>
+        <Text style={styles.coinsAmount}>
+          + {purchase.coins}
+          {i18n.t('ui.payment.success.receipt.coins')}
+        </Text>
       </View>
 
       <View style={styles.breakdown}>
-        <Text style={styles.breakdownTitle}>Payment Breakdown</Text>
+        <Text style={styles.breakdownTitle}>
+          {i18n.t('ui.payment.success.receipt.payment.breakdown')}
+        </Text>
         <View style={styles.breakdownRow}>
           <Text style={styles.breakdownLabel}>{purchase.packageName}</Text>
           <Text style={styles.breakdownValue}>₹{purchase.amountInr}</Text>
         </View>
         <View style={styles.totalRow}>
-          <Text style={styles.totalLabel}>Total Paid</Text>
+          <Text style={styles.totalLabel}>{i18n.t('ui.payment.success.receipt.total.paid')}</Text>
           <Text style={styles.totalValue}>₹{purchase.amountInr}</Text>
         </View>
       </View>
-      <Text style={styles.footer}>KANYA · Payment receipt · {purchase.receiptNumber}</Text>
+      <Text style={styles.footer}>
+        {i18n.t('ui.payment.success.receipt.kanya.payment.receipt')}
+        {purchase.receiptNumber}
+      </Text>
     </View>
   );
 }
 
 function DetailRow({ label, value }: { label: string; value: string }) {
+  useAppLocale();
   return (
     <View style={styles.detailRow}>
       <Text style={styles.detailLabel}>{label}</Text>
@@ -69,6 +92,7 @@ function DetailRow({ label, value }: { label: string; value: string }) {
 }
 
 export function CoinGlyph() {
+  useAppLocale();
   return (
     <View style={styles.coinGlyph}>
       <AppIcon icon={Coins01Icon} size={38} color="#AD6900" />

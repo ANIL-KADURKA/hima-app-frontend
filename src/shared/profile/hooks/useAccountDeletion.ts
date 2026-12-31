@@ -1,3 +1,4 @@
+import { i18n } from '@/shared/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { AUTH_QUERY_KEYS } from '@/auth/constants/query';
@@ -19,7 +20,7 @@ export function useAccountDeletion() {
     queryClient.setQueryData(AUTH_QUERY_KEYS.session, next);
 
   function requireSession() {
-    if (!session) throw new Error('Sign in to manage your account.');
+    if (!session) throw new Error(i18n.t('account.deletion.signIn'));
     return session;
   }
 
