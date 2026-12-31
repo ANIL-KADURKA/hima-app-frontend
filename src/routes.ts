@@ -26,6 +26,10 @@ export const APP_ROUTES = {
   editProfile: '/client/edit-profile',
   creatorEditProfile: '/creator/edit-profile',
   appLanguage: '/app-language' as Href,
+  support: '/support' as Href,
+  myWarnings: '/my-warnings' as Href,
+  report: (targetType: 'profile' | 'message', targetId: string) =>
+    ({ pathname: '/report', params: { targetType, targetId } }) as Href,
   blocklist: '/blocklist' as Href,
   refundAndCancellation: '/refund-and-cancellation' as Href,
   communityGuidelines: '/community-guidelines' as Href,

@@ -1,3 +1,4 @@
+import { Wallet01Icon } from '@hugeicons/core-free-icons';
 import { useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
@@ -83,6 +84,7 @@ export function useStartCall() {
             { text: 'Cancel', style: 'cancel' },
             { text: 'Open wallet', onPress: () => router.push(APP_ROUTES.wallet) },
           ],
+          { icon: Wallet01Icon },
         );
         return;
       }

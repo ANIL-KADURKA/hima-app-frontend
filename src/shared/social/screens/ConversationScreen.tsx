@@ -1,3 +1,4 @@
+import Flag01Icon from '@hugeicons/core-free-icons/Flag01Icon';
 import ArrowDown01Icon from '@hugeicons/core-free-icons/ArrowDown01Icon';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -19,6 +20,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useCurrentUser } from '@/auth/hooks/useCurrentUser';
 import { getAccountDestination } from '@/auth/utils/accountDestination';
 import { APP_ROUTES } from '@/routes';
+import { useAppAlert } from '@/shared/AlertProvider';
 import { CallGlyph } from '@/shared/calls/components/CallGlyph';
 
 import { Button } from '@/shared/components/Button';
@@ -75,6 +77,7 @@ export function ConversationScreen({
   name: string;
 }) {
   const router = useRouter();
+  const showAlert = useAppAlert();
   const queryClient = useQueryClient();
   const { currentUser } = useCurrentUser();
   const destination = getAccountDestination(currentUser.data?.roleCodes ?? []);
@@ -185,7 +188,24 @@ ${current}`
           </View>
         )}
         <View style={[styles.messageRow, isOwnMessage && styles.ownMessageRow]}>
-          <View
+          <Pressable
+            onLongPress={
+              isOwnMessage
+                ? undefined
+                : () =>
+                    showAlert(
+                      'Message options',
+                      undefined,
+                      [
+                        { text: 'Cancel', style: 'cancel' },
+                        {
+                          text: 'Report message',
+                          onPress: () => router.push(APP_ROUTES.report('message', item.id)),
+                        },
+                      ],
+                      { icon: Flag01Icon },
+                    )
+            }
             style={[styles.messageBubble, isOwnMessage ? styles.ownMessage : styles.otherMessage]}
           >
             {!participantId && !isOwnMessage && item.senderName ? (
@@ -202,7 +222,7 @@ ${current}`
                 <MessageReceipt status={item.receiptStatus} onDark />
               ) : null}
             </View>
-          </View>
+          </Pressable>
         </View>
       </>
     );

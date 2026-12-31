@@ -4,9 +4,17 @@ import { AlertModal, type AlertAction, type AlertOptions } from '@/shared/Confir
 export function useAlertDialog() {
   const [alert, setAlert] = useState<AlertOptions | null>(null);
   const dismissAlert = () => setAlert(null);
-  const showAlert = useCallback((title: string, description?: string, actions?: AlertAction[]) => {
-    setAlert({ title, description, actions });
-  }, []);
+  const showAlert = useCallback(
+    (
+      title: string,
+      description?: string,
+      actions?: AlertAction[],
+      appearance?: Pick<AlertOptions, 'tone' | 'icon' | 'destructive'>,
+    ) => {
+      setAlert({ title, description, actions, ...appearance });
+    },
+    [],
+  );
 
   return {
     showAlert,

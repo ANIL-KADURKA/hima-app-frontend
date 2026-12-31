@@ -1,3 +1,5 @@
+import Delete02Icon from '@hugeicons/core-free-icons/Delete02Icon';
+import { Wallet01Icon } from '@hugeicons/core-free-icons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -173,6 +175,8 @@ export function DeleteAccountScreen() {
             alert={
               dialog
                 ? {
+                    icon: dialog.step === 'balance' ? Wallet01Icon : Delete02Icon,
+                    destructive: true,
                     title:
                       dialog.step === 'balance'
                         ? 'You’ll lose your remaining balance'
@@ -201,7 +205,6 @@ export function DeleteAccountScreen() {
                   }
                 : null
             }
-            destructive
             busy={submit.isPending}
             onDismiss={() => {
               if (!submit.isPending) setDialog(null);

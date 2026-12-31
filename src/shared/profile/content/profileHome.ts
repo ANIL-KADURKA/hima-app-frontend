@@ -8,6 +8,7 @@ export type ProfileAction = {
   subtitle: string;
   route?: Href;
   icon:
+    | 'support'
     | 'account'
     | 'language'
     | 'terms'
@@ -45,6 +46,12 @@ export const shortcuts: Shortcut[] = [
 
 export const settings: ProfileAction[] = [
   {
+    title: 'Support',
+    subtitle: 'Contact support and view your requests',
+    icon: 'support',
+    route: APP_ROUTES.support,
+  },
+  {
     title: i18n.t('profile.setting.terms'),
     subtitle: i18n.t('profile.setting.termsDescription'),
     icon: 'terms',
@@ -66,6 +73,7 @@ export const settings: ProfileAction[] = [
     title: i18n.t('profile.setting.warnings'),
     subtitle: i18n.t('profile.setting.warningsDescription'),
     icon: 'warning',
+    route: APP_ROUTES.myWarnings,
   },
   {
     title: i18n.t('profile.setting.blocklist'),

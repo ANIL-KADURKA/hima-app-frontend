@@ -21,6 +21,7 @@ const icons = {
   refund: MoneyAdd01Icon,
   community: UserGroupIcon,
   warning: AlertCircleIcon,
+  support: Notification03Icon,
   block: BanIcon,
   notifications: Notification03Icon,
 };

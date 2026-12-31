@@ -210,6 +210,7 @@ function ConversationMenuModal({
           onPress: () => historyMutation.mutate(action),
         },
       ],
+      { icon: deleting ? Delete02Icon : CancelCircleIcon, destructive: deleting },
     );
   }
 

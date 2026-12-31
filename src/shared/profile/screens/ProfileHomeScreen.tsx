@@ -37,6 +37,7 @@ function ShortcutTile({ shortcut, onPress }: { shortcut: Shortcut; onPress: () =
 
 function SettingIcon({ name }: { name: ProfileAction['icon'] }) {
   const colorsByIcon: Record<ProfileAction['icon'], { icon: string; background: string }> = {
+    support: { icon: '#1659A1', background: '#EAF4FF' },
     terms: { icon: '#D98900', background: '#FFF3C7' },
     language: { icon: '#5D45C7', background: '#F0EDFF' },
     account: { icon: '#D84055', background: '#FFF0F2' },

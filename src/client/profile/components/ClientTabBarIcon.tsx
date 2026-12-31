@@ -2,7 +2,7 @@ import HistoryIcon from '@hugeicons/core-free-icons/HistoryIcon';
 import Home01Icon from '@hugeicons/core-free-icons/Home01Icon';
 import UserIcon from '@hugeicons/core-free-icons/UserIcon';
 import UserMultipleIcon from '@hugeicons/core-free-icons/UserMultipleIcon';
-import Wallet01Icon from '@hugeicons/core-free-icons/Wallet01Icon';
+import { Wallet01Icon } from '@hugeicons/core-free-icons';
 import { AppIcon } from '@/shared/components/AppIcon';
 import { IconBubble } from '@/shared/components/IconBubble';
 import { colors } from '@/shared/theme';
