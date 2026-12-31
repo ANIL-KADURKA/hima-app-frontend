@@ -2,7 +2,7 @@ import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
 import BulbIcon from '@hugeicons/core-free-icons/BulbIcon';
 import CallIcon from '@hugeicons/core-free-icons/CallIcon';
 import Video01Icon from '@hugeicons/core-free-icons/Video01Icon';
-import Wallet01Icon from '@hugeicons/core-free-icons/Wallet01Icon';
+import { Wallet01Icon } from '@hugeicons/core-free-icons';
 import { AppIcon } from '@/shared/components/AppIcon';
 
 const icons = {

@@ -1,3 +1,4 @@
+import LockKeyholeOpenIcon from '@hugeicons/core-free-icons/LockKeyholeOpenIcon';
 import BanIcon from '@hugeicons/core-free-icons/BanIcon';
 import CallDisabledIcon from '@hugeicons/core-free-icons/CallDisabledIcon';
 import Cancel01Icon from '@hugeicons/core-free-icons/Cancel01Icon';
@@ -116,6 +117,7 @@ export function BlockUserContent({ name, state, onDismiss, onSaved }: BlockUserC
       {confirmUnblock && (
         <AlertContent
           alert={{
+            icon: LockKeyholeOpenIcon,
             title: i18n.t('contactBlock.unblockTitle', { name }),
             description: i18n.t('contactBlock.unblockHint', { name }),
             actions: [

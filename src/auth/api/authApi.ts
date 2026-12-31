@@ -11,6 +11,7 @@ import { isJsonObject, parseJson, type JsonValue } from '@/shared/utils/json';
 import { getApiBaseUrl as getConfiguredApiBaseUrl } from '@/shared/api/config';
 import { i18n } from '@/shared/i18n';
 import type { TranslationKey } from '@/shared/i18n';
+import { setSupportToken } from '@/shared/support/supportSession';
 import { logAuthDebug, logAuthWarning } from '@/auth/utils/authDebug';
 
 const API_ERROR_MESSAGES: Readonly<Record<ApiErrorCode, TranslationKey>> = {
@@ -25,6 +26,7 @@ export class AuthApiError extends Error {
   constructor(
     readonly status: number,
     readonly code: ApiErrorCode,
+    readonly supportAvailable = false,
   ) {
     super(i18n.t(API_ERROR_MESSAGES[code]));
     this.name = 'AuthApiError';
@@ -106,7 +108,26 @@ async function postJson<T>(
     status: response.status,
     durationMs: Date.now() - startedAt,
   });
-  if (!response.ok) throw new AuthApiError(response.status, 'request_failed');
+  if (!response.ok) {
+    if (response.status === 403 && path !== AUTH_API_PATHS.refresh) {
+      const payload = await response
+        .text()
+        .then(parseJson)
+        .catch(() => null);
+      if (isJsonObject(payload) && isJsonObject(payload.error)) {
+        const { code, details } = payload.error;
+        if (
+          code === 'account_suspended' &&
+          isJsonObject(details) &&
+          typeof details.support_token === 'string'
+        ) {
+          setSupportToken(details.support_token);
+          throw new AuthApiError(response.status, 'request_failed', true);
+        }
+      }
+    }
+    throw new AuthApiError(response.status, 'request_failed');
+  }
 
   try {
     const body = parseJson(await response.text());
@@ -153,6 +174,7 @@ export async function signInWithFirebaseToken(
     ...(Constants.expoConfig?.version ? { app_version: Constants.expoConfig.version } : {}),
     ...(referralCode ? { referral_code: referralCode } : {}),
   };
+  setSupportToken(null);
   const response = await postJson(AUTH_API_PATHS.firebaseSignIn, request, readTokenResponse);
   return toSession(response);
 }
@@ -169,6 +191,7 @@ export async function signInWithGoogleToken(
     ...(referralCode ? { referral_code: referralCode } : {}),
     ...(Constants.expoConfig?.version ? { app_version: Constants.expoConfig.version } : {}),
   };
+  setSupportToken(null);
   const response = await postJson(AUTH_API_PATHS.googleSignIn, request, readTokenResponse);
   return toSession(response);
 }

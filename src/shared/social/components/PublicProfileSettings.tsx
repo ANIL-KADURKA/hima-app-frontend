@@ -4,19 +4,16 @@ import { Modal, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { useContactBlock } from '@/shared/social/hooks/useContactBlock';
 import { BlockUserContent } from '@/shared/social/components/BlockUserContent';
 import { i18n } from '@/shared/i18n';
-import { useAppAlert } from '@/shared/AlertProvider';
+import { useRouter } from 'expo-router';
+import { APP_ROUTES } from '@/routes';
 import { publicProfileContent as content } from '@/shared/social/content/publicProfile';
 import { colors, radius, spacing, typography } from '@/shared/theme';
 
 export function PublicProfileSettings({ userId, name }: { userId: string; name: string }) {
-  const showAlert = useAppAlert();
+  const router = useRouter();
   const [notifyOnline, setNotifyOnline] = useState(false);
   const [showBlock, setShowBlock] = useState(false);
   const blockState = useContactBlock(userId);
-
-  function showUnavailableMessage() {
-    showAlert(content.unavailableTitle, content.unavailable);
-  }
 
   return (
     <>
@@ -37,7 +34,7 @@ export function PublicProfileSettings({ userId, name }: { userId: string; name: 
 
       <Pressable
         accessibilityRole="button"
-        onPress={showUnavailableMessage}
+        onPress={() => router.push(APP_ROUTES.report('profile', userId))}
         style={styles.actionRow}
       >
         <Text style={styles.reportIcon}>!</Text>

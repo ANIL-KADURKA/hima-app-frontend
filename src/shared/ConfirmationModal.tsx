@@ -1,3 +1,9 @@
+import SmartPhone01Icon from '@hugeicons/core-free-icons/SmartPhone01Icon';
+import Logout01Icon from '@hugeicons/core-free-icons/Logout01Icon';
+import CreditCardIcon from '@hugeicons/core-free-icons/CreditCardIcon';
+import AlertCircleIcon from '@hugeicons/core-free-icons/AlertCircleIcon';
+import Tick02Icon from '@hugeicons/core-free-icons/Tick02Icon';
+import type { ComponentProps } from 'react';
 import { Modal, View, StyleSheet, Pressable, Text } from 'react-native';
 import { radius } from './theme/radius';
 import { elevation } from '@/shared/theme';
@@ -5,6 +11,7 @@ import { colors } from './theme/colors';
 import { spacing } from './theme/spacing';
 import { typography } from './theme/typography';
 import { Button } from './components/Button';
+import { AppIcon } from './components/AppIcon';
 
 export type AlertAction = {
   text: string;
@@ -16,6 +23,9 @@ export type AlertOptions = {
   title: string;
   description?: string;
   actions?: AlertAction[];
+  tone?: 'success';
+  icon?: ComponentProps<typeof AppIcon>['icon'];
+  destructive?: boolean;
 };
 
 type Confirmation = 'buy' | 'addPhone' | 'logout' | null;
@@ -52,9 +62,17 @@ export function ConfirmationModal({
 
   return (
     <AlertModal
-      alert={action === null ? null : { title, description, actions }}
+      alert={
+        action === null
+          ? null
+          : {
+              title,
+              description,
+              actions,
+              icon: addingPhone ? SmartPhone01Icon : buying ? CreditCardIcon : Logout01Icon,
+            }
+      }
       busy={busy}
-      icon={addingPhone ? '!' : buying ? '₹' : '↪'}
       onDismiss={onCancel}
     />
   );
@@ -64,26 +82,14 @@ export function AlertModal({
   alert,
   onDismiss,
   busy,
-  icon,
-  destructive,
 }: {
   alert: AlertOptions | null;
   onDismiss: () => void;
   busy?: boolean;
-  icon?: string;
-  destructive?: boolean;
 }) {
   return (
     <Modal animationType="fade" onRequestClose={onDismiss} transparent visible={alert !== null}>
-      {alert && (
-        <AlertContent
-          alert={alert}
-          onDismiss={onDismiss}
-          busy={busy}
-          icon={icon}
-          destructive={destructive}
-        />
-      )}
+      {alert && <AlertContent alert={alert} onDismiss={onDismiss} busy={busy} />}
     </Modal>
   );
 }
@@ -92,16 +98,16 @@ export function AlertContent({
   alert,
   onDismiss,
   busy = false,
-  icon = '!',
-  destructive = false,
 }: {
   alert: AlertOptions;
   onDismiss: () => void;
   busy?: boolean;
-  icon?: string;
-  destructive?: boolean;
 }) {
   const actions = alert.actions ?? [{ text: 'Okay' }];
+  const destructive = alert.destructive ?? false;
+  const success = alert.tone === 'success' && !destructive;
+  const icon = alert.icon ?? (success ? Tick02Icon : AlertCircleIcon);
+  const iconColor = destructive ? colors.error : success ? '#087650' : colors.secondary;
   return (
     <View style={styles.overlay}>
       <Pressable
@@ -110,8 +116,14 @@ export function AlertContent({
         style={StyleSheet.absoluteFill}
       />
       <View accessibilityViewIsModal style={styles.modalCard}>
-        <View style={[styles.modalIcon, destructive && styles.deleteModalIcon]}>
-          <Text style={[styles.modalSymbol, destructive && styles.deleteModalSymbol]}>{icon}</Text>
+        <View
+          style={[
+            styles.modalIcon,
+            destructive && styles.deleteModalIcon,
+            success && styles.successIcon,
+          ]}
+        >
+          <AppIcon icon={icon} color={iconColor} size={29} />
         </View>
         <Text accessibilityRole="header" style={styles.modalTitle}>
           {alert.title}
@@ -199,8 +211,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.secondaryLight,
   },
   deleteModalIcon: { backgroundColor: '#FFF0F2' },
-  modalSymbol: { color: colors.secondary, fontSize: 28 },
-  deleteModalSymbol: { color: colors.error },
+  successIcon: { backgroundColor: '#E8FBF5' },
   modalTitle: { ...typography.heading, color: colors.text, fontSize: 21, textAlign: 'center' },
   modalDescription: {
     ...typography.body,
@@ -208,6 +219,6 @@ const styles = StyleSheet.create({
     lineHeight: 23,
     textAlign: 'center',
   },
-  modalActions: { width: '100%', flexDirection: 'row', gap: spacing.sm },
+  modalActions: { width: '100%', flexDirection: 'row', justifyContent: 'center', gap: spacing.sm },
   modalButton: { flex: 1 },
 });

@@ -8,6 +8,7 @@ import { initialRegistrationValues, registrationFields } from '@/auth/config/reg
 import { registrationContent as content } from '@/auth/content/registration';
 import { isRegistrationValid } from '@/auth/utils/registration';
 import { normalizePhoneNumberHint } from '@/auth/utils/normalizePhoneNumberHint';
+import { AuthApiError } from '@/auth/api/authApi';
 import { getAuthErrorMessage } from '@/auth/utils/authErrorMessage';
 import { logAuthDebug, logAuthWarning } from '@/auth/utils/authDebug';
 import { useAuthSession } from '@/auth/hooks/useAuthSession';
@@ -161,6 +162,13 @@ export function RegistrationScreen() {
           <Text accessibilityRole="alert" style={styles.message}>
             {message}
           </Text>
+        )}
+        {googleSignIn.error instanceof AuthApiError && googleSignIn.error.supportAvailable && (
+          <Button
+            label="Contact support"
+            variant="outline"
+            onPress={() => router.push(APP_ROUTES.support)}
+          />
         )}
         <Button
           label={isSendingCode ? content.sendingCode : content.submit}

@@ -16,6 +16,7 @@ import { Button } from '@/shared/components/Button';
 import { LoadingIndicator } from '@/shared/components/LoadingIndicator';
 import { phoneCountry } from '@/shared/content/common';
 import { colors, spacing, typography } from '@/shared/theme';
+import { AuthApiError } from '@/auth/api/authApi';
 import { getAuthErrorMessage } from '@/auth/utils/authErrorMessage';
 import { logAuthDebug, logAuthWarning } from '@/auth/utils/authDebug';
 
@@ -181,6 +182,13 @@ export function OtpScreen() {
           <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.message}>
             {message}
           </Text>
+        )}
+        {error instanceof AuthApiError && error.supportAvailable && (
+          <Button
+            label="Contact support"
+            variant="outline"
+            onPress={() => router.push(APP_ROUTES.support)}
+          />
         )}
         <Button
           label={isVerifying ? content.verifying : content.submit}
